@@ -27304,5 +27304,41 @@
 "best_efforts_synced_at": "2026-11-28T08:01:23.044508+00:00",
 "best_efforts_version": 2,
 "streak": 233
+},
+{
+"run_id": 21162210892,
+"name": "\u6392\u9178\u8dd1",
+"distance": 3283.3,
+"moving_time": "0:21:37",
+"type": "Run",
+"start_date": "2026-11-29 08:14:40+00:00",
+"start_date_local": "2026-11-29 16:14:40",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "wjatFesrdURFRFPDRBPBR?TEPERITKPKLQF]LIFXFXFXHVDVFVDRFVDV@LBX@VFTFVHXFVFXHVFVDXNJPFP?TCRERGRIRIPIPKPMPOPQPSLULSNOJSHSHWFWDYDYBYB]@YBW@W?Y?W?WCWGWCYEYGYGYEYE[EYEYCWEYEWGYCUGWEUEYEUEYGWEWEYG[CYGYE[EWEYEWEY?WDUNKLMNORIRGLK@YEYEYEWEYGWE[EUEYGYEWEYEWGUGWGYEYG[GUEWEYGWIQQASBQDUFSHQFSDSHSFQFSFSDQFUFQFSHSHQFQHQFSFSFMPAZFTBV@^MTQHSFQFI@WHSFQDUHUHSFSFSHSJQHQHUHSFUHQHSHSJQHSHQHSJQHQJSJMPGTDXDXBXDVDTBXBVDZDXDXDVFVDTFZDXDVDXBVDTDXBVDVBZ@VFXBX@V@X@X?X?V@X?VA\\@V@X@VDVDXDXFXFVDXFTFVDXHTJVHPJRHPJTLRNPNRNLPPPNRJPBRDTFNHRHRHPFRENMPCNITGNGTIPGPGPGRIRIJWIWMWKUIUKWGUEWAY?SSDOJMNOLQLSJOHQFS?QIKQKUIWEWGYGWGWKS",
+"average_heartrate": 133.2,
+"average_speed": 2.531,
+"elevation_gain": 0.0,
+"temperature_min": 1.9,
+"temperature_max": 1.9,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 144
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 372
+}
+],
+"best_efforts_synced_at": "2026-11-29T22:26:14.644032+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 234
 }
 ]
