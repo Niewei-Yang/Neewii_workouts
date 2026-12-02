@@ -27342,6 +27342,22 @@
 "streak": 234
 },
 {
+"run_id": 21197715783,
+"name": "\u665a\u95f4\u4e52\u4e53\u7403",
+"distance": 0.0,
+"moving_time": "0:49:00",
+"type": "Workout",
+"start_date": "2026-11-29 13:17:17+00:00",
+"start_date_local": "2026-11-29 21:17:17",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 88.4,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 234
+},
+{
 "run_id": 21173980184,
 "name": "\u4f9d\u65e7\u6392\u9178\u8dd1",
 "distance": 6283.3,
@@ -27381,6 +27397,30 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 235
+},
+{
+"run_id": 21197719500,
+"name": "\u51b2\u5411\u96c6\u5e02",
+"distance": 1369.9,
+"moving_time": "0:05:53",
+"type": "Ride",
+"start_date": "2026-12-01 03:33:08+00:00",
+"start_date_local": "2026-12-01 11:33:08",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "ojatFuprdUAD?RJfAx@rFDv@CNI@QEaAYWMc@Yi@g@eAsAOIQCS@QB_@Ps@Py@ZeDhA]\\IPE`@?XBXfDhSB^ERMHo@JaAV}C|@EH?l@ZzBd@zC\\~AF`@HNJ?DA?@CC?DI?",
+"average_heartrate": 113.5,
+"average_speed": 3.881,
+"elevation_gain": 0.0,
+"temperature_min": 4.7,
+"temperature_max": 4.7,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"source": "strava",
+"device_watts": false,
+"power_efforts": [],
+"power_efforts_synced_at": "2026-12-02T04:55:22.797375+00:00",
+"streak": 236
 },
 {
 "run_id": 21186163263,
@@ -27440,12 +27480,12 @@
 "average_heartrate": 85.5,
 "average_speed": 0.799,
 "elevation_gain": 5.9,
+"source": "strava",
 "temperature_min": 2.2,
 "temperature_max": 2.9,
 "temperature_source": "open-meteo",
 "weather_code": 3,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 236
 },
 {
@@ -27461,12 +27501,12 @@
 "average_heartrate": 80.2,
 "average_speed": 0.834,
 "elevation_gain": 5.6,
+"source": "strava",
 "temperature_min": 0.3,
 "temperature_max": 0.7,
 "temperature_source": "open-meteo",
 "weather_code": 3,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 236
 }
 ]
