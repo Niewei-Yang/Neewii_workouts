@@ -27604,12 +27604,12 @@
 "average_heartrate": 149.9,
 "average_speed": 3.063,
 "elevation_gain": 2.4,
+"source": "strava",
 "temperature_min": 6.2,
 "temperature_max": 6.2,
 "temperature_source": "open-meteo",
 "weather_code": 1,
 "weather_source": "open-meteo",
-"source": "strava",
 "best_efforts": [
 {
 "name": "400m",
@@ -27636,5 +27636,46 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 238
+},
+{
+"run_id": 21223222905,
+"name": "\u5348\u540e\u8dd1\u6b65",
+"distance": 6189.2,
+"moving_time": "0:39:16",
+"type": "Run",
+"start_date": "2026-12-04 07:39:06+00:00",
+"start_date_local": "2026-12-04 15:39:06",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "siatF}rrdUpCy@r@YHADB^tAnB`KLVNHVFFDh@|BZhATd@RND?JE~@s@bBc@~Aq@JKn@UzAYd@UJ[@WEo@e@iDUuAc@iDq@uDmA_Ik@aD{@oFm@iDsAgGKaA]aBCIKKGCI?m@Pc@PIJAf@GH_BDMB_@NKHMNKVCTAf@F^P\\`@`@bAArAIf@GRIRQN[H[@]Go@KQSWSKSCO?_DPUJSTQb@EZ?NDXLd@RXVLVBpDWVSPWFUFg@Cc@Ka@WWUQm@?}BL_@F[XOZI\\A^Fd@P^TTXJR@x@C~AOVITSN_@He@?]EWIYQU[Sc@Au@Fu@?YBUDc@ZKNIVIf@B^J`@RXVT\\BTAjCSRE\\]HSHi@?]I_@KUQUQIWEsCHYFQFWXM\\G^?PD\\L`@NTRLTDnDSPGVUN_@Fm@?WCQKYQUOKWIgDLYJYVSd@CP?`@D`@JZRTZP~@CjBKZITQP_@FWBg@CYOc@QSWMUCU?iBH]BOD_@VOZIVCf@BXL`@VZRJdACrBMPCTONWLe@@e@E[O_@WYQGQCa@@}BL]JYVIXIb@@h@H^NTPPZFbDOXGROR]Jk@?e@G]OWSQWIWA}BL]BOHa@\\Qd@?f@@XPd@TTVLR@fCMZEPGRSR_@Hk@AYEYO]WUQGa@A_AJg@?a@B]HWTQ^Ed@?RHj@NZRPZF",
+"average_heartrate": 147.3,
+"average_speed": 2.627,
+"elevation_gain": 2.8,
+"temperature_min": 6.3,
+"temperature_max": 6.9,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 141
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 363
+},
+{
+"name": "5K",
+"distance": 5000.0,
+"elapsed_time": 1881
+}
+],
+"best_efforts_synced_at": "2026-12-04T22:57:33.383456+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 239
 }
 ]
