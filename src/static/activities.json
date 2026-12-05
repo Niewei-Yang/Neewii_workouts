@@ -27650,12 +27650,12 @@
 "average_heartrate": 147.3,
 "average_speed": 2.627,
 "elevation_gain": 2.8,
+"source": "strava",
 "temperature_min": 6.3,
 "temperature_max": 6.9,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "best_efforts": [
 {
 "name": "400m",
@@ -27677,5 +27677,37 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 239
+},
+{
+"run_id": 1796438681000,
+"name": "\u51b2\u5411\u5317\u5efa\u5927",
+"distance": 65020.49405432957,
+"moving_time": "1:17:12",
+"type": "RoadTrip",
+"start_date": "2026-12-05 02:44:41",
+"start_date_local": "2026-12-05 10:44:41",
+"location_country": "\u4e1c\u7bee\u7403\u573a, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "m_atFgrsdU\\nBlAXhIyCzKzg@IdA\\`@fAGtRgJt@RvJze@pB|GxOsL|CmElOaOlIsEtKu@tg@a@nGw@|F{BxNsKjLyKxQsX|v@_jAvIgJjZwOn{CsxBz]_Vlm@sc@x}AcgApQ_Njc@yYpzA_fAjsAa_AjNqIhIyGdkAux@bKoGzKiC`CXdIzE|@tA^rBrAbrAIz[PfSJ_AJnCl@x@pCFh[sAVlASlBn@zEOtU^jUcBb@sZK_A}Ai@yr@_@K]b@tEr}C`DrbDz@dRzC`OlEdK`HhJxXpX~H`K|H`OnPfc@|DbGlH|EvIrAljA}Fn{@nGj[dAlXOvm@kDnQChv@jAxUpB|Tp@bbC@~JMjLiAvu@uQrEGzClD~h@zsAhVtw@dTnt@fK~ZnCfEnFrElE~ApSzDfB`A~BtCjJnWpQha@~CxRgA|AwBlAWYJo@xCcDdIuGhEsAbB{A~ByCjBoEzQqT~UiSfGkH`C_F`B}FnJih@nCcHxD_GtGkGfsAogA~NkKlKsEfRoErQcBxZu@|S_D`fAoXre@oNdD\\nCjB`S|^h@rADxBk@t@sB@m@iAG{A|AaBvYEl@w@@_BeBw]R_BnlB{\\T]E_DkB}h@rIsAdJJ",
+"average_heartrate": null,
+"average_speed": 14.03723964903488,
+"elevation_gain": 75.0,
+"source": "roadtrip_gpx",
+"streak": 240
+},
+{
+"run_id": 1796453325000,
+"name": "\u51b2\u56de\u6c99\u822a",
+"distance": 64030.39402349791,
+"moving_time": "1:17:22",
+"type": "RoadTrip",
+"start_date": "2026-12-05 06:48:45",
+"start_date_local": "2026-12-05 14:48:45",
+"location_country": "\u9c81\u73ed\u9501, \u81ea\u5f3a\u8def, \u90dd\u5e84\u5b50\uff08\u9057\u8ff9\uff09, \u9ec4\u6751\u9547, \u5927\u5174\u533a, \u5317\u4eac\u5e02, 102401, \u4e2d\u56fd",
+"summary_polyline": "eirqFy~udUwSg@dBhl@EtAg@p@{lBb_@WhBhApUJhIS\\aTW{BqA{Pi[k@eELeHW_CaAwAaBc@mCjA}CzK}B~CcQbHisAp]sU~CuZt@wOvAqObEqLlFgUdPsuA|jAoD`FsDxIeKfj@uBrGiBdDuDhEmU`R{UhWeFnE}A\\_F{@cGVcBiAuOi\\uJoW}BwDgDqBoWsFeFwD{DqF_Mu^ai@shBii@iwAiD{DqBW{BZab@nM_SvEoNvAiMXydCUar@qEgc@Q}Z\\ui@~Cq^LerAmIceA|FqFCwDo@_IiEkEyFmPgd@uJsQ}GoIwXoXaGuHkGaOmCcOo@wMkA{tB{As|@cAuwAd^eAGuW]mGH}VhHaAlQHJy@un@lA{KKeCuoBG_ZhA}Le@{C_BqA}AXoDdEoN`EmJdEup@pe@ygAdt@gsCjrBamA|y@ygCnhBoMlJy_BxiAmhAhx@}YlO_IfIwgApaBmFvFmVnRyEhBuFp@eo@p@sFv@cHjDwRdPqDhAwM~Im@cAeKkf@kAAyT|Jk@sAgIqh@y@O}ItCo@mB",
+"average_heartrate": null,
+"average_speed": 13.793708320443324,
+"elevation_gain": 75.0,
+"source": "roadtrip_gpx",
+"streak": 240
 }
 ]
