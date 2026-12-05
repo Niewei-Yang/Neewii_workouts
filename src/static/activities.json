@@ -27695,6 +27695,125 @@
 "streak": 240
 },
 {
+"run_id": 21233930877,
+"name": "\u53bb\u9886\u724c\u5b50",
+"distance": 154.2,
+"moving_time": "0:02:24",
+"type": "Hike",
+"start_date": "2026-12-05 04:19:43+00:00",
+"start_date_local": "2026-12-05 12:19:43",
+"location_country": "\u9c81\u73ed\u9501, \u81ea\u5f3a\u8def, \u90dd\u5e84\u5b50\uff08\u9057\u8ff9\uff09, \u9ec4\u6751\u9547, \u5927\u5174\u533a, \u5317\u4eac\u5e02, 102401, \u4e2d\u56fd",
+"summary_polyline": "airqF{}udUG?CBUjACh@EPQd@IJQJ[DGBILODIN",
+"average_heartrate": 92.2,
+"average_speed": 1.071,
+"elevation_gain": 0.0,
+"temperature_min": 4.6,
+"temperature_max": 4.6,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"source": "strava",
+"streak": 240
+},
+{
+"run_id": 21233930899,
+"name": "\u8dd1\u524d\u70ed\u8eab",
+"distance": 1352.3,
+"moving_time": "0:06:41",
+"type": "Run",
+"start_date": "2026-12-05 04:59:05+00:00",
+"start_date_local": "2026-12-05 12:59:05",
+"location_country": "\u81ea\u5f3a\u8def, \u90dd\u5e84\u5b50\uff08\u9057\u8ff9\uff09, \u9ec4\u6751\u9547, \u5927\u5174\u533a, \u5317\u4eac\u5e02, 102401, \u4e2d\u56fd",
+"summary_polyline": "anrqFuvudUrAGRILON[Fa@?k@Mi@U[OGQEu@?eBCc@DYZO\\E^@h@L`@RVRNf@J\\B^E`A?\\EPGVc@Jc@@g@Km@KQOO]KiD?SBOJW\\I\\?r@HZNXTRZHj@Ff@CdA?PCXIVg@He@Ag@Mk@KOWQICSAuC?_@HYTMZE`@Bf@Lb@HJXTn@Ln@D",
+"average_heartrate": 146.7,
+"average_speed": 3.372,
+"elevation_gain": 0.0,
+"temperature_min": 4.6,
+"temperature_max": 5.0,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 113
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 290
+}
+],
+"best_efforts_synced_at": "2026-12-05T08:29:44.444219+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 240
+},
+{
+"run_id": 21233304452,
+"name": "2026\u9996\u90fd\u9ad8\u6821\u6821\u56ed\u8dd1",
+"distance": 5007.0,
+"moving_time": "0:19:01",
+"type": "Run",
+"start_date": "2026-12-05 05:26:34+00:00",
+"start_date_local": "2026-12-05 13:26:34",
+"location_country": "\u81ea\u5f3a\u8def, \u90dd\u5e84\u5b50\uff08\u9057\u8ff9\uff09, \u9ec4\u6751\u9547, \u5927\u5174\u533a, \u5317\u4eac\u5e02, 102401, \u4e2d\u56fd",
+"summary_polyline": "eorqFuwudUT?P@RBPBPDTFVHRFNDJOB]@UBc@Aa@A]?W?_@C]KQSAU?W?Y?Y@W?WAYA[?Q?U@QAQ@UDONE^?`@?V@V?b@?^?^?^?\\E\\KRW@WAYAU@UFC^@^B\\B^@^B^B`@@ZB\\@\\BZB^JTTDV?V?VAV?P?PAXHLVRJPAVETEVEVCXGTEXEVGVEVGXEVEVGXEVGXGVEVGTERETCVERETCVEVETEXEVEXETEVEVEVEVGTGXGTGVEXETGVETGVEPEREVGVEVEXEREVKLUB[?_@?_@?]Aa@A_@A]Aa@A]?_@?_@A]?_@?a@?]?a@A]?]?[A]?_@@_@?]?]A[A_@C_@OQUAYAU?W?UAWEMUAWC]@_@?]?_@?W@]A_@A_@?]A]KUYGS?U?UAWAU?UAU?W?W@W@Y?W?U?W?Y@WAW@Y?W?U@W?U@SJEVC\\?`@?^?^?Z?`@?Z?\\@ZA`@AVORW@W?U?WAWAYAW?W@SFK\\?\\?^@\\?\\@^?Z?ZA\\?\\?X@\\@XJTVDVAV?XAVAV?T?VARKL[@]@[?]?]@]?]?[?]?]?Y?WB_@LSVAT@TATAV?V@VAV?TAX?V@XAVAV?V?T@V@V?X@T@X@T?P?TFDXBZ?^@ZBZ?`@?^C\\E\\A\\A^?\\CZGXQJW@WAU@WAWC[AQAU?U?S?W?U?U?W?U?W?S?Q@U?U?U?U?Y@OBSZCTA\\AX?\\?^?Z@\\?\\?^?^?X?^@\\?Z?XA^EZSJU@W@UAW?U@U?UBU?UEISC[A[A]?]?_@A]?]?]@]?]A_@?Y?]?Y?a@?_@CWWESBUDSBSBU@S?U?W?S?Y?Y@QDSRIXA`@D`@JRLPNLRDR@RAV@@?",
+"average_heartrate": 161.7,
+"average_speed": 4.388,
+"elevation_gain": 0.0,
+"temperature_min": 5.0,
+"temperature_max": 5.0,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"source": "strava",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 87
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 220
+},
+{
+"name": "5K",
+"distance": 5000.0,
+"elapsed_time": 1139
+}
+],
+"best_efforts_synced_at": "2026-12-05T08:29:44.079639+00:00",
+"best_efforts_version": 2,
+"device_watts": true,
+"streak": 240
+},
+{
+"run_id": 21233930865,
+"name": "\u51b2\u5411\u5927\u5df4",
+"distance": 163.9,
+"moving_time": "0:03:20",
+"type": "Hike",
+"start_date": "2026-12-05 06:40:13+00:00",
+"start_date_local": "2026-12-05 14:40:13",
+"location_country": "\u6c42\u5b9e\u8def, \u90dd\u5e84\u5b50\uff08\u9057\u8ff9\uff09, \u9ec4\u6751\u9547, \u5927\u5174\u533a, \u5317\u4eac\u5e02, 102401, \u4e2d\u56fd",
+"summary_polyline": "umrqFuxudULYHERaAJQVSRGPKJKHE?CD?EA?@HOHIJE?BB?",
+"average_heartrate": 96.7,
+"average_speed": 0.82,
+"elevation_gain": 0.0,
+"temperature_min": 5.3,
+"temperature_max": 5.3,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"source": "strava",
+"streak": 240
+},
+{
 "run_id": 1796453325000,
 "name": "\u51b2\u56de\u6c99\u822a",
 "distance": 64030.39402349791,
