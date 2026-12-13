@@ -207,10 +207,6 @@ const RunMap = ({
   );
   // layers that should remain visible when lights are off
   const keepWhenLightsOff = [
-    'subway-lines',
-    'subway-stations',
-    'subway-routes',
-    'subway-names',
     'runs2-casing',
     'runs2',
     'display-only-routes-casing',
@@ -405,7 +401,9 @@ const RunMap = ({
     syncBackgroundLayerDefaults(map);
     styleJson.layers.forEach((it: { id: string; type?: string }) => {
       const keepLayerVisibleWhenLightsOff =
-        keepWhenLightsOff.includes(it.id) || it.type === 'background';
+        it.id.startsWith('subway-') ||
+        keepWhenLightsOff.includes(it.id) ||
+        it.type === 'background';
 
       if (it.type === 'background') {
         const backgroundColor = lights
@@ -841,7 +839,7 @@ const RunMap = ({
           }}
         />
       </Source>
-      {showSubway && <SubwayOverlay />}
+      {showSubway && <SubwayOverlay zoom={localViewState.zoom ?? 0} />}
       {isSingleRouteVisible && animatedPoints.length > 0 && (
         <Source
           id="animated-run"
