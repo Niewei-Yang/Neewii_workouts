@@ -28198,12 +28198,12 @@
 "average_heartrate": 91.0,
 "average_speed": 1.062,
 "elevation_gain": 0.0,
+"source": "strava",
 "temperature_min": -2.4,
 "temperature_max": -2.0,
 "temperature_source": "open-meteo",
 "weather_code": 2,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 5
 },
 {
@@ -28221,5 +28221,54 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "streak": 5
+},
+{
+"run_id": 21327274701,
+"name": "\u6e29\u6986\u6cb3\u5de6\u5824\u8defLSD",
+"distance": 107816.0,
+"moving_time": "4:09:12",
+"type": "Ride",
+"start_date": "2026-12-13 01:05:40+00:00",
+"start_date_local": "2026-12-13 09:05:40",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "osatFeuqdUe@iB|@wAh@kAvA_@~Aa@OsB^k@zA\\~AG~AO|Ae@`B]`Bi@pAaAdA{Al@mBJuCM_Ca@}Bc@wBYwBc@}Be@}B[oBxAq@xAe@vAO|Am@|Ag@tAa@tAe@vAc@tAe@nAu@pAk@r@{@IuB]uB_@_C]aC]qBa@wB_@{B]sB[qB[qB_@_C]_Ca@{B]{B[{BYuB[sBSwBYsBSwBKsBQsBW}B[}B]uB_@sBa@oBi@sBo@mBo@oBw@kB}@iB_A_By@yAeAwAcAaB_AaBw@}As@iBo@qBk@wBa@uB]uBSsBKwBGwBLyB`@uB^uB^uB`@{Bb@{Bb@yB`@}B`@{Bb@{Bj@uBt@mBv@eBv@gBv@eBx@gBv@gBv@mBt@_Bt@cBt@_Br@_Bx@kBx@mBz@kBx@kBz@oBz@kBZuBAeC?uCL_CN}BP_CN}BR}BPaCV_CTcCf@uBx@iBx@iBz@kBx@oBx@mBv@oBz@oBz@oBr@aBv@oBv@mBx@kBv@mBv@gBv@iBv@iBv@iBv@iBx@kBx@iBv@gBv@mBv@iBd@yBPaCNyBL{BLsBL{BP_CL}Bn@aBdBPxANfBRbBP|@gAD}BDyBDaCFeCB_CDaCDcCFcCFcCBaCFeCFwBD_CBwBhA_@xALdBJxAHdBHdBJxAHdBHbBH~AHdBHfBJdBHbBJzAFzAFpAs@rAbAlAlAzARnAe@fAsAnAcAtAgAjA_AnA_AvAgAlA}@lA}@jA_AlA_AlA_ArAgAtAgArAcAvAeAvAgAtAeAtAgAvAiAjAsAt@iBZyBZ{BV{BRsBRuBJaCFyBrAQxAGzAEdAm@?_CAsBFaCJ_CHaCF{BJeCBaCH}BFyBFgCF_CBcCVqBQeCMcCMeCKgCO_C@_CKwBKwBMwBKsBMcCOeCMcCMaCO_CM}BM_CMcCKaCO_CM}BCaCHcCRaCT{BT{BR}BH{BH}BTwBRuBRuBR{BV{BT}BT}BT_CTcCTsBRsBReCZ}BVyBJ_CF{BA_CGuBOwBW_CWsB[qBe@sBe@yBa@_CYqBSsBMaCW}BQ{BQsBQuBE}BI}BGaCIeCKeCKeCKaCK_CI_CI_CKaCI_CIaCMcCMeCIeCIaCK_CO}BG_CIcCIcCM_CIcCK_CKaCKaCKaCK}BIaCK}BIwBKyBIaCpAa@dBEbB?dB??z@}ABaBB}@n@FxBFzBJxBLvBg@NsAOKcCI}BKcCMaCKyBKcCKeCIuBMgCMcCGwBMeCEwBE}BE{BC{B?{B?yBAuBD{BBaC?eCBcC@cC@cC?gCFeC@wB@wB@yB@uBBuB@gC@yBB_C@_CA}B@}BF}B?eCBcCDgC@}BB_C@}B@wBB{BB}B@}B@}B@}BA}BB{BByB@wBAsBBiCBeCFcCrAO~AI~AA|AD~ACZ_B~@{@C{BA}B?_C?_CF_CCeCEgCEuBAuBBgCHeCv@eAbBIbBFbBB`BLbBCnB@nBBjBHvA?x@y@CuBBaC@aC?cCJaCB_CC{BP}Bp@gBnAeA~A]xAQxAMdBE`BC~AGxAg@lAkAjAoAfAiApAkArAk@~AK~AXzAt@|A`AzA|@tAz@pAt@~An@~A`@`B?`BC~AC~ACzAAzAD|AF~ABzAAdBA`B@tAa@RkBQaCMeCGgCEeCCeCEiCCwBEwBCuBEgCA{BCyBEyBAuBEuBGcCGaCEgCGiCCgCCcCEcCC{BC{BC{BG{BCyBC{BAuBEgCCwBLqB`BKxAQ|AO~AMzAM|AQzAKzAOzAMxAQvASxAWzAQzA[|Ai@rAw@pAiA`A{A~@}A~@{A~@yAz@wA|@}A`AcB`A{Az@yA|@yA|@wA`AcBfAeBfAcB|@aB`AyA~@iBn@eB`@oBTsBDeC@aCAeC@wBAyB@kC?wB@uB@wB?aC@_CC}B@}B@}B@aC?}B?_CBcC?{B@eC@_C?eC@gC?cC@eC?iC@cCXmBnAiAtAoAjAgAhAeAjAeAjAgAlAiAnAeAjAiAlAgAjAgAjAiAlAcAlAiAlAgApAkApAmAlAgAlAiAlAeAlAiAjAcAhAeAtAkAjAiArAmAjAeAlAkAnAiAlAmAdAwA|@}At@gBj@iB`@oB`@oB^mB^oBd@iBXwBb@wBb@}B\\mBb@_C^sB`@uB`@sBd@mB`@uBZ_Cd@yB`@oB\\sB`@qBZsBd@_C`@sB`@sB^oBd@qB\\oB^sB`@yB`@wBZsBXuBRyBTeCJwBLeCHcCHeCH_CFyB`AkA`BUdBU`BU`BQbBOfBS|AK~AO~AK|AO|AO`BM~AO|AMzAM|AO|AKzAO~AM~AM`BK`BO`BO`BM|AO~AM|AM|AMzAOfBK`BIdBCdBDxAHzAH|AD|AHbBHfBBfBFzAF|AF~AF~AF~AFzAn@rAhAjA`AtAjAtAjArAhArAbAnAu@z@wAt@_BrAmA`BgAfBYxAm@rAs@lA_ArAu@xAy@rAu@jAaAz@kBv@_B|@iB|@kBz@kBt@_Bv@{A|@mBt@}A~@eBpA[rAk@dAsAl@mBh@qB~@_BbAwAdAyAdA_Bv@_Bt@iBn@qBr@kBx@kB|@cBbA}A`AaB~@kBt@mBj@uBR}BBsBv@}A|@kBz@iBz@gBz@eBt@eBv@gBt@gBv@iBr@iBx@kBx@mBt@kBr@oBx@oBx@oBp@cBt@iBz@mBv@mBt@kBv@kBt@gBv@kBj@kBd@qB^wBVwBJwBJgCHeCHaCHcCHuBJ{BH}BH_CHyBFuBHcCHcCFcCHcCFuBJ{BH}BHuBLeCNgCLyBKcCXmBp@gBr@iBt@sBp@gBp@iBr@qBp@iBv@qBr@oBt@mBt@oBn@cBv@qBt@qBn@cBn@cBn@cBp@kBr@kBp@iBp@iBr@mBr@kBp@kBp@cBt@aBv@}AbAgB|@uAdAaBhA{AjAyAnA}AjAuAdAmAbAkAdAkAlAwApAqAhAsAjAmAhAqAjAsAjAqAlAsAjAqAjAmApAgAlAaAzAaApAy@dBw@tAe@`Bm@tA]xAYvAYbBWdBQxAOxAOzAOdBQdBIbBAbBBfBJzANdBTxAVvAZxA^`Bb@|Al@vAXdBP`B^bBZ`B^bB\\bB^`B^vAVzAXxAZdB\\xAXxAVzAPvARzAPxATdBXbBJ|ANp@?yAIfAy@~Ao@n@WtAo@rAi@~Ao@xAi@~AE`BFfB@zA@`BAbBD|A?fB@xADzAExASzAQ|AO|AM|AK~AI~AG~AI`BGbBI~AE`BE~AI`BG`BG`BG`BI`BGbBKdBGbBE`BI|AE|AE`BG`BEbBE`B@~ADbBDbB@`B@bBEbBSdBSdBU~A_@`B[zA]zA[|A_@~A]|A]zAY`BYdBWbBMbBG`B?~AB`BF~AH|AF`BH|AH~AJzAP|AN`B@bBEdBIfBOfBKdBKbBIdBK`BMfBGdBGbBS`BY|Ae@xAs@tAy@jAiAbAqAhAwAg@h@cApAeAnAwAdAsAp@uAh@}A^{AR{AL}AF_BJ_BJ_BJ}AJ}AF_BJ_BPaBF_BF}AA_BI}ASaBM_BI}AIaBG}AM}AG{AE{A?}ABgBHyARyATcB`@gBVyAZwA\\yAZwA\\{AZ}A`@{A^yAJaBP_BReBFeBCcBC{AAaBC{AC}A@aBBeBH{AB{AF}AD}AH{AD}AH}AH{ADyAF{AH_BF{ADyAH{AB{AB}AH{AH}AFeBHiBHgBLyAJeBPcBV}ARgBCeBEeBAcB?gBCgB@cBCaBEgBA_Bl@aBn@_Bp@yAj@wAl@uAj@yAZ{ACyASeBWeBYeBSeBYeB[aBYaB]cB]aBY}A_@aB_@cB]aB_@_B_@aBY}AW{AMyAk@{Ae@{Ac@yA[}A]}AS_BQcBMeBGcB?cBFeBJaBPeBPeBNeBNeBRaBXcB`@aBd@_Bf@aBl@sAl@oAv@oAx@wAfAiA`AqAnAmAvAgAjAcAlAeAjAeAhAeAjAmAxAoAvAoAtAeAjAeAlAiAlAeAjAeAlAcAnAkA|AaApAeA`BcAfBaAfB}@lBq@dBw@rBo@bBo@bBs@lBs@jBs@nBs@nBs@jBu@jBs@jBq@nBu@lBq@lBu@nBw@nBo@dBs@dBo@fBo@fBs@nBq@jBo@hBq@hBu@rBk@hBD`CA`CSzBKrBItBItBIvBIzBIxBIzBG|BI~BI~BIzBI|BI|BI|BIxBKxBG~BK~BK~BKzBMxBYvB_@tBm@hBaA~A{@xAu@nBe@pBc@nBm@dBu@dB{@lBo@bBs@bBq@fBw@nBu@nBs@|As@`Bs@`By@lBy@jBs@dBs@`By@jBu@~Ay@bBw@~AdAXi@XaAT{@dBw@|Ay@dBy@bBy@bBw@~Aw@`Bw@dBy@bBy@`By@dB{@bB{@jB}@dBy@bBy@bB}@dBw@bB{@hB}@fBu@|A_AfB_AhBy@`By@bBw@dBw@bB}@fBy@dBw@|Ay@`By@dBaAnAsA|@yA|@yAx@sAt@RrBh@tBf@pBd@nBf@pBd@jBf@lBd@jBf@hBh@rBh@xBh@tBf@hBd@jBd@jBh@jBh@rBd@tBj@tBd@rBh@jBj@tBd@rBh@lBf@rBf@tBd@nBf@lBf@lBj@vBh@tBb@lBf@lBj@vBh@lBd@lBh@lBd@jBb@nBb@pBl@pBl@tBj@vBf@lBd@jBd@nBf@pBh@xBh@tBh@rBf@pBh@rBh@nBd@lBh@pBh@tBh@rBf@lBf@rBf@nBf@lBf@nBf@pBf@pBh@nBd@lBf@lBf@jBf@pBf@hBl@dCf@vBj@vBh@vBh@tBh@pB`@nBWlA{ARyAHeBP}AHaBLyAH}ACcBHaBHaBFcBJ_BLaBJsAt@F|BFzBHzBFzBFxBBvBD~BJ|BFrBHtBF|BH|BJbCDxBLzBFvBH|BJ~BFzBHxBJ`CH~BHzBHzBJxBB|BDtB`@NJfBYjBHtBHtBH~BJ~BT|BHtBDxBH`CJ`CH|BH|BHzBH|BL|BFvBPrB@|BW|BF~BPxBJ~BFvBHvBHvBRnB\\xBDvBH~BDxBJ~BHxBRbCDxBF|BCnBg@pB]pBg@nBo@bB}@bBy@fB{@hBs@~A_AhBw@`By@`Bw@hBs@dBy@hB{@hBu@~A{@zAw@bBo@jBn@jB|@zAx@bBp@nB^lB^~BZvB`@zB\\|B\\~BZpBZrBZvB\\pB`@nBp@pB~@hBjApAnAnAvA~@~An@|AV|AFxAJVjBDbCAbC?zBA~BGzBCvBBvBD`CBvBCxBDtBEbCEzBG|BGdCI~BA`CEvBE`CG|BEbCE`CCdCI`CE|BI`CCtBGtBEtBGbCG`CEvBIvBEtBGvBGzBCzBGvBQzBUrBWnBY~BRzBd@xBEvBKvBOdCOvBO|BMvBI|BEdCCbC?vBC~B?|BA`C?`CAxBA~BA|BAxBAxBA~BA`CA~BCzB?vBAtB?`CAbCA`C?bCAvBAvBAvBAvBGbCA`CKxByAPgAn@D|BAxB@zBn@hBl@hB?zBB~BPbCPbCD`CAzB?~BAvB?fC?xBA~BA~B?`CA|BA|BM|BMvBCfCA`C@|BBzBBtB@dC?bCAvBAxBAtB?vBCvBA~B?dCCtBAdCAvBA~BAtBE~B?xBAxBI~Bi@fBgAdAmA|@eAlAu@|Aa@vBAvB\\pB`AzAnAlA|@bBt@pBf@hBLzBAzBA|B?xBCzBAzBAbCA|B?xBCzB@zC?~BAjCAzBA~B?bCE`C?zB?|BCtBBvBBbCCbCEfC?vBAvBGxBAxB?vBA|B?`C@|BAvBAdCA|BA|BI~BYbCc@lB_AxA_AvAi@lBi@tBi@vBg@xBg@rBg@nBcAvAmA~@mAz@oA|@mA~@kA|@qA|@oAx@mAz@wA`AuA|@sA`AqAbAuAdAkA`AuA`AqA`AsA|@wA\\}Aj@mA|@sA~@oAfAoAx@iAbAcApAeApAwAbAoA~@yAt@sAz@mAx@kAl@kApAqAz@oAv@kA`AmAbAoA~@oAx@uAv@uAz@qA~@uA~@wAbAyA`A}Aj@}Ab@sAr@qA`AuA~@qA|@sAdAoA~@sA~@uA~@qA`AoA|@sA|@uA~@wA|@qAbAoAx@qAdAeAlAeAxAsAdAuA~@uAv@sA~@qA`AqAl@mAjAoAfAmA~@{A~@{AbAyAj@uAd@qAr@mAx@wAbAmAz@oA`AoAz@oAx@uAbAoAfAoA`AoA~@mAz@wAbAuA~@qA~@sA|@qA|@oAz@qAv@sA~@uAdAuA`AoA|@sA|@qA~@oA|@sA|@qA|@sAx@oAv@uAx@oA`AoAdAoAdAsA~@kA|@uAbAmAbAuAbAsAv@qAz@wA`AwA~@mA~@sAx@uAbAsA|@sA`AuA`AwA`AqA`AoAbAkA~@mA|@qA~@sA~@wA`AuAz@oAz@qA|@sA~@oA|@sAbAuA`AuA|@sAbAwAz@wA~@oA|@wA~@kAbAmA|@sAhAuA~@mA~@uA~@qAbAoAz@uAdAuA`AsA`AwA|@yAd@_B\\mAjA}@tAiAhAqAbAmA|@sAfAmA~@mA~@oAz@iA`AuAbAoA~@mAv@yAz@qAx@oAz@oA|@sA|@sA`AwA|@wA~@sAt@sAp@wAp@sAr@oAr@uAl@yAv@qA~@sA`AmAhAkAnAgAlAeAnAiAtAiAxAcAtAaAxA}@vAeAzAgAxA{@zA{@zA_AzAaA|AeAtAeAvAcAvAcAzA_AvAeA|A}@tAeAxAaAzA}@~A}@~Aw@`B{@jBw@|A}@vAaAxAcA|AcAvAcAzAaAtAaAzA}@~AaAzAaAxAcApAkApAsAjAkA`AqAhAkAbAkA|@oAhAoAdAsAhAsAfAqA~@uAv@uAj@yAd@yAVcBP}AHcBHaBFeBB_B@{A?eB@{AB{A?eBB{A@cBCeBBeBGaB@cB@{ARyAPyAV{Ah@}Av@oA~@qA~@qAhAqAbA{A|@oAv@oA|@wAfAmA~@uA~@qA|@mA|@oA~@oA`AuAbAmAv@iALc@oBa@mBe@wBe@{Be@{Be@{Bc@{B_@mB_@mBg@uBa@uBe@wBa@oBa@oBc@sBc@mBc@wBa@oB_@oBa@sBc@mBa@uBo@yAyAMyAf@wAd@yAb@}Af@}Af@_Bd@yA^sAt@sAd@{Ab@{A`@}Aj@uAb@wAd@wAd@_Bd@yAf@wAb@{Ad@_Bd@u@lAXxBJvBDvBH|BVrBd@nBx@hBhArA`AjA\\vBi@lAuAh@oAv@a@`BeAt@XrB?D",
+"average_heartrate": null,
+"average_speed": 7.211,
+"elevation_gain": 132.0,
+"temperature_min": -3.0,
+"temperature_max": 1.5,
+"temperature_source": "open-meteo",
+"weather_code": 3,
+"weather_source": "open-meteo",
+"source": "strava",
+"device_watts": true,
+"power_efforts": [
+{
+"duration": 5,
+"watts": 447.8,
+"start_time": 4952,
+"end_time": 4957
+},
+{
+"duration": 60,
+"watts": 285.3666666666667,
+"start_time": 1283,
+"end_time": 1343
+},
+{
+"duration": 300,
+"watts": 263.01666666666665,
+"start_time": 8742,
+"end_time": 9042
+},
+{
+"duration": 1200,
+"watts": 190.95583333333335,
+"start_time": 664,
+"end_time": 1864
+}
+],
+"power_efforts_synced_at": "2026-12-13T07:09:05.902378+00:00",
+"streak": 6
 }
 ]
