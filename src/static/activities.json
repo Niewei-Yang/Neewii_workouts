@@ -28158,12 +28158,12 @@
 "average_heartrate": 152.8,
 "average_speed": 3.375,
 "elevation_gain": 5.9,
+"source": "strava",
 "temperature_min": -4.7,
 "temperature_max": -4.7,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "best_efforts": [
 {
 "name": "400m",
@@ -28184,5 +28184,42 @@
 "best_efforts_synced_at": "2026-12-12T07:59:26.052429+00:00",
 "best_efforts_version": 2,
 "streak": 4
+},
+{
+"run_id": 21321325102,
+"name": "\u53bb\u5927\u96c6",
+"distance": 2621.3,
+"moving_time": "0:41:08",
+"type": "Hike",
+"start_date": "2026-12-12 04:22:02+00:00",
+"start_date_local": "2026-12-12 12:22:02",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "mnatFeprdUk@\\ORMHAp@GP@RGJ_@\\u@\\gARg@P]Na@Te@DYN]JDdAm@LMHCFAHJj@HVLhAdBhKf@fDAFGDYFWJK@UJ{Ad@UBo@VKNCJAVHj@M`@APh@|C\\zARzAGb@P^Dd@NAr@STJt@Qb@ApAe@FNu@b@c@HGDK@MJe@Ha@XQAMJWEQYMm@EYDMEmAa@kCIQA_@_@sBCa@HOABE[Ay@NS\\QjBg@dA_@^IPO|@]LUKi@M_AMg@Si@Ce@EMC[c@cCCc@_@qB@KGm@S}@AOAIGEEQ?Ij@[H@n@UDSJGLCF?JELBl@Y\\?Ld@LpARx@J~@\\nBDBLAZO",
+"average_heartrate": 91.0,
+"average_speed": 1.062,
+"elevation_gain": 0.0,
+"temperature_min": -2.4,
+"temperature_max": -2.0,
+"temperature_source": "open-meteo",
+"weather_code": 2,
+"weather_source": "open-meteo",
+"source": "strava",
+"streak": 5
+},
+{
+"run_id": 21321330750,
+"name": "\u7ec3\u80cc with \u4f1a\u957f",
+"distance": 0.0,
+"moving_time": "0:53:20",
+"type": "Workout",
+"start_date": "2026-12-12 10:14:18+00:00",
+"start_date_local": "2026-12-12 18:14:18",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 89.6,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 5
 }
 ]
