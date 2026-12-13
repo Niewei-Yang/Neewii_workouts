@@ -13,10 +13,7 @@ import { useHomeView } from '@/hooks/useHomeView';
 import { useTheme } from '@/hooks/useTheme';
 import { isActivityExcludedFromTotals, type Activity } from '@/utils/utils';
 import HomeViewSwitch from '@/components/HomeViewSwitch';
-import {
-  LocaleProvider,
-  useLocale,
-} from '@/components/Dashboard/hooks/useLocale';
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import { extractProvince } from '@/components/Dashboard/hooks/useActivities';
 import { StatsCards } from '@/components/Dashboard/components/StatsCards';
 import { ContributionHeatmap } from '@/components/Dashboard/components/ContributionHeatmap';
@@ -342,10 +339,8 @@ const DashboardContent = () => {
 };
 export default function Dashboard() {
   return (
-    <LocaleProvider>
-      <TimelineRouteProvider>
-        <DashboardContent />
-      </TimelineRouteProvider>
-    </LocaleProvider>
+    <TimelineRouteProvider>
+      <DashboardContent />
+    </TimelineRouteProvider>
   );
 }

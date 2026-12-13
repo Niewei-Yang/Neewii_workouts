@@ -1,3 +1,4 @@
+import { LocaleProvider } from '@/components/Dashboard/hooks/useLocale';
 import React, { lazy, Suspense, useSyncExternalStore } from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -140,7 +141,9 @@ const routes = createBrowserRouter(
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <HelmetProvider>
-      <RouterProvider router={routes} />
+      <LocaleProvider>
+        <RouterProvider router={routes} />
+      </LocaleProvider>
     </HelmetProvider>
   </React.StrictMode>
 );

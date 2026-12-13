@@ -1,49 +1,9 @@
 import { Layer, Source } from 'react-map-gl';
-import { IS_CHINESE } from '@/utils/const';
 import {
   subwayAttribution,
   subwaySources,
   type SubwaySource,
 } from '../../../Subway_map';
-import styles from './style.module.css';
-
-export function SubwayControl({
-  enabled,
-  onToggle,
-}: {
-  enabled: boolean;
-  onToggle: () => void;
-}) {
-  const label = IS_CHINESE ? '地铁线路图' : 'Subway maps';
-  return (
-    <div className={'mapboxgl-ctrl mapboxgl-ctrl-group ' + styles.subwayCtrl}>
-      <button
-        type="button"
-        aria-label={label}
-        title={label}
-        aria-pressed={enabled}
-        onClick={(event) => {
-          event.stopPropagation();
-          onToggle();
-        }}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <rect x="5" y="3" width="14" height="15" rx="4" />
-          <path d="M5 11h14M12 4v7M8 14.5h1m6 0h1M9 18l-3 3m9-3 3 3" />
-        </svg>
-      </button>
-    </div>
-  );
-}
 
 const entranceZoom = 14;
 const structureZoom = 16;

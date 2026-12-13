@@ -157,8 +157,7 @@
 }
 
 .lights,
-.flightCtrl,
-.subwayCtrl,
+.layerCtrl,
 .mapStyleCtrl,
 .mapDimensionCtrl {
   opacity: var(--classic-map-control-opacity, 0.3);
@@ -203,25 +202,11 @@
   line-height: 1;
 }
 
-.flightButton {
-  color: #000;
-}
-
-.flightButton[aria-pressed='true'] {
-  color: #b91c1c;
-  background-color: #fee2e2;
-}
-
-.flightButton svg {
-  display: block;
-  width: 20px;
-  height: 20px;
-}
-.subwayCtrl button {
+.layerCtrl button {
   color: #111827;
 }
 
-.subwayCtrl button[aria-pressed='true'] {
+.layerCtrl button[aria-pressed='true'] {
   color: #075985;
   background-color: #bae6fd;
 }

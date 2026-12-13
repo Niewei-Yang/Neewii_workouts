@@ -1,3 +1,4 @@
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import MapboxLanguage from '@mapbox/mapbox-gl-language';
 import React, {
   useRef,
@@ -49,8 +50,8 @@ import './mapbox.css';
 import LightsControl from '@/components/RunMap/LightsControl';
 import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
 import MapStyleControl from '@/components/RunMap/MapStyleControl';
-import FlightControl from '@/components/RunMap/FlightControl';
-import { SubwayControl, SubwayOverlay } from './Subway';
+import LayerControl from './LayerControl';
+import { SubwayOverlay } from './Subway';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
@@ -191,19 +192,19 @@ const RunMap = ({
   const { countries, provinces } = useActivities();
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
-  const [hideFlights, setHideFlights] = useState(true);
+  const [showFlights, setShowFlights] = useState(false);
   const [showSubway, setShowSubway] = useState(false);
   const visibleGeoData = useMemo(
     () =>
-      hideFlights
-        ? {
+      showFlights
+        ? geoData
+        : {
             ...geoData,
             features: geoData.features.filter(
               (feature) => feature.properties?.activityType !== 'Flight'
             ),
-          }
-        : geoData,
-    [geoData, hideFlights]
+          },
+    [geoData, showFlights]
   );
   // layers that should remain visible when lights are off
   const keepWhenLightsOff = [
@@ -219,7 +220,8 @@ const RunMap = ({
   const [isLoadingMapData, setIsLoadingMapData] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const tileErrorCountRef = useRef(0);
-  const hasInitializedMapStyleRef = useRef(false);
+  const { locale } = useLocale();
+  const [styleRevision, setStyleRevision] = useState(0);
   const backgroundLayerDefaultsRef = useRef<Record<string, unknown>>({});
   const [localViewState, setLocalViewState] = useState<IViewState>(viewState);
   const reportedViewStateRef = useRef(viewState);
@@ -256,13 +258,6 @@ const RunMap = ({
   >('original');
   const [is3dMapEnabled, setIs3dMapEnabled] = useState(false);
   const isSatelliteMap = mapStyleVariant === 'satellite';
-  const handleMapStyleVariantChange = useCallback(
-    (variant: 'original' | 'satellite') => {
-      setMapStyleVariant(variant);
-      setIs3dMapEnabled(false);
-    },
-    []
-  );
   // Listen for theme changes to update single run color
   const themeChangeCounter = useThemeChangeCounter();
 
@@ -301,64 +296,6 @@ const RunMap = ({
       setMapError('Some map tiles are unavailable. Try refreshing the page.');
     }
   }, []);
-
-  // Update map when theme changes
-  useEffect(() => {
-    if (mapRef.current) {
-      const map = mapRef.current.getMap();
-
-      if (!hasInitializedMapStyleRef.current) {
-        hasInitializedMapStyleRef.current = true;
-        applyMapProjection(
-          map,
-          lights,
-          is3dMapEnabled,
-          lightsOffBackgroundColor
-        );
-        applyMapboxTerrain(map, is3dMapEnabled);
-        return;
-      }
-
-      // Save current map state before changing style
-      const currentCenter = map.getCenter();
-      const currentZoom = map.getZoom();
-      const currentBearing = map.getBearing();
-      const currentPitch = map.getPitch();
-
-      // Apply new style
-      backgroundLayerDefaultsRef.current = {};
-      map.setStyle(mapStyle);
-
-      // Create a stable handler for style.load to ensure proper cleanup
-      const handleStyleLoad = () => {
-        // Add a small delay to ensure style is fully loaded
-        setTimeout(() => {
-          try {
-            // Restore map view state
-            map.setCenter(currentCenter);
-            map.setZoom(currentZoom);
-            map.setBearing(currentBearing);
-            map.setPitch(currentPitch);
-            applyMapProjection(
-              map,
-              lights,
-              is3dMapEnabled,
-              lightsOffBackgroundColor
-            );
-
-            // Reapply layer visibility settings with current lights state
-            switchLayerVisibility(map, lights);
-            applyMapboxTerrain(map, is3dMapEnabled);
-          } catch (error) {
-            console.warn('Error applying map style changes:', error);
-          }
-        }, 100);
-      };
-
-      // Use once to automatically remove the listener after it fires
-      map.once('style.load', handleStyleLoad);
-    }
-  }, [mapStyle]); // Keep style changes separate from terrain toggles.
 
   // animation state (single run only)
   const [animatedPoints, setAnimatedPoints] = useState<Coordinate[]>([]);
@@ -422,81 +359,63 @@ const RunMap = ({
     });
   }
 
-  // Apply layer visibility when lights setting changes
-  useEffect(() => {
-    if (mapRef.current) {
-      const map = mapRef.current.getMap();
-      // Add a small delay to ensure map is ready
-      setTimeout(() => {
-        try {
-          applyMapProjection(
-            map,
-            lights,
-            is3dMapEnabled,
-            lightsOffBackgroundColor
-          );
-          switchLayerVisibility(map, lights);
-          applyMapboxTerrain(map, is3dMapEnabled);
-        } catch (error) {
-          console.warn('Error switching layer visibility:', error);
-        }
-      }, 50);
-    }
-  }, [lights, is3dMapEnabled, lightsOffBackgroundColor]);
-
+  // Each complete style load replaces the base layers and terrain sources.
+  const onStyleLoad = useCallback(() => {
+    backgroundLayerDefaultsRef.current = {};
+    setStyleRevision((revision) => revision + 1);
+  }, []);
   const mapRefCallback = useCallback(
-    (ref: MapRef) => {
-      if (ref !== null) {
+    (ref: MapRef | null) => {
+      mapRef.current?.getMap().off('style.load', onStyleLoad);
+      mapRef.current = ref;
+      if (ref) {
         const map = ref.getMap();
-        if (map && IS_CHINESE) {
-          map.addControl(new MapboxLanguage({ defaultLanguage: 'zh-Hans' }));
-        }
-        // all style resources have been downloaded
-        // and the first visually complete rendering of the base style has occurred.
-        // it's odd. when use style other than mapbox, the style.load event is not triggered.Add commentMore actions
-        // so I use data event instead of style.load event and make sure we handle it only once.
-        map.on('data', (event) => {
-          if (event.dataType !== 'style' || mapRef.current) {
-            return;
-          }
-          if (!ROAD_LABEL_DISPLAY) {
-            const layers = map.getStyle().layers;
-            const labelLayerNames = layers
-              .filter(
-                (layer: any) =>
-                  (layer.type === 'symbol' || layer.type === 'composite') &&
-                  layer.layout.text_field !== null
-              )
-              .map((layer: any) => layer.id);
-            labelLayerNames.forEach((layerId) => {
-              map.removeLayer(layerId);
-            });
-          }
-          mapRef.current = ref;
-          applyMapProjection(
-            map,
-            lights,
-            is3dMapEnabled,
-            lightsOffBackgroundColor
-          );
-          switchLayerVisibility(map, lights);
-          applyMapboxTerrain(map, is3dMapEnabled);
-        });
-      }
-      if (mapRef.current) {
-        const map = mapRef.current.getMap();
-        applyMapProjection(
-          map,
-          lights,
-          is3dMapEnabled,
-          lightsOffBackgroundColor
-        );
-        switchLayerVisibility(map, lights);
-        applyMapboxTerrain(map, is3dMapEnabled);
+        map.on('style.load', onStyleLoad);
+        if (map.isStyleLoaded()) onStyleLoad();
       }
     },
-    [mapRef, lights, is3dMapEnabled, lightsOffBackgroundColor]
+    [onStyleLoad]
   );
+
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!styleRevision || !map?.getStyle()?.layers) return;
+    const style = map.getStyle();
+    if (!ROAD_LABEL_DISPLAY) {
+      for (const layer of style.layers) {
+        if (layer.type === 'symbol' && !layer.id.startsWith('subway-')) {
+          map.removeLayer(layer.id);
+        }
+      }
+      return;
+    }
+    // Translate only the basemap labels, without replacing the style again.
+    const translated: typeof style = new MapboxLanguage({}).setLanguage(
+      style,
+      locale === 'zh' ? 'zh-Hans' : 'en'
+    );
+    for (const layer of translated.layers) {
+      if (
+        layer.type === 'symbol' &&
+        layer.layout?.['text-field'] &&
+        !layer.id.startsWith('subway-')
+      ) {
+        map.setLayoutProperty(
+          layer.id,
+          'text-field',
+          layer.layout['text-field']
+        );
+      }
+    }
+  }, [styleRevision, locale]);
+
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!styleRevision || !map?.getStyle()?.layers) return;
+    applyMapProjection(map, lights, is3dMapEnabled, lightsOffBackgroundColor);
+    switchLayerVisibility(map, lights);
+    applyMapboxTerrain(map, is3dMapEnabled);
+  }, [styleRevision, lights, is3dMapEnabled, lightsOffBackgroundColor]);
 
   useEffect(() => {
     if (isBigMap && IS_CHINESE && !mapGeoData && !isLoadingMapData) {
@@ -564,7 +483,7 @@ const RunMap = ({
     };
   }, [geoData]);
 
-  const isSingleRouteVisible = isSingleRun && !(hideFlights && isSingleFlight);
+  const isSingleRouteVisible = isSingleRun && (!isSingleFlight || showFlights);
 
   const dash = useMemo(() => {
     return USE_DASH_LINE && !isSingleRun && !isBigMap ? [2, 2] : [2, 0];
@@ -685,9 +604,10 @@ const RunMap = ({
   return (
     <Map
       {...localViewState}
-      projection={{ name: 'globe' }}
+      styleDiffing={false}
+      projection={{ name: is3dMapEnabled ? 'mercator' : 'globe' }}
       locale={
-        IS_CHINESE
+        locale === 'zh'
           ? {
               'GeolocateControl.FindMyLocation': '定位到我的位置',
               'GeolocateControl.LocationNotAvailable':
@@ -936,18 +856,10 @@ const RunMap = ({
         {!PRIVACY_MODE && (
           <LightsControl setLights={setLights} lights={lights} />
         )}
-        <FlightControl
-          hideFlights={hideFlights}
-          setHideFlights={setHideFlights}
-        />
-        <SubwayControl
-          enabled={showSubway}
-          onToggle={() => setShowSubway((visible) => !visible)}
-        />
         {!PRIVACY_MODE && lights && (
           <MapStyleControl
             mapStyleVariant={mapStyleVariant}
-            setMapStyleVariant={handleMapStyleVariantChange}
+            setMapStyleVariant={setMapStyleVariant}
           />
         )}
         {!PRIVACY_MODE && lights && (
@@ -956,6 +868,16 @@ const RunMap = ({
             setIs3dMapEnabled={setIs3dMapEnabled}
           />
         )}
+        <LayerControl
+          layer="flights"
+          enabled={showFlights}
+          onToggle={() => setShowFlights((visible) => !visible)}
+        />
+        <LayerControl
+          layer="subway"
+          enabled={showSubway}
+          onToggle={() => setShowSubway((visible) => !visible)}
+        />
       </div>
       <NavigationControl
         showCompass={false}
