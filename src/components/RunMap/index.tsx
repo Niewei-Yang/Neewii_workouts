@@ -50,6 +50,7 @@ import LightsControl from '@/components/RunMap/LightsControl';
 import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
 import MapStyleControl from '@/components/RunMap/MapStyleControl';
 import FlightControl from '@/components/RunMap/FlightControl';
+import { SubwayControl, SubwayOverlay } from './Subway';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
@@ -191,6 +192,7 @@ const RunMap = ({
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
   const [hideFlights, setHideFlights] = useState(true);
+  const [showSubway, setShowSubway] = useState(false);
   const visibleGeoData = useMemo(
     () =>
       hideFlights
@@ -205,6 +207,10 @@ const RunMap = ({
   );
   // layers that should remain visible when lights are off
   const keepWhenLightsOff = [
+    'subway-lines',
+    'subway-stations',
+    'subway-routes',
+    'subway-names',
     'runs2-casing',
     'runs2',
     'display-only-routes-casing',
@@ -592,6 +598,7 @@ const RunMap = ({
     () => ({
       width: '100%',
       height,
+      container: 'workout-map / size',
       backgroundColor: lights
         ? GLOBE_DARK_BACKGROUND_COLOR
         : lightsOffBackgroundColor,
@@ -834,6 +841,7 @@ const RunMap = ({
           }}
         />
       </Source>
+      {showSubway && <SubwayOverlay />}
       {isSingleRouteVisible && animatedPoints.length > 0 && (
         <Source
           id="animated-run"
@@ -933,6 +941,10 @@ const RunMap = ({
         <FlightControl
           hideFlights={hideFlights}
           setHideFlights={setHideFlights}
+        />
+        <SubwayControl
+          enabled={showSubway}
+          onToggle={() => setShowSubway((visible) => !visible)}
         />
         {!PRIVACY_MODE && lights && (
           <MapStyleControl

@@ -114,6 +114,18 @@
   gap: 10px;
 }
 
+/* Keep layer toggles clear of the zoom controls on short maps. */
+@container workout-map (max-height: 340px) {
+  .mapControls {
+    top: auto;
+    bottom: 32px;
+    right: 50%;
+    transform: translateX(50%);
+    flex-direction: row;
+    gap: 6px;
+  }
+}
+
 .userLocationMessage {
   position: absolute;
   z-index: 2;
@@ -146,6 +158,7 @@
 
 .lights,
 .flightCtrl,
+.subwayCtrl,
 .mapStyleCtrl,
 .mapDimensionCtrl {
   opacity: var(--classic-map-control-opacity, 0.3);
@@ -203,4 +216,12 @@
   display: block;
   width: 20px;
   height: 20px;
+}
+.subwayCtrl button {
+  color: #111827;
+}
+
+.subwayCtrl button[aria-pressed='true'] {
+  color: #075985;
+  background-color: #bae6fd;
 }
