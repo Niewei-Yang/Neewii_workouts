@@ -76,7 +76,7 @@ function SubwayLayers({ id, data, entrances, structures }: SubwaySource) {
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
           paint={{
             'line-color': ['get', 'color'],
-            'line-opacity': 0.8,
+            'line-opacity': 0.5,
             'line-width': [
               'interpolate',
               ['linear'],
