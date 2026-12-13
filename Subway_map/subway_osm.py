@@ -58,6 +58,7 @@ def export(
     branches=(),
     excluded_stops=(),
     station_names=None,
+    stop_area_names=None,
     entrance_refs=None,
 ):
     extra_stops = extra_stops or {}
@@ -110,7 +111,9 @@ def export(
                     color=color,
                 )
     write_geojson(target, [*lines, *points.values()])
-    members = station_members(path, stop_positions, station_names, set(stations))
+    members = station_members(
+        path, stop_positions, station_names, set(stations), stop_area_names or {}
+    )
     gates = dict(entrances(path, members, entrance_refs or {}))
     write_geojson(target.with_name("entrances.geojson"), list(gates.values()))
     write_geojson(
@@ -131,14 +134,14 @@ def write_geojson(target, features):
     )
 
 
-def station_members(path, stations, station_names, stop_ids):
+def station_members(path, stations, station_names, stop_ids, stop_area_names):
     # Use stop_area membership, since a distant exit may be closer to another station.
     members = {}
     areas = osmium.FileProcessor(path, osmium.osm.RELATION).with_filter(
         osmium.filter.TagFilter(("public_transport", "stop_area"))
     )
     for area in areas:
-        name = area.tags.get("name", "")
+        name = stop_area_names.get(area.id, area.tags.get("name", ""))
         name = re.sub(r"[(（]\d+号线[)）]$", "", name)
         name = station_names.get(name, name)
         if name not in stations:
