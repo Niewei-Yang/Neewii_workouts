@@ -1,5 +1,6 @@
 import beijing from './Beijing';
 import chengdu from './Chengdu';
+import shanghai from './Shanghai';
 import tianjin from './Tianjin';
 
 export interface SubwaySource {
@@ -9,6 +10,11 @@ export interface SubwaySource {
   structures?: string;
 }
 
-export const subwaySources: SubwaySource[] = [beijing, chengdu, tianjin];
+export const subwaySources: SubwaySource[] = [
+  beijing,
+  chengdu,
+  shanghai,
+  tianjin,
+];
 export const subwayAttribution =
   '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors (ODbL)</a>';

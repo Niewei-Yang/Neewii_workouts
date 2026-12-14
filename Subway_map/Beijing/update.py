@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from subway_osm import export  # noqa: E402
+from station_details import STATION_BUILDINGS, changping_details  # noqa: E402
 
 # One direction per service avoids rendering parallel tracks twice.
 ROUTES = {
@@ -69,6 +70,8 @@ if __name__ == "__main__":
         rings={"2号线", "10号线"},
         branches={"首都机场线"},
         excluded_stops={"红庙"},
+        station_buildings=STATION_BUILDINGS,
+        supplement_station=changping_details,
         station_names={
             "2号航站楼": "首都机场2号航站楼",
             "T3航站楼": "首都机场3号航站楼",

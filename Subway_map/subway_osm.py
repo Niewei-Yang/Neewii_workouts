@@ -57,9 +57,12 @@ def export(
     rings=(),
     branches=(),
     excluded_stops=(),
+    separate_stops=(),
     station_names=None,
     stop_area_names=None,
     entrance_refs=None,
+    station_buildings=None,
+    supplement_station=None,
 ):
     extra_stops = extra_stops or {}
     station_names = station_names or {}
@@ -101,25 +104,37 @@ def export(
                 point = line.interpolate(line.project(point))
             # Keep each line's boarding position for matching interchange platforms.
             stop_positions[station].append(point)
-            if station in points:
-                points[station]["properties"]["transfer"] = True
+            # Some lines use the same name for geographically separate stops.
+            key = (station, name) if station in separate_stops else station
+            if key in points:
+                points[key]["properties"]["transfer"] = True
             else:
-                points[station] = feature(
+                points[key] = feature(
                     set_precision(point, 0.000001),
                     name=station,
                     transfer=False,
                     color=color,
                 )
-    write_geojson(target, [*lines, *points.values()])
     members = station_members(
         path, stop_positions, station_names, set(stations), stop_area_names or {}
     )
     gates = dict(entrances(path, members, entrance_refs or {}))
-    write_geojson(target.with_name("entrances.geojson"), list(gates.values()))
-    write_geojson(
-        target.with_name("structures.geojson"),
-        list(structures(path, stop_positions, members, gates)),
-    )
+    write_geojson(target, [*lines, *points.values()])
+    shapes = list(structures(path, stop_positions, members, gates, station_buildings))
+    gate_features = list(gates.values())
+    if supplement_station:
+        mapped = {
+            (g["properties"]["station"], g["properties"]["ref"]) for g in gate_features
+        }
+        for item in supplement_station(shapes):
+            if item["geometry"]["type"] != "Point":
+                shapes.append(item)
+                continue
+            props = item["properties"]
+            if (props["station"], props["ref"]) not in mapped:
+                gate_features.append(item)
+    write_geojson(target.with_name("entrances.geojson"), gate_features)
+    write_geojson(target.with_name("structures.geojson"), shapes)
 
 
 def write_geojson(target, features):
@@ -204,7 +219,7 @@ def platform_relations(path, members):
             )
 
 
-def structures(path, stations, members, gates):
+def structures(path, stations, members, gates, station_buildings):
     # Only OSM ways supply vertices. Never close a platform line or connect
     # an entrance to a station centroid.
     centers = {name: MultiPoint(points) for name, points in stations.items()}
@@ -216,6 +231,8 @@ def structures(path, stations, members, gates):
         osmium.filter.TagFilter(
             ("subway", "yes"),
             ("railway", "platform"),
+            ("building", "train_station"),
+            ("public_transport", "station"),
             ("tunnel", "yes"),
             ("highway", "corridor"),
             ("indoor", "corridor"),
@@ -253,6 +270,22 @@ def structures(path, stations, members, gates):
         ):
             tunnels[way.id] = [(n.ref, n.lon, n.lat) for n in way.nodes]
             continue
+        # Some station buildings lack subway=yes but belong to a metro stop area.
+        reviewed = station_buildings.get(way.id) if station_buildings else None
+        building = way.tags.get("building") == "train_station"
+        station_area = way.tags.get("public_transport") == "station"
+        linked_station = (
+            station_buildings is not None
+            and way.tags.get("train") != "yes"
+            and way.tags.get("subway") != "no"
+            and way.tags.get("bus") != "yes"
+            and (
+                (("w", way.id) in members and building and station_area)
+                or (reviewed and (building or station_area))
+            )
+        )
+        if linked_station:
+            kind = "station"
         linked_platform = (
             kind == "platform"
             and ("w", way.id) in members
@@ -260,16 +293,20 @@ def structures(path, stations, members, gates):
             and way.tags.get("tram") != "yes"
             and way.tags.get("subway") != "no"
         )
-        if not linked_platform and (
-            way.tags.get("subway") != "yes" or kind not in ("station", "platform")
+        if (
+            not linked_station
+            and not linked_platform
+            and (way.tags.get("subway") != "yes" or kind not in ("station", "platform"))
         ):
             continue
         coords = [(n.lon, n.lat) for n in way.nodes]
         if kind == "station" and not way.is_closed():
             continue
         shape = Polygon(coords) if way.is_closed() else LineString(coords)
-        name = members.get(("w", way.id)) or way.tags.get(
-            "name", way.tags.get("name:zh", "")
+        name = (
+            members.get(("w", way.id))
+            or reviewed
+            or way.tags.get("name", way.tags.get("name:zh", ""))
         )
         if name and name not in centers:
             name = name.removesuffix("地铁站")
@@ -283,6 +320,8 @@ def structures(path, stations, members, gates):
                 continue
             name = nearby[0]
         if name not in centers or not shape.is_valid:
+            continue
+        if linked_station and shape.distance(centers[name]) > 0.0016:
             continue
         for n in way.nodes:
             links[n.ref] = name
