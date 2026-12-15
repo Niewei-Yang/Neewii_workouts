@@ -36,7 +36,7 @@ function SubwayLayers({ id, data, entrances, structures }: SubwaySource) {
           layout={{ 'line-join': 'round', 'line-cap': 'round' }}
           paint={{
             'line-color': ['get', 'color'],
-            'line-opacity': 0.3, // 地铁线路不透明度，取值 0~1，越小越透明
+            'line-opacity': 0.5, // 地铁线路不透明度，取值 0~1，越小越透明
             'line-width': [
               'interpolate',
               ['linear'],
@@ -54,7 +54,7 @@ function SubwayLayers({ id, data, entrances, structures }: SubwaySource) {
           id={`${id}-stations`}
           beforeId="runs2-casing"
           type="circle"
-          minzoom={11}
+          minzoom={10}
           filter={['==', ['geometry-type'], 'Point']}
           paint={{
             'circle-color': '#fff',
@@ -90,7 +90,7 @@ function SubwayLayers({ id, data, entrances, structures }: SubwaySource) {
           id={`${id}-names`}
           beforeId="runs2-casing"
           type="symbol"
-          minzoom={12}
+          minzoom={11}
           filter={['==', ['geometry-type'], 'Point']}
           layout={{
             'text-field': ['get', 'name'],
