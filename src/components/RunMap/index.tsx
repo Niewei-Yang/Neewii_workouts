@@ -192,19 +192,22 @@ const RunMap = ({
   const { countries, provinces } = useActivities();
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
+  const [showWorkouts, setShowWorkouts] = useState(true);
   const [showFlights, setShowFlights] = useState(false);
   const [showSubway, setShowSubway] = useState(false);
   const visibleGeoData = useMemo(
     () =>
-      showFlights
+      showFlights && showWorkouts
         ? geoData
         : {
             ...geoData,
-            features: geoData.features.filter(
-              (feature) => feature.properties?.activityType !== 'Flight'
+            features: geoData.features.filter((feature) =>
+              feature.properties?.activityType === 'Flight'
+                ? showFlights
+                : showWorkouts
             ),
           },
-    [geoData, showFlights]
+    [geoData, showFlights, showWorkouts]
   );
   // layers that should remain visible when lights are off
   const keepWhenLightsOff = [
@@ -448,7 +451,6 @@ const RunMap = ({
   const {
     isSingleRun,
     isSingleDisplayOnly,
-    isSingleFlight,
     startLon,
     startLat,
     endLon,
@@ -473,7 +475,6 @@ const RunMap = ({
 
     return {
       isSingleRun: isSingle,
-      isSingleFlight: singleActivityType === 'Flight',
       isSingleDisplayOnly:
         singleActivityType === 'Flight' || singleActivityType === 'Train',
       startLon,
@@ -483,7 +484,8 @@ const RunMap = ({
     };
   }, [geoData]);
 
-  const isSingleRouteVisible = isSingleRun && (!isSingleFlight || showFlights);
+  const isSingleRouteVisible =
+    isSingleRun && visibleGeoData.features.length > 0;
 
   const dash = useMemo(() => {
     return USE_DASH_LINE && !isSingleRun && !isBigMap ? [2, 2] : [2, 0];
@@ -868,6 +870,11 @@ const RunMap = ({
             setIs3dMapEnabled={setIs3dMapEnabled}
           />
         )}
+        <LayerControl
+          layer="workouts"
+          enabled={showWorkouts}
+          onToggle={() => setShowWorkouts((visible) => !visible)}
+        />
         <LayerControl
           layer="flights"
           enabled={showFlights}

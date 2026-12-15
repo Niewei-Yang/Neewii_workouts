@@ -2,6 +2,7 @@ import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 const labels = {
+  workouts: { zh: '运动轨迹', en: 'Workout routes' },
   flights: { zh: '飞行轨迹', en: 'Flight routes' },
   subway: { zh: '地铁线路图', en: 'Subway maps' },
 };
@@ -39,7 +40,13 @@ export default function LayerControl({
           strokeLinecap="round"
           aria-hidden="true"
         >
-          {layer === 'flights' ? (
+          {layer === 'workouts' ? (
+            <>
+              <circle cx="5" cy="18" r="2.5" />
+              <circle cx="19" cy="6" r="2.5" />
+              <path d="M7.5 18H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9.5" />
+            </>
+          ) : layer === 'flights' ? (
             <path
               fill="currentColor"
               stroke="none"
