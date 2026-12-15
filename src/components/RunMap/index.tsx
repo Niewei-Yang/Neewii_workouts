@@ -51,6 +51,7 @@ import LightsControl from '@/components/RunMap/LightsControl';
 import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
 import MapStyleControl from '@/components/RunMap/MapStyleControl';
 import LayerControl from './LayerControl';
+import MapControlLabels from './MapControlLabels';
 import { SubwayOverlay } from './Subway';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
@@ -608,15 +609,6 @@ const RunMap = ({
       {...localViewState}
       styleDiffing={false}
       projection={{ name: is3dMapEnabled ? 'mercator' : 'globe' }}
-      locale={
-        locale === 'zh'
-          ? {
-              'GeolocateControl.FindMyLocation': '定位到我的位置',
-              'GeolocateControl.LocationNotAvailable':
-                '无法定位：请允许定位权限，并使用 HTTPS 或本机地址访问',
-            }
-          : undefined
-      }
       onMove={onMove}
       onMoveEnd={onMoveEnd}
       onClick={handleMapClick}
@@ -636,7 +628,7 @@ const RunMap = ({
         <div className={styles.mapErrorNotification}>
           <span>{mapError}</span>
           <button type="button" onClick={() => window.location.reload()}>
-            Reload
+            {locale === 'zh' ? '重新加载' : 'Reload'}
           </button>
         </div>
       )}
@@ -853,6 +845,7 @@ const RunMap = ({
       )}
       <span className={styles.runTitle}>{title}</span>
       <FullscreenControl style={fullscreenButton} />
+      <MapControlLabels />
       <UserLocationControl key={locationControlKey} />
       <div className={styles.mapControls}>
         {!PRIVACY_MODE && (

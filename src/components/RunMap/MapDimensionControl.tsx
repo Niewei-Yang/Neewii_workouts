@@ -1,3 +1,4 @@
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 interface IMapDimensionControlProps {
@@ -10,6 +11,9 @@ const MapDimensionControl = ({
   setIs3dMapEnabled,
 }: IMapDimensionControlProps) => {
   const nextMode = is3dMapEnabled ? '2D' : '3D';
+  const { locale } = useLocale();
+  const label =
+    locale === 'zh' ? `切换到 ${nextMode} 地图` : `Switch to ${nextMode} map`;
 
   return (
     <div
@@ -19,8 +23,8 @@ const MapDimensionControl = ({
         type="button"
         className={styles.mapDimensionButton}
         onClick={() => setIs3dMapEnabled(!is3dMapEnabled)}
-        title={`Switch map to ${nextMode}`}
-        aria-label={`Switch map to ${nextMode}`}
+        title={label}
+        aria-label={label}
       >
         <span aria-hidden="true">{is3dMapEnabled ? '3D' : '2D'}</span>
       </button>

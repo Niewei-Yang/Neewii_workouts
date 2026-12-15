@@ -18,12 +18,16 @@ export default function LayerControl({
 }) {
   const { locale } = useLocale();
   const label = labels[layer][locale];
+  const tooltip =
+    locale === 'zh'
+      ? `${enabled ? '隐藏' : '显示'}${label}`
+      : `${enabled ? 'Hide' : 'Show'} ${label.toLowerCase()}`;
   return (
     <div className={'mapboxgl-ctrl mapboxgl-ctrl-group ' + styles.layerCtrl}>
       <button
         type="button"
         aria-label={label}
-        title={label}
+        title={tooltip}
         aria-pressed={enabled}
         onClick={(event) => {
           event.stopPropagation();
