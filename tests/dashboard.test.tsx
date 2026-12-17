@@ -38,6 +38,8 @@ import {
 import { SummaryPage } from '../src/components/Dashboard/components/SummaryPage';
 import { AVATAR, HEATMAP_AUTHOR } from '../src/components/Dashboard/config';
 import { ActivityLog } from '../src/components/Dashboard/components/ActivityLog';
+import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
+import { splitRange, TimelineHighlight } from '../src/components/Dashboard/components/TimelineHighlight';
 import {
   compareActivities,
   type ActivitySortKey,
@@ -186,6 +188,80 @@ test('track wall keeps individual qualifying activities and excludes short rides
   assert.equal(TRACK_WALL_COLORS[trackWallType('Hike')], '#22c55e');
 });
 
+test('split highlight uses cumulative elapsed time including short final splits', () => {
+  const splits = [
+    { distance: 1000, elapsed_time: 300 },
+    { distance: 1000, elapsed_time: 290 },
+    { distance: 40, elapsed_time: 10 },
+  ];
+  assert.equal(splitRange(splits, null), undefined);
+  assert.deepEqual(splitRange(splits, 2), { start: 590, end: 600 });
+  const range = splitRange(splits, 1);
+  assert.deepEqual(range, { start: 300, end: 590 });
+  const html = renderToStaticMarkup(
+    <svg><TimelineHighlight range={range} duration={600} /></svg>
+  );
+  assert.match(html, /<rect x="500" width="483\.33/);
+});
+
+test('race splits use elapsed pace and label partial kilometres only for runs', () => {
+  const render = (type: string, race: boolean, distance = 250) =>
+    renderToStaticMarkup(
+      <RaceSplits
+        columns={9}
+        selected={0}
+        onSelect={() => {}}
+        activity={{
+          type,
+          is_race: race,
+          race_splits: [
+            { distance: 1000, elapsed_time: 305, average_heartrate: 156.7 },
+            { distance, elapsed_time: 60 },
+          ],
+        }}
+      />
+    );
+  for (const type of ['Run', 'Trail Run']) {
+    const html = render(type, true);
+    assert.match(html, />bpm<.*1 km.*5:05.*157.*0\.25 km.*4:00.*—/);
+    assert.doesNotMatch(html, /平均心率|末段/);
+    assert.match(html, /aria-pressed="true".*aria-pressed="false"/);
+  }
+  assert.ok(render('Run', true, 9.9).includes('&lt;0.01 km'));
+  assert.ok(render('Run', true, 10).includes('>0.01 km'));
+  assert.ok(render('Run', true, 500).includes('0.50 km'));
+  assert.equal(render('Ride', true), '');
+  assert.equal(render('Run', false), '');
+});
+
+test('faster pace plots higher and paused intervals break the line', () => {
+  const html = renderToStaticMarkup(
+    <PaceTimeline
+      run={{
+        id: 1,
+        name: 'Run',
+        start_date_local: '',
+        distance: 100,
+        moving_time: 30,
+        elapsed_time: 40,
+        bins: [
+          [0, 10, 300, 'running'],
+          [10, 20, 240, 'running'],
+          [20, 30, null, 'paused'],
+          [30, 40, 300, 'running'],
+        ],
+      }}
+    />
+  );
+  assert.ok(html.includes('配速 · min/km'));
+  assert.ok(!html.includes('4:00–5:00'));
+  const line = html.match(/<path d="([^"]+)" fill="none"/)?.[1];
+  assert.ok(line);
+  assert.match(line, /H500\.00M750\.00/);
+  const heights = [...line.matchAll(/L[\d.]+,([\d.]+)/g)].map(m => Number(m[1]));
+  assert.ok(heights[1] < heights[0]);
+});
+
 test('running heart rate is conditional, uses BPM and shares the time readout', () => {
   const run = {
     id: 1,
@@ -220,7 +296,7 @@ test('running heart rate is conditional, uses BPM and shares the time readout', 
   );
   assert.ok(html.includes('心率 · bpm'));
   assert.ok(html.includes('0:15 · 155 bpm'));
-  assert.ok(html.includes('150–160 bpm'));
+  assert.ok(html.includes('stroke-linejoin="round"'));
   assert.ok(html.includes('fill="url(#'));
   assert.ok(!html.includes('aria-live'));
   assert.equal(paceBand([0, 10, 100, 'running'], 'heartrate'), 1);
@@ -530,7 +606,7 @@ test('cycling timelines use watts including zero and distinct cycling pace bands
     />
   );
   assert.ok(html.includes('功率 · W'));
-  assert.ok(html.includes('随时间变化的功率区间'));
+  assert.ok(html.includes('功率 · W随时间变化的折线图'));
   assert.ok(!html.includes('配速 · min/km'));
 });
 const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')} 08:00:00`;

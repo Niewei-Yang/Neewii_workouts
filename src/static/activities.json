@@ -3435,6 +3435,58 @@
 "elevation_gain": 19.4,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1003.2,
+"elapsed_time": 305.0,
+"average_heartrate": 99.03367003367003
+},
+{
+"distance": 997.6,
+"elapsed_time": 328.0,
+"average_heartrate": 99.0
+},
+{
+"distance": 1001.4,
+"elapsed_time": 338.0,
+"average_heartrate": 99.0
+},
+{
+"distance": 1005.0,
+"elapsed_time": 334.0,
+"average_heartrate": 99.0
+},
+{
+"distance": 994.9,
+"elapsed_time": 374.0,
+"average_heartrate": 99.0
+},
+{
+"distance": 998.2,
+"elapsed_time": 383.0,
+"average_heartrate": 123.24128686327077
+},
+{
+"distance": 1004.0,
+"elapsed_time": 391.0,
+"average_heartrate": 156.0
+},
+{
+"distance": 995.8,
+"elapsed_time": 400.0,
+"average_heartrate": 155.15384615384616
+},
+{
+"distance": 1000.4,
+"elapsed_time": 498.0,
+"average_heartrate": 151.46774193548387
+},
+{
+"distance": 6.7,
+"elapsed_time": 24.0,
+"average_heartrate": 115.85714285714286
+}
+],
 "temperature_min": 7.3,
 "temperature_max": 7.8,
 "temperature_source": "open-meteo",
@@ -7622,6 +7674,53 @@
 "elevation_gain": 22.9,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1000.6,
+"elapsed_time": 305.0,
+"average_heartrate": 165.66071428571428
+},
+{
+"distance": 1000.8,
+"elapsed_time": 278.0,
+"average_heartrate": 186.31294964028777
+},
+{
+"distance": 1001.0,
+"elapsed_time": 289.0,
+"average_heartrate": 188.74740484429066
+},
+{
+"distance": 998.6,
+"elapsed_time": 292.0,
+"average_heartrate": 188.8972602739726
+},
+{
+"distance": 1001.5,
+"elapsed_time": 302.0,
+"average_heartrate": 189.09933774834437
+},
+{
+"distance": 999.4,
+"elapsed_time": 317.0,
+"average_heartrate": 186.44479495268138
+},
+{
+"distance": 999.5,
+"elapsed_time": 320.0,
+"average_heartrate": 187.484375
+},
+{
+"distance": 1000.3,
+"elapsed_time": 310.0,
+"average_heartrate": 190.06451612903226
+},
+{
+"distance": 939.8,
+"elapsed_time": 290.0,
+"average_heartrate": 188.9241379310345
+}
+],
 "temperature_min": 17.1,
 "temperature_max": 18.5,
 "temperature_source": "open-meteo",
@@ -11502,6 +11601,123 @@
 "elevation_gain": 1109.8,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1000.8,
+"elapsed_time": 522.0,
+"average_heartrate": 153.03629032258064
+},
+{
+"distance": 1000.1,
+"elapsed_time": 676.0,
+"average_heartrate": 162.03402366863907
+},
+{
+"distance": 1000.2,
+"elapsed_time": 687.0,
+"average_heartrate": 161.303265940902
+},
+{
+"distance": 1000.9,
+"elapsed_time": 591.0,
+"average_heartrate": 161.7113043478261
+},
+{
+"distance": 998.8,
+"elapsed_time": 464.0,
+"average_heartrate": 170.4051724137931
+},
+{
+"distance": 1002.2,
+"elapsed_time": 495.0,
+"average_heartrate": 165.54105263157894
+},
+{
+"distance": 997.5,
+"elapsed_time": 521.0,
+"average_heartrate": 162.884765625
+},
+{
+"distance": 1000.4,
+"elapsed_time": 445.0,
+"average_heartrate": 161.2545045045045
+},
+{
+"distance": 999.2,
+"elapsed_time": 806.0,
+"average_heartrate": 155.55698005698005
+},
+{
+"distance": 999.9,
+"elapsed_time": 535.0,
+"average_heartrate": 154.98130841121494
+},
+{
+"distance": 1000.5,
+"elapsed_time": 516.0,
+"average_heartrate": 155.45736434108528
+},
+{
+"distance": 1000.1,
+"elapsed_time": 502.0,
+"average_heartrate": 152.67729083665338
+},
+{
+"distance": 1000.7,
+"elapsed_time": 580.0,
+"average_heartrate": 150.48793103448276
+},
+{
+"distance": 999.1,
+"elapsed_time": 521.0,
+"average_heartrate": 158.1897233201581
+},
+{
+"distance": 1001.0,
+"elapsed_time": 465.0,
+"average_heartrate": 157.5658747300216
+},
+{
+"distance": 999.7,
+"elapsed_time": 572.0,
+"average_heartrate": 157.2701252236136
+},
+{
+"distance": 999.7,
+"elapsed_time": 623.0,
+"average_heartrate": 153.80738362760835
+},
+{
+"distance": 1000.1,
+"elapsed_time": 547.0,
+"average_heartrate": 159.6440329218107
+},
+{
+"distance": 999.1,
+"elapsed_time": 575.0,
+"average_heartrate": 160.88347826086957
+},
+{
+"distance": 1000.1,
+"elapsed_time": 806.0,
+"average_heartrate": 160.20622568093384
+},
+{
+"distance": 1001.7,
+"elapsed_time": 456.0,
+"average_heartrate": 159.59070796460176
+},
+{
+"distance": 1000.1,
+"elapsed_time": 330.0,
+"average_heartrate": 168.4984520123839
+},
+{
+"distance": 390.6,
+"elapsed_time": 166.0,
+"average_heartrate": 172.75301204819277
+}
+],
 "temperature_min": 2.2,
 "temperature_max": 10.7,
 "temperature_source": "open-meteo",
@@ -14055,6 +14271,58 @@
 "elevation_gain": 49.9,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1000.3,
+"elapsed_time": 258.0,
+"average_heartrate": 152.19379844961242
+},
+{
+"distance": 1002.6,
+"elapsed_time": 263.0,
+"average_heartrate": 179.53231939163499
+},
+{
+"distance": 999.9,
+"elapsed_time": 274.0,
+"average_heartrate": 175.81386861313868
+},
+{
+"distance": 1001.2,
+"elapsed_time": 280.0,
+"average_heartrate": 172.43214285714285
+},
+{
+"distance": 997.0,
+"elapsed_time": 279.0,
+"average_heartrate": 182.78494623655914
+},
+{
+"distance": 999.8,
+"elapsed_time": 294.0,
+"average_heartrate": 185.95238095238096
+},
+{
+"distance": 999.7,
+"elapsed_time": 298.0,
+"average_heartrate": 185.58389261744966
+},
+{
+"distance": 1002.0,
+"elapsed_time": 305.0,
+"average_heartrate": 185.29508196721312
+},
+{
+"distance": 998.3,
+"elapsed_time": 301.0,
+"average_heartrate": 187.11627906976744
+},
+{
+"distance": 943.4,
+"elapsed_time": 271.0,
+"average_heartrate": 187.15185185185186
+}
+],
 "temperature_min": 14.8,
 "temperature_max": 19.6,
 "temperature_source": "open-meteo",
@@ -26310,6 +26578,63 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1002.1,
+"elapsed_time": 237.0,
+"average_heartrate": 146.91139240506328
+},
+{
+"distance": 1000.0,
+"elapsed_time": 239.0,
+"average_heartrate": 154.11297071129707
+},
+{
+"distance": 1001.6,
+"elapsed_time": 240.0,
+"average_heartrate": 156.72916666666666
+},
+{
+"distance": 997.5,
+"elapsed_time": 242.0,
+"average_heartrate": 157.85537190082644
+},
+{
+"distance": 999.9,
+"elapsed_time": 240.0,
+"average_heartrate": 157.1125
+},
+{
+"distance": 999.9,
+"elapsed_time": 240.0,
+"average_heartrate": 158.95416666666668
+},
+{
+"distance": 999.2,
+"elapsed_time": 240.0,
+"average_heartrate": 161.62916666666666
+},
+{
+"distance": 1000.1,
+"elapsed_time": 240.0,
+"average_heartrate": 162.9125
+},
+{
+"distance": 1001.7,
+"elapsed_time": 237.0,
+"average_heartrate": 164.83966244725738
+},
+{
+"distance": 1000.6,
+"elapsed_time": 228.0,
+"average_heartrate": 171.33771929824562
+},
+{
+"distance": 44.3,
+"elapsed_time": 9.0,
+"average_heartrate": 177.0
+}
+],
 "temperature_min": 12.3,
 "temperature_max": 12.3,
 "temperature_source": "open-meteo",
@@ -27228,6 +27553,108 @@
 "elevation_gain": 1463.1,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1001.4,
+"elapsed_time": 688.0,
+"average_heartrate": 159.54166666666666
+},
+{
+"distance": 998.8,
+"elapsed_time": 691.0,
+"average_heartrate": 165.158379373849
+},
+{
+"distance": 1000.1,
+"elapsed_time": 827.0,
+"average_heartrate": 162.7923566878981
+},
+{
+"distance": 999.8,
+"elapsed_time": 917.0,
+"average_heartrate": 153.98377581120943
+},
+{
+"distance": 1000.6,
+"elapsed_time": 955.0,
+"average_heartrate": 153.4020979020979
+},
+{
+"distance": 999.3,
+"elapsed_time": 633.0,
+"average_heartrate": 145.54022988505747
+},
+{
+"distance": 1001.5,
+"elapsed_time": 481.0,
+"average_heartrate": 148.0108695652174
+},
+{
+"distance": 999.2,
+"elapsed_time": 517.0,
+"average_heartrate": 152.2156862745098
+},
+{
+"distance": 999.4,
+"elapsed_time": 690.0,
+"average_heartrate": 147.23947750362845
+},
+{
+"distance": 1000.4,
+"elapsed_time": 694.0,
+"average_heartrate": 153.74842767295598
+},
+{
+"distance": 1001.4,
+"elapsed_time": 662.0,
+"average_heartrate": 148.68882175226585
+},
+{
+"distance": 998.2,
+"elapsed_time": 661.0,
+"average_heartrate": 145.43010752688173
+},
+{
+"distance": 1000.1,
+"elapsed_time": 779.0,
+"average_heartrate": 147.39942112879885
+},
+{
+"distance": 1000.5,
+"elapsed_time": 398.0,
+"average_heartrate": 147.64070351758795
+},
+{
+"distance": 1000.5,
+"elapsed_time": 665.0,
+"average_heartrate": 145.78699551569505
+},
+{
+"distance": 999.8,
+"elapsed_time": 739.0,
+"average_heartrate": 149.0299727520436
+},
+{
+"distance": 1000.0,
+"elapsed_time": 862.0,
+"average_heartrate": 154.98172959805115
+},
+{
+"distance": 1000.2,
+"elapsed_time": 702.0,
+"average_heartrate": 150.35071942446044
+},
+{
+"distance": 999.2,
+"elapsed_time": 914.0,
+"average_heartrate": 156.979020979021
+},
+{
+"distance": 728.0,
+"elapsed_time": 453.0,
+"average_heartrate": 156.03667481662592
+}
+],
 "temperature_min": -0.6,
 "temperature_max": 3.9,
 "temperature_source": "open-meteo",
@@ -27720,6 +28147,38 @@
 "elevation_gain": 0.0,
 "source": "strava",
 "is_race": true,
+"race_splits": [
+{
+"distance": 1000.7,
+"elapsed_time": 229.0,
+"average_heartrate": 155.6578947368421
+},
+{
+"distance": 1001.2,
+"elapsed_time": 221.0,
+"average_heartrate": 163.63800904977376
+},
+{
+"distance": 998.3,
+"elapsed_time": 229.0,
+"average_heartrate": 163.77292576419214
+},
+{
+"distance": 1001.1,
+"elapsed_time": 230.0,
+"average_heartrate": 163.08695652173913
+},
+{
+"distance": 1001.2,
+"elapsed_time": 230.0,
+"average_heartrate": 162.2478260869565
+},
+{
+"distance": 4.5,
+"elapsed_time": 2.0,
+"average_heartrate": 164.0
+}
+],
 "temperature_min": 5.0,
 "temperature_max": 5.0,
 "temperature_source": "open-meteo",

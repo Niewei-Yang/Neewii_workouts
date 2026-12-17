@@ -1,20 +1,69 @@
-import { useId } from 'react';
+import { TimelineHighlight, type TimeRange } from './TimelineHighlight';
+import { useId, useMemo } from 'react';
 import {
   useTimelineCursor,
   type TimelineCursorProps,
 } from '../hooks/useTimelineCursor';
 import { useLocale } from '../hooks/useLocale';
 import {
-  BAND_COLORS,
-  PACE_BANDS,
-  POWER_BANDS,
-  HEART_RATE_BANDS,
-  RIDE_PACE_BANDS,
+  PAUSED_BAND,
+  UNKNOWN_BAND,
+  type PaceBin,
   binAtTime,
   elapsedLabel,
   paceBand,
   type PaceRun,
 } from '../utils/paceTimeline';
+
+function metricValue(bin: PaceBin, run: PaceRun) {
+  if (
+    bin[2] == null ||
+    paceBand(bin, run.metric, run.sport_group) >= PAUSED_BAND
+  )
+    return null;
+  return run.sport_group === 'ride' && (!run.metric || run.metric === 'pace')
+    ? 3600 / bin[2]
+    : bin[2];
+}
+
+// Connect interval midpoints, extending each continuous segment to its edges.
+function buildChart(run: PaceRun, inverted: boolean) {
+  const values = run.bins.map((bin) => metricValue(bin, run));
+  const valid = values.filter((value) => value != null);
+  const min = valid.length ? Math.min(...valid) : 0;
+  const max = valid.length ? Math.max(...valid) : 0;
+  const x = (time: number) => ((time * 1000) / run.elapsed_time).toFixed(2);
+  const segments: string[] = [];
+  const areas: string[] = [];
+  const gaps: { bin: PaceBin; missing: boolean }[] = [];
+  let path = '';
+  let start = '';
+  run.bins.forEach((bin, i) => {
+    const [from, to] = bin;
+    const value = values[i];
+    if (value == null) {
+      gaps.push({
+        bin,
+        missing: paceBand(bin, run.metric, run.sport_group) === UNKNOWN_BAND,
+      });
+      return;
+    }
+    const ratio = max === min ? 0.5 : (value - min) / (max - min);
+    const y = (4 + 64 * (inverted ? ratio : 1 - ratio)).toFixed(2);
+    if (!path) {
+      start = x(from);
+      path = `M${start},${y}`;
+    }
+    path += `L${x((from + to) / 2)},${y}`;
+    if (values[i + 1] == null || run.bins[i + 1][0] !== to) {
+      path += `H${x(to)}`;
+      segments.push(path);
+      areas.push(`${path}V72H${start}Z`);
+      path = '';
+    }
+  });
+  return { line: segments.join(''), area: areas.join(''), gaps, min, max };
+}
 
 export function PaceTimeline({
   run,
@@ -23,9 +72,11 @@ export function PaceTimeline({
   heartRateValue,
   showReadout = true,
   showAxis = true,
+  highlight,
   ...controlled
 }: {
   run: PaceRun;
+  highlight?: TimeRange;
   elevationValue?: number | null;
   speedValue?: number | null;
   heartRateValue?: number | null;
@@ -43,15 +94,21 @@ export function PaceTimeline({
   const power = run.metric === 'power';
   const heartRate = run.metric === 'heartrate';
   const speed = run.sport_group === 'ride' && !power && !heartRate;
-  const bands = heartRate
-    ? HEART_RATE_BANDS
+  const pace = !heartRate && !power && !speed;
+  const chart = useMemo(() => buildChart(run, pace), [run, pace]);
+  const color = heartRate
+    ? '#e85570'
     : power
-      ? POWER_BANDS
-      : run.sport_group === 'ride'
-        ? RIDE_PACE_BANDS
-        : PACE_BANDS;
-  const bandFor = (bin: (typeof run.bins)[number]) =>
-    paceBand(bin, run.metric, run.sport_group);
+      ? '#a178eb'
+      : speed
+        ? '#0ca995'
+        : '#438df5';
+  const format = (value: number) =>
+    pace
+      ? elapsedLabel(value)
+      : speed
+        ? value.toFixed(1)
+        : String(Math.round(value));
   const metricLabel = heartRate
     ? zh
       ? '心率 · bpm'
@@ -71,20 +128,29 @@ export function PaceTimeline({
         : zh
           ? '配速 · min/km'
           : 'Pace · min/km';
-  const labels = [
-    ...bands.map((b, index) =>
-      speed
-        ? `${index === 0 ? `≤${3600 / b.min}` : index === bands.length - 1 ? `>${3600 / bands[index - 1].min}` : `${3600 / bands[index - 1].min}–${3600 / b.min}`} km/h`
-        : `${b.label} ${heartRate ? 'bpm' : power ? 'W' : '/km'}`
-    ),
-    zh ? '暂停／静止' : 'Paused / stationary',
-    zh ? '数据缺失' : 'Missing data',
-  ];
+  const value = selected && metricValue(selected, run);
+  const unit = heartRate ? 'bpm' : power ? 'W' : speed ? 'km/h' : '/km';
   const selectedText = selected
-    ? `${elapsedLabel(cursor!)} · ${selected[2] != null && bandFor(selected) !== 8 ? (heartRate ? `${Math.round(selected[2])} bpm` : power ? `${Math.round(selected[2])} W` : speed ? `${(3600 / selected[2]).toFixed(1)} km/h` : `${elapsedLabel(selected[2])} /km`) : '—'}${speedValue === undefined ? '' : ` · ${speedValue == null ? '—' : speedValue.toFixed(1)} km/h`}${heartRateValue === undefined ? '' : ` · ${heartRateValue == null ? '—' : Math.round(heartRateValue)} bpm`}${elevationValue === undefined ? '' : ` · ${elevationValue == null ? '—' : `${Math.round(elevationValue)} m`}`}`
+    ? [
+        elapsedLabel(cursor!),
+        value == null ? '—' : `${format(value)} ${unit}`,
+        speedValue === undefined
+          ? null
+          : `${speedValue == null ? '—' : speedValue.toFixed(1)} km/h`,
+        heartRateValue === undefined
+          ? null
+          : `${heartRateValue == null ? '—' : Math.round(heartRateValue)} bpm`,
+        elevationValue === undefined
+          ? null
+          : elevationValue == null
+            ? '—'
+            : `${Math.round(elevationValue)} m`,
+      ]
+        .filter(Boolean)
+        .join(' · ')
     : '';
 
-  if (!run.bins.length)
+  if (!run.bins.length || run.elapsed_time <= 0)
     return (
       <p className="py-3 text-sm text-[var(--color-muted)]">
         {zh
@@ -96,43 +162,31 @@ export function PaceTimeline({
   return (
     <div className="min-w-0" data-pace-activity={run.id}>
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-[var(--color-muted)]">
-        <span
-          title={
-            heartRate
-              ? zh
-                ? '固定心率范围，非个人训练区间 · 约 10 秒平均 · 斜纹为缺失'
-                : 'Fixed BPM bands, not personalized training zones · ~10 s averages · hatched: missing'
-              : zh
-                ? `${power ? '固定功率范围，非 FTP 区间' : speed ? '固定速度范围' : '固定配速范围'} · 约 10 秒平均 · 灰色为暂停，斜纹为缺失`
-                : `${power ? 'Absolute power bands, not FTP zones' : speed ? 'Fixed speed bands' : 'Fixed pace bands'} · ~10 s averages · grey: paused, hatched: missing`
-          }
-        >
+        <span className="inline-flex items-center gap-2">
+          <span
+            className="h-0.5 w-3 rounded"
+            style={{ backgroundColor: color }}
+          />
           {metricLabel}
+          {!pace && chart.line && (
+            <span className="font-mono">
+              {format(chart.min)}
+              {chart.min !== chart.max && `–${format(chart.max)}`}
+            </span>
+          )}
         </span>
         {showReadout && <span aria-live="polite">{selectedText}</span>}
       </div>
       <svg
-        viewBox="0 0 1000 32"
+        viewBox="0 0 1000 72"
         preserveAspectRatio="none"
-        className="block h-4 w-full cursor-crosshair rounded-sm"
+        className="block h-[72px] w-full cursor-crosshair rounded-sm"
         style={{ touchAction: 'pan-y' }}
         role="slider"
         aria-label={
-          heartRate
-            ? zh
-              ? '随时间变化的心率区间'
-              : 'Heart rate bands over elapsed time'
-            : power
-              ? zh
-                ? '随时间变化的功率区间'
-                : 'Power bands over elapsed time'
-              : speed
-                ? zh
-                  ? '随时间变化的速度区间'
-                  : 'Speed bands over elapsed time'
-                : zh
-                  ? '随时间变化的配速区间'
-                  : 'Pace bands over elapsed time'
+          zh
+            ? `${metricLabel}随时间变化的折线图`
+            : `${metricLabel} over elapsed time`
         }
         aria-valuemin={0}
         aria-valuemax={run.elapsed_time}
@@ -142,41 +196,62 @@ export function PaceTimeline({
         {...interaction}
       >
         <defs>
+          <linearGradient id={pattern} x2="0" y2="1">
+            <stop stopColor={color} stopOpacity="0.23" />
+            <stop offset="1" stopColor={color} stopOpacity="0.02" />
+          </linearGradient>
           <pattern
-            id={pattern}
+            id={`${pattern}-gap`}
             width="8"
             height="8"
             patternUnits="userSpaceOnUse"
           >
-            <rect width="8" height="8" fill={BAND_COLORS[8]} />
-            <path d="M0 8L8 0" stroke="#7b8493" strokeWidth="2" />
+            <path d="M0 8L8 0" stroke="currentColor" strokeOpacity="0.15" />
           </pattern>
         </defs>
-        {run.bins.map((bin) => (
+        <path
+          d="M0 4H1000 M0 36H1000 M0 68H1000"
+          stroke="currentColor"
+          strokeOpacity="0.12"
+          strokeDasharray="4 4"
+        />
+        {chart.gaps.map(({ bin, missing }) => (
           <rect
             key={bin[0]}
-            x={(bin[0] / run.elapsed_time) * 1000}
-            y="0"
-            width={((bin[1] - bin[0]) / run.elapsed_time) * 1000}
-            height="32"
-            shapeRendering="crispEdges"
-            fill={
-              bandFor(bin) === 8
-                ? `url(#${pattern})`
-                : BAND_COLORS[bandFor(bin)]
-            }
+            x={(bin[0] * 1000) / run.elapsed_time}
+            width={((bin[1] - bin[0]) * 1000) / run.elapsed_time}
+            height="72"
+            fill={missing ? `url(#${pattern}-gap)` : '#8882'}
           >
-            <title>{`${elapsedLabel(bin[0])}–${elapsedLabel(bin[1])}: ${labels[bandFor(bin)]}`}</title>
+            <title>
+              {missing
+                ? zh
+                  ? '数据缺失'
+                  : 'Missing data'
+                : zh
+                  ? '暂停／静止'
+                  : 'Paused / stationary'}
+            </title>
           </rect>
         ))}
+        <path d={chart.area} fill={`url(#${pattern})`} />
+        <path
+          d={chart.line}
+          fill="none"
+          stroke={color}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        <TimelineHighlight range={highlight} duration={run.elapsed_time} />
         {cursor != null && (
           <line
             x1={(cursor / run.elapsed_time) * 1000}
             x2={(cursor / run.elapsed_time) * 1000}
             y1="0"
-            y2="32"
+            y2="72"
             stroke="var(--color-text)"
-            strokeWidth="2"
+            strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
         )}

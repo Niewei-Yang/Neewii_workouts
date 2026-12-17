@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useActivityTimeline } from '../hooks/useActivityTimeline';
 import { useLocale } from '../hooks/useLocale';
 import { PaceTimeline } from './PaceTimeline';
+import { RaceSplits } from './RaceSplits';
+import { splitRange, type TimeRange } from './TimelineHighlight';
 import { ElevationTimeline } from './ElevationTimeline';
 import {
   canShowElevation,
@@ -15,13 +17,37 @@ import {
 import type { Activity } from '../types';
 import { useUpdateTimelineRoutePosition } from '../hooks/useTimelineRoutePosition';
 
-export function ActivityPaceRow({
-  activity,
-  columns,
-}: {
+interface ActivityRowProps {
   activity: Activity;
   columns: number;
-}) {
+}
+
+export function ActivityPaceRow({ activity, columns }: ActivityRowProps) {
+  const [selected, setSelected] = useState<number | null>(null);
+  return (
+    <>
+      <ActivityCharts
+        activity={activity}
+        columns={columns}
+        highlight={splitRange(activity.race_splits, selected)}
+      />
+      <RaceSplits
+        activity={activity}
+        columns={columns}
+        selected={selected}
+        onSelect={(index) =>
+          setSelected((current) => (current === index ? null : index))
+        }
+      />
+    </>
+  );
+}
+
+function ActivityCharts({
+  activity,
+  columns,
+  highlight,
+}: ActivityRowProps & { highlight?: TimeRange }) {
   const { data: run } = useActivityTimeline(activity.run_id);
   const { locale } = useLocale();
   const [cursor, setCursor] = useState<number | null>(null);
@@ -34,13 +60,13 @@ export function ActivityPaceRow({
       coordinate ? { activityId: activity.run_id, time, coordinate } : null
     );
   };
-  const showElevation =
-    canShowElevation(activity.type, activity.elevation_gain) &&
-    !!run?.elevation_bins?.length;
   const profile = useMemo(
     () => elevationPoints(run?.elevation_bins || [], run?.elapsed_time || 0),
     [run]
   );
+  const showElevation =
+    canShowElevation(activity.type, activity.elevation_gain) &&
+    profile.length > 0;
   const speedRun = useMemo(
     () =>
       run?.metric === 'power' &&
@@ -50,8 +76,9 @@ export function ActivityPaceRow({
         : null,
     [run]
   );
-  const selectedSpeed =
-    speedRun && cursor != null ? binAtTime(speedRun.bins, cursor)?.[2] : null;
+  const speedBin =
+    speedRun && cursor != null ? binAtTime(speedRun.bins, cursor) : null;
+  const selectedSpeed = speedBin?.[3] === 'running' ? speedBin[2] : null;
   const heartRateRun = useMemo(
     () => (run ? heartRateTimeline(run) : null),
     [run]
@@ -67,7 +94,7 @@ export function ActivityPaceRow({
       className="border-b border-[var(--color-border)]"
       aria-label={
         locale === 'zh'
-          ? `${run.name}的活动时间条`
+          ? `${run.name}的活动折线图`
           : `Activity timelines for ${run.name}`
       }
     >
@@ -76,6 +103,7 @@ export function ActivityPaceRow({
           {!!run.bins.length && (
             <PaceTimeline
               key={run.id}
+              highlight={highlight}
               run={run}
               cursor={cursor}
               onCursorChange={updateCursor}
@@ -94,7 +122,7 @@ export function ActivityPaceRow({
                     : null
                   : undefined
               }
-              showAxis={!speedRun && !heartRateRun}
+              showAxis={!speedRun && !heartRateRun && !showElevation}
               elevationValue={
                 showElevation ? elevationAtTime(profile, cursor) : undefined
               }
@@ -104,6 +132,8 @@ export function ActivityPaceRow({
             <div className="mt-3">
               <PaceTimeline
                 run={speedRun}
+                highlight={highlight}
+                showAxis={!heartRateRun && !showElevation}
                 cursor={cursor}
                 onCursorChange={updateCursor}
                 showReadout={false}
@@ -114,6 +144,8 @@ export function ActivityPaceRow({
             <div className="mt-3">
               <PaceTimeline
                 run={heartRateRun}
+                highlight={highlight}
+                showAxis={!showElevation}
                 cursor={cursor}
                 onCursorChange={updateCursor}
                 showReadout={!run.bins.length}
@@ -130,10 +162,11 @@ export function ActivityPaceRow({
               key={`elevation-${run.id}`}
               run={run}
               points={profile}
+              highlight={highlight}
               cursor={cursor}
               onCursorChange={updateCursor}
               showReadout={!run.bins.length && !heartRateRun}
-              showAxis={!run.bins.length && !heartRateRun}
+              showAxis
             />
           )}
         </div>

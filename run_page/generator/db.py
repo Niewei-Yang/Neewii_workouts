@@ -50,6 +50,7 @@ ACTIVITY_KEYS = [
 ]
 
 OPTIONAL_ACTIVITY_KEYS = [
+    "race_splits",
     "temperature_min",
     "temperature_max",
     "temperature_source",
@@ -96,6 +97,7 @@ class Activity(Base):
     elapsed_time = Column(Interval)
     type = Column(String)
     is_race = Column(Boolean)
+    race_splits = Column(JSON)
     start_date = Column(String)
     start_date_local = Column(String)
     location_country = Column(String)
@@ -236,6 +238,8 @@ def update_or_create_activity(session, run_activity):
         if source == "strava" and hasattr(run_activity, "workout_type"):
             # Strava uses 1 for running races and 11 for cycling races.
             activity.is_race = run_activity.workout_type in (1, 11)
+            if not activity.is_race:
+                activity.race_splits = None
         if getattr(run_activity, "device_watts", None) is not None:
             measured = bool(run_activity.device_watts)
             if measured != activity.device_watts:

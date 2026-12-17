@@ -46,6 +46,11 @@ export interface Activity {
   moving_time: string;
   type: string;
   is_race?: boolean;
+  race_splits?: {
+    distance: number;
+    elapsed_time: number;
+    average_heartrate?: number;
+  }[];
   source?: string;
   subtype?: string;
   start_date: string;

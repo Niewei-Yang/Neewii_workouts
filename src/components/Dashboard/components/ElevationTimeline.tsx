@@ -1,3 +1,4 @@
+import { TimelineHighlight, type TimeRange } from './TimelineHighlight';
 import { useId, useMemo } from 'react';
 import { useLocale } from '../hooks/useLocale';
 import {
@@ -19,9 +20,11 @@ export function ElevationTimeline({
   points,
   showReadout = false,
   showAxis = false,
+  highlight,
   ...controlled
 }: {
   run: PaceRun;
+  highlight?: TimeRange;
   points?: ElevationPoint[];
   showReadout?: boolean;
   showAxis?: boolean;
@@ -42,7 +45,7 @@ export function ElevationTimeline({
     [points, run]
   );
   const area = useMemo(() => {
-    if (!profile.length) return '';
+    if (!profile.length) return null;
     const values = profile.map((point) => point[1]);
     const min = Math.min(...values),
       max = Math.max(...values);
@@ -52,7 +55,10 @@ export function ElevationTimeline({
           `L${((time / run.elapsed_time) * 1000).toFixed(2)},${(36 - ((value - min) / (max - min || 1)) * 36).toFixed(2)}`
       )
       .join(' ');
-    return `M0,40 ${contour} L1000,40 Z`;
+    return {
+      fill: `M0,40 ${contour} L1000,40 Z`,
+      line: `M${contour.slice(1)}`,
+    };
   }, [profile, run.elapsed_time]);
   const value = elevationAtTime(profile, cursor);
   const text =
@@ -98,7 +104,7 @@ export function ElevationTimeline({
       <svg
         viewBox="0 0 1000 40"
         preserveAspectRatio="none"
-        className="block h-10 w-full cursor-crosshair rounded-sm"
+        className="block h-14 w-full cursor-crosshair rounded-sm"
         style={{ touchAction: 'pan-y' }}
         role="slider"
         tabIndex={0}
@@ -109,15 +115,15 @@ export function ElevationTimeline({
         aria-valuetext={text || elapsedLabel(0)}
         {...interaction}
       >
-        <path d={area} fill="#57b99c" />
+        <path d={area.fill} fill="#57b99c" fillOpacity="0.18" />
         {!!climbs.length && (
           <>
             <defs>
               <clipPath id={clip}>
-                <path d={area} />
+                <path d={area.fill} />
               </clipPath>
             </defs>
-            <g clipPath={`url(#${clip})`}>
+            <g clipPath={`url(#${clip})`} opacity="0.5">
               {climbs.map((climb, index) => (
                 <rect
                   key={`${climb.segment_id}-${climb.start}-${index}`}
@@ -138,6 +144,14 @@ export function ElevationTimeline({
             </g>
           </>
         )}
+        <path
+          d={area.line}
+          stroke="#57b99c"
+          fill="none"
+          strokeWidth="1.6"
+          vectorEffect="non-scaling-stroke"
+        />
+        <TimelineHighlight range={highlight} duration={run.elapsed_time} />
         {cursor != null && (
           <line
             x1={(cursor / run.elapsed_time) * 1000}

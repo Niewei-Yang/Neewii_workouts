@@ -61,6 +61,24 @@ def official_efforts(detail):
     return result
 
 
+def race_splits(detail):
+    splits = value(detail, "splits_metric")
+    if splits is None:
+        return None
+    result = []
+    for split in splits:
+        distance = float(value(split, "distance") or 0)
+        elapsed = seconds(value(split, "elapsed_time"))
+        if distance <= 0 or elapsed < 0:
+            return None
+        item = {"distance": distance, "elapsed_time": elapsed}
+        heart_rate = value(split, "average_heartrate")
+        if heart_rate and heart_rate > 0:
+            item["average_heartrate"] = heart_rate
+        result.append(item)
+    return result
+
+
 def sync_best_efforts(client, session, limit=20, refresh=False):
     # Old stravalib models warn about every new API attribute; none affect efforts.
     logging.getLogger("stravalib.model").setLevel(logging.ERROR)
@@ -72,9 +90,10 @@ def sync_best_efforts(client, session, limit=20, refresh=False):
         )
         if activity.source == "strava"
         and is_run_activity(activity.type)
-        and activity.distance >= 400
+        and (activity.distance >= 400 or activity.is_race)
         and (
             refresh
+            or (activity.is_race and activity.race_splits is None)
             or activity.best_efforts is None
             or activity.best_efforts_version != BEST_EFFORTS_VERSION
         )
@@ -84,8 +103,14 @@ def sync_best_efforts(client, session, limit=20, refresh=False):
     updated = 0
     for activity in candidates:
         try:
-            efforts = official_efforts(client.get_activity(int(activity.run_id)))
+            detail = client.get_activity(int(activity.run_id))
+            if activity.is_race:
+                splits = race_splits(detail)
+                if splits is not None:
+                    activity.race_splits = splits
+            efforts = official_efforts(detail)
             if efforts is None:
+                session.commit()
                 print(
                     f"Best efforts unavailable for {activity.run_id}; keeping cached data.",
                     flush=True,
@@ -121,6 +146,7 @@ def update_json(session, json_path=JSON_FILE):
         activity = cached.get(int(item["run_id"]))
         if activity is not None:
             for key in (
+                "race_splits",
                 "best_efforts",
                 "best_efforts_synced_at",
                 "best_efforts_version",

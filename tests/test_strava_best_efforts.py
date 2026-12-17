@@ -12,6 +12,30 @@ from strava_best_efforts import official_efforts, sync_best_efforts  # noqa: E40
 
 
 class BestEffortTest(unittest.TestCase):
+    def test_race_splits_backfill_once_even_with_cached_efforts(self):
+        session = init_db(":memory:")
+        self.addCleanup(session.get_bind().dispose)
+        self.addCleanup(session.close)
+        race = Activity(
+            run_id=12, source="strava", type="Trail Run", distance=1000,
+            is_race=True, best_efforts=[], best_efforts_version=2,
+        )
+        session.add(race)
+        session.commit()
+        split = SimpleNamespace(
+            distance=1000, elapsed_time=datetime.timedelta(seconds=301),
+            moving_time=290, average_heartrate=156.7,
+        )
+        client = SimpleNamespace(
+            get_activity=lambda _: {"best_efforts": [], "splits_metric": [split]}
+        )
+        self.assertEqual(sync_best_efforts(client, session), 1)
+        self.assertEqual(
+            race.to_dict()["race_splits"],
+            [{"distance": 1000, "elapsed_time": 301, "average_heartrate": 156.7}],
+        )
+        self.assertEqual(sync_best_efforts(client, session), 0)
+
     def test_uses_elapsed_time_not_moving_time_and_accepts_slow_half_marathon(self):
         detail = {
             "best_efforts": [
