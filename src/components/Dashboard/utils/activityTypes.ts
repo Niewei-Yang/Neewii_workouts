@@ -1,4 +1,10 @@
 import type { Locale } from '../i18n';
+import type { Activity } from '../types';
+
+export function matchesActivityFilter(activity: Activity, filter: string) {
+  if (filter === 'Race') return activity.is_race === true;
+  return filter === 'all' || activity.type === filter;
+}
 
 const normalizedType = (type: string) =>
   type.replace(/[\s_-]/g, '').toLowerCase();
@@ -34,6 +40,7 @@ export function orderActivityTypes(types: string[]): string[] {
 }
 
 const ACTIVITY_LABELS: Record<string, [string, string]> = {
+  race: ['比赛', 'Race'],
   run: ['跑步', 'Run'],
   running: ['跑步', 'Run'],
   trailrun: ['越野跑', 'Trail Run'],

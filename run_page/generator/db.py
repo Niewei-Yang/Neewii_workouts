@@ -95,6 +95,7 @@ class Activity(Base):
     moving_time = Column(Interval)
     elapsed_time = Column(Interval)
     type = Column(String)
+    is_race = Column(Boolean)
     start_date = Column(String)
     start_date_local = Column(String)
     location_country = Column(String)
@@ -125,6 +126,8 @@ class Activity(Base):
             else:
                 out[key] = attr
 
+        if self.is_race:
+            out["is_race"] = True
         for key in OPTIONAL_ACTIVITY_KEYS:
             attr = getattr(self, key)
             if attr is not None:
@@ -230,6 +233,9 @@ def update_or_create_activity(session, run_activity):
                 run_activity.map and run_activity.map.summary_polyline or ""
             )
             activity.source = source
+        if source == "strava" and hasattr(run_activity, "workout_type"):
+            # Strava uses 1 for running races and 11 for cycling races.
+            activity.is_race = run_activity.workout_type in (1, 11)
         if getattr(run_activity, "device_watts", None) is not None:
             measured = bool(run_activity.device_watts)
             if measured != activity.device_watts:

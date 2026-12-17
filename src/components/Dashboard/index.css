@@ -55,6 +55,29 @@
 .running-dashboard .activity-log-card {
   container-type: inline-size;
 }
+.running-dashboard .activity-log-card :is(th, td):first-child:not([colspan]) {
+  padding-left: 30px;
+}
+.running-dashboard .activity-log-card tr[data-race] > td:first-child {
+  position: relative;
+  isolation: isolate;
+}
+.running-dashboard .activity-log-card tr[data-race] > td:first-child::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  z-index: -1;
+  width: 75px;
+  height: 20px;
+  transform: translateY(-50%) skewX(-12deg);
+  border-radius: 2px;
+  pointer-events: none;
+  background: conic-gradient(#000 25%, #fff 0 50%, #000 0 75%, #fff 0) 0 0 /
+    10px 10px;
+  mask-image: linear-gradient(to right, #000 8px, #0003 28px, transparent);
+  opacity: 0.55;
+}
 .running-dashboard .pace-inline-strip {
   position: sticky;
   left: 0;

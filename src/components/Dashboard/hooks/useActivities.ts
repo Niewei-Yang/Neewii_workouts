@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { matchesActivityFilter } from '../utils/activityTypes';
 import type { Activity, SportFilter } from '../types';
 
 // Canonical province extraction — handles all 3 location_country formats,
@@ -106,7 +107,7 @@ export function useFilteredActivities(
   return useMemo(() => {
     let filtered = activities;
     if (filter !== 'all') {
-      filtered = filtered.filter((a) => a.type === filter);
+      filtered = filtered.filter((a) => matchesActivityFilter(a, filter));
     }
     if (year) {
       filtered = filtered.filter((a) => {

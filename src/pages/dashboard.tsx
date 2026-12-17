@@ -26,6 +26,7 @@ import { PersonalBest } from '@/components/Dashboard/components/PersonalBest';
 import {
   isRunning,
   activityTypeLabel,
+  matchesActivityFilter,
   orderActivityTypes,
 } from '@/components/Dashboard/utils/activityTypes';
 import '@/components/Dashboard/index.css';
@@ -53,7 +54,7 @@ const DashboardContent = () => {
   const navigate = useNavigate();
   const routeSection = useRef<HTMLDivElement>(null);
   const types = useMemo(
-    () => orderActivityTypes(activities.map((a) => a.type)),
+    () => ['Race', ...orderActivityTypes(activities.map((a) => a.type))],
     [activities]
   );
   const filter = types.includes(params.get('type') || '')
@@ -76,7 +77,7 @@ const DashboardContent = () => {
     () =>
       activities.filter(
         (a) =>
-          (filter === 'all' || a.type === filter) &&
+          matchesActivityFilter(a, filter) &&
           (year === null || a.start_date_local.startsWith(String(year)))
       ),
     [activities, filter, year]
@@ -116,7 +117,7 @@ const DashboardContent = () => {
       next.delete('province');
       if (year !== null && !activity.start_date_local.startsWith(String(year)))
         next.set('year', activity.start_date_local.slice(0, 4));
-      if (filter !== 'all' && activity.type !== filter) next.delete('type');
+      if (!matchesActivityFilter(activity, filter)) next.delete('type');
     }
     navigate({
       pathname: '/dashboard',

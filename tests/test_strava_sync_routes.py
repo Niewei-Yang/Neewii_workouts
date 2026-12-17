@@ -75,6 +75,25 @@ class StravaSyncRouteTest(unittest.TestCase):
     def stored_polyline(self):
         return self.generator.session.get(Activity, 123).summary_polyline
 
+    @patch("generator.should_use_streams", return_value=False)
+    def test_race_tags_preserve_sport_and_can_be_removed(self, _streams):
+        for sport, workout, race in [
+            ("Run", 1, True),
+            ("Run", None, False),
+            ("Ride", 11, True),
+            ("Ride", 12, False),
+        ]:
+            incoming = incoming_activity("")
+            incoming.type = incoming.sport_type = sport
+            incoming.workout_type = workout
+            self.generator.client = SimpleNamespace(
+                get_activities=lambda **_kwargs: [incoming]
+            )
+            self.generator.sync(force=False)
+            data = self.generator.session.query(Activity).one().to_dict()
+            self.assertEqual(data["type"], sport)
+            self.assertEqual(data.get("is_race", False), race)
+
     def test_reuses_existing_detailed_route_without_an_api_call(self):
         detailed = line_polyline(1250, 12.0)
         incoming = line_polyline(282, 50.0)

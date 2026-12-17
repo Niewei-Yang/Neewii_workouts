@@ -284,7 +284,8 @@ export function ActivityLog({
             {pageData.map((a) => (
               <Fragment key={a.run_id}>
                 <tr
-                  aria-label={`${a.start_date_local.slice(0, 10)} ${a.name}`}
+                  data-race={a.is_race || undefined}
+                  aria-label={`${a.start_date_local.slice(0, 10)} ${a.is_race ? activityTypeLabel('Race', locale) + ' ' : ''}${a.name}`}
                   tabIndex={onSelectActivity ? 0 : undefined}
                   aria-selected={selectedActivity?.run_id === a.run_id}
                   onKeyDown={(event) => {
@@ -300,7 +301,7 @@ export function ActivityLog({
                       selectedActivity?.run_id === a.run_id ? null : a
                     )
                   }
-                  className={`border-[var(--color-border)]/30 cursor-pointer border-b transition-colors ${
+                  className={`border-[var(--color-border)]/30 cursor-pointer whitespace-nowrap border-b transition-colors ${
                     selectedActivity?.run_id === a.run_id
                       ? 'bg-[var(--color-accent)]/10 border-l-2 border-l-[var(--color-accent)]'
                       : 'hover:bg-[var(--color-bg)]'
@@ -317,7 +318,9 @@ export function ActivityLog({
                       {typeIcon(a.type)} {activityTypeLabel(a.type, locale)}
                     </span>
                   </td>
-                  <td className="py-3">{a.name || t('run')}</td>
+                  <td className="max-w-[16rem] truncate py-3" title={a.name}>
+                    {a.name || t('run')}
+                  </td>
                   <td className="py-3 font-mono font-medium">
                     {(a.distance / 1000).toFixed(1)}
                     <span className="ml-1 text-xs font-normal text-[var(--color-muted)]">

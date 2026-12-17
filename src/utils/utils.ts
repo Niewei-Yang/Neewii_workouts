@@ -45,6 +45,7 @@ export interface Activity {
   distance: number;
   moving_time: string;
   type: string;
+  is_race?: boolean;
   source?: string;
   subtype?: string;
   start_date: string;

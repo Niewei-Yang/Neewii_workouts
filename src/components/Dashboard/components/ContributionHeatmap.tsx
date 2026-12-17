@@ -12,6 +12,7 @@ import { isActivityExcludedFromTotals } from '@/utils/utils';
 import { AVATAR, HEATMAP_AUTHOR } from '../config';
 import {
   activityTypeLabel,
+  matchesActivityFilter,
   isCycling,
   isHiking,
   isRunning,
@@ -241,7 +242,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       inputActivities.filter((a) =>
         filter === 'all'
           ? !isActivityExcludedFromTotals(a.type)
-          : a.type === filter
+          : matchesActivityFilter(a, filter)
       ),
     [inputActivities, filter]
   );
