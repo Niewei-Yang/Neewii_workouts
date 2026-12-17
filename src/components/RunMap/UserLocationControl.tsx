@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GeolocateControl } from 'react-map-gl';
+import { GeolocateControl } from 'react-map-gl/mapbox';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 

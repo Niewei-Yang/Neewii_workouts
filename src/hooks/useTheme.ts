@@ -1,118 +1,39 @@
 import { useState, useEffect, useCallback } from 'react';
-import { MAP_TILE_STYLE_LIGHT, MAP_TILE_STYLE_DARK } from '@/utils/const';
-
 export type Theme = 'light' | 'dark';
 
 // Custom event name for theme changes
 export const THEME_CHANGE_EVENT = 'theme-change';
 
-/**
- * Converts a theme value to the corresponding map style
- * @param theme - The current theme ('light' or 'dark')
- * @returns The appropriate map style for the theme
- */
-export const getMapThemeFromCurrentTheme = (theme: Theme): string => {
-  if (theme === 'dark') return MAP_TILE_STYLE_DARK;
-  return MAP_TILE_STYLE_LIGHT;
-};
+function readMapTheme(): Theme {
+  if (typeof window === 'undefined') return 'dark';
+  const theme = document.documentElement.getAttribute('data-theme');
+  if (theme === 'light' || theme === 'dark') return theme;
+  return localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+}
 
-/**
- * Hook for managing map theme based on application theme
- * @returns The current map theme style
- */
 export const useMapTheme = () => {
-  // Initialize map theme based on current settings, default to dark
-  const [mapTheme, setMapTheme] = useState(() => {
-    if (typeof window === 'undefined') return MAP_TILE_STYLE_DARK;
+  const [mapTheme, setMapTheme] = useState(readMapTheme);
 
-    // Check for explicit theme in DOM
-    const dataTheme = document.documentElement.getAttribute('data-theme');
-    if (dataTheme === 'dark') return MAP_TILE_STYLE_DARK;
-    if (dataTheme === 'light') return MAP_TILE_STYLE_LIGHT;
-
-    // Check for saved theme in localStorage
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') return MAP_TILE_STYLE_DARK;
-    if (savedTheme === 'light') return MAP_TILE_STYLE_LIGHT;
-
-    // Default to dark theme
-    return MAP_TILE_STYLE_DARK;
-  });
-
-  /**
-   * Ensures map theme is consistent with application theme
-   */
-  const ensureThemeConsistency = useCallback(() => {
-    if (typeof window === 'undefined') return;
-
-    const dataTheme = document.documentElement.getAttribute('data-theme');
-    const savedTheme = localStorage.getItem('theme');
-
-    let newTheme;
-
-    // Determine the correct theme based on priority:
-    // 1. Explicit DOM attribute
-    // 2. localStorage setting
-    // 3. Default to dark theme
-    if (dataTheme === 'dark') {
-      newTheme = MAP_TILE_STYLE_DARK;
-    } else if (dataTheme === 'light') {
-      newTheme = MAP_TILE_STYLE_LIGHT;
-    } else if (!dataTheme && savedTheme === 'dark') {
-      newTheme = MAP_TILE_STYLE_DARK;
-    } else if (!dataTheme && savedTheme === 'light') {
-      newTheme = MAP_TILE_STYLE_LIGHT;
-    } else {
-      // Default to dark theme
-      newTheme = MAP_TILE_STYLE_DARK;
-    }
-
-    // Only update if theme has changed
-    if (mapTheme !== newTheme) {
-      setMapTheme(newTheme);
-    }
-  }, [mapTheme]);
-
-  // Set up listeners for various theme change events
   useEffect(() => {
-    // Watch for DOM attribute changes
-    const observer = new MutationObserver((mutations) => {
-      mutations.forEach((mutation) => {
-        if (
-          mutation.type === 'attributes' &&
-          mutation.attributeName === 'data-theme'
-        ) {
-          ensureThemeConsistency();
-        }
-      });
-    });
-
+    const handleThemeChange = () => setMapTheme(readMapTheme());
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'theme') handleThemeChange();
+    };
+    const observer = new MutationObserver(handleThemeChange);
     observer.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme'],
     });
-
-    // Listen for custom theme change events
-    const handleThemeChange = () => ensureThemeConsistency();
     window.addEventListener(THEME_CHANGE_EVENT, handleThemeChange);
+    window.addEventListener('storage', handleStorage);
+    handleThemeChange();
 
-    // Listen for localStorage changes (for multi-tab support)
-    window.addEventListener('storage', (e) => {
-      if (e.key === 'theme') {
-        handleThemeChange();
-      }
-    });
-
-    // Initial check
-    ensureThemeConsistency();
-
-    // Clean up all listeners
     return () => {
       observer.disconnect();
       window.removeEventListener(THEME_CHANGE_EVENT, handleThemeChange);
-      window.removeEventListener('storage', handleThemeChange);
+      window.removeEventListener('storage', handleStorage);
     };
-  }, [ensureThemeConsistency]);
+  }, []);
 
   return mapTheme;
 };

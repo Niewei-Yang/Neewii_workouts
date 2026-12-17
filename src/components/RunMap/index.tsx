@@ -8,35 +8,39 @@ import React, {
   useLayoutEffect,
   useMemo,
 } from 'react';
+import type { Map as MapboxMap, StyleSpecification } from 'mapbox-gl';
 import Map, {
   Layer,
   Source,
   FullscreenControl,
   NavigationControl,
   MapRef,
-  MapboxMap,
   Marker,
-} from 'react-map-gl';
+} from 'react-map-gl/mapbox';
 import useActivities from '@/hooks/useActivities';
 import {
   IS_CHINESE,
   ROAD_LABEL_DISPLAY,
   MAPBOX_TOKEN,
-  MAP_TILE_STYLE_DARK,
+  INITIAL_MAP_STYLE,
+  resolveMapStyle,
+  type MapStyleVariant,
+  MAP_LIGHT_PRESETS,
+  MAP_STANDARD_THEMES,
+  MAP_TILE_STYLES,
+  isStandardMapStyle,
   PROVINCE_FILL_COLOR,
   COUNTRY_FILL_COLOR,
   USE_DASH_LINE,
-  LINE_OPACITY,
+  MAP_ROUTE_STYLES,
   MAP_HEIGHT,
   PRIVACY_MODE,
   LIGHTS_ON,
-  MAP_TILE_ACCESS_TOKEN,
 } from '@/utils/const';
 import {
   Coordinate,
   IViewState,
   geoJsonForMap,
-  getMapStyle,
   isTouchDevice,
   coordinateForMap,
 } from '@/utils/utils';
@@ -79,11 +83,6 @@ const MAPBOX_TERRAIN_HILLSHADE_LAYER_ID = 'mapbox-terrain-hillshade';
 const MAPBOX_TERRAIN_EXAGGERATION = 1;
 const MAPBOX_TERRAIN_PITCH = 0;
 const MAPBOX_TERRAIN_BEARING = 0;
-const DISPLAY_ONLY_ROUTE_OPACITY = 0.45;
-const DISPLAY_ONLY_ROUTE_SATELLITE_OPACITY = 0.65;
-const DISPLAY_ONLY_ROUTE_CASING_OPACITY = 0.35;
-const DISPLAY_ONLY_SINGLE_ROUTE_OPACITY = 0.6;
-const DISPLAY_ONLY_SINGLE_ROUTE_SATELLITE_OPACITY = 0.72;
 
 const applyMapProjection = (
   map: MapboxMap,
@@ -210,23 +209,13 @@ const RunMap = ({
           },
     [geoData, showFlights, showWorkouts]
   );
-  // layers that should remain visible when lights are off
-  const keepWhenLightsOff = [
-    'runs2-casing',
-    'runs2',
-    'display-only-routes-casing',
-    'display-only-routes',
-    'animated-run-casing',
-    'animated-run',
-  ];
   const [mapGeoData, setMapGeoData] =
     useState<FeatureCollection<RPGeometry> | null>(null);
   const [isLoadingMapData, setIsLoadingMapData] = useState(false);
   const [mapError, setMapError] = useState<string | null>(null);
   const tileErrorCountRef = useRef(0);
   const { locale } = useLocale();
-  const [styleRevision, setStyleRevision] = useState(0);
-  const backgroundLayerDefaultsRef = useRef<Record<string, unknown>>({});
+  const [loadedStyle, setLoadedStyle] = useState<MapboxMap['style']>();
   const [localViewState, setLocalViewState] = useState<IViewState>(viewState);
   const reportedViewStateRef = useRef(viewState);
   const applyingRouteViewRef = useRef(false);
@@ -254,14 +243,12 @@ const RunMap = ({
   // Use the map theme hook to get the current map theme
   const currentMapTheme = useMapTheme();
   const lightsOffBackgroundColor =
-    currentMapTheme === MAP_TILE_STYLE_DARK
+    currentMapTheme === 'dark'
       ? LIGHTS_OFF_DARK_BACKGROUND_COLOR
       : LIGHTS_OFF_LIGHT_BACKGROUND_COLOR;
-  const [mapStyleVariant, setMapStyleVariant] = useState<
-    'original' | 'satellite'
-  >('original');
+  const [mapStyleVariant, setMapStyleVariant] =
+    useState<MapStyleVariant>(INITIAL_MAP_STYLE);
   const [is3dMapEnabled, setIs3dMapEnabled] = useState(false);
-  const isSatelliteMap = mapStyleVariant === 'satellite';
   // Listen for theme changes to update single run color
   const themeChangeCounter = useThemeChangeCounter();
 
@@ -271,24 +258,29 @@ const RunMap = ({
     return typeof color === 'string' ? color : '#f97316';
   }, [geoData, themeChangeCounter]);
 
-  // Generate map style based on current theme
-  const mapStyle = useMemo(() => {
-    const isDarkTheme = currentMapTheme === MAP_TILE_STYLE_DARK;
+  const { url: baseStyle, isSatelliteMap } = resolveMapStyle(
+    mapStyleVariant,
+    currentMapTheme
+  );
 
-    if (mapStyleVariant === 'satellite') {
-      return getMapStyle(
-        'mapbox',
-        'satellite-streets-v12',
-        MAP_TILE_ACCESS_TOKEN
-      );
-    }
-
-    return getMapStyle(
-      'mapbox',
-      isDarkTheme ? 'dark-v11' : 'light-v11',
-      MAP_TILE_ACCESS_TOKEN
-    );
-  }, [currentMapTheme, mapStyleVariant]);
+  // Standard's imported layers cannot be hidden individually.
+  const mapStyle = useMemo<string | StyleSpecification>(
+    () =>
+      lights
+        ? baseStyle
+        : {
+            version: 8,
+            sources: {},
+            layers: [
+              {
+                id: 'background',
+                type: 'background',
+                paint: { 'background-color': lightsOffBackgroundColor },
+              },
+            ],
+          },
+    [lights, baseStyle, lightsOffBackgroundColor]
+  );
 
   const handleMapError = useCallback((error: unknown) => {
     console.warn('Map reported a non-fatal loading error:', error);
@@ -319,54 +311,13 @@ const RunMap = ({
     return filtered;
   }, [countries]);
 
-  /**
-   * Toggle visibility of map layers based on lights setting
-   * @param map - The Mapbox map instance
-   * @param lights - Whether lights are on or off
-   */
-  function syncBackgroundLayerDefaults(map: MapboxMap) {
-    const styleJson = map.getStyle();
-    styleJson.layers.forEach((it) => {
-      if (
-        it.type === 'background' &&
-        !(it.id in backgroundLayerDefaultsRef.current)
-      ) {
-        backgroundLayerDefaultsRef.current[it.id] =
-          it.paint?.['background-color'] ?? GLOBE_DARK_BACKGROUND_COLOR;
-      }
-    });
-  }
-
-  function switchLayerVisibility(map: MapboxMap, lights: boolean) {
-    const styleJson = map.getStyle();
-    syncBackgroundLayerDefaults(map);
-    styleJson.layers.forEach((it: { id: string; type?: string }) => {
-      const keepLayerVisibleWhenLightsOff =
-        it.id.startsWith('subway-') ||
-        keepWhenLightsOff.includes(it.id) ||
-        it.type === 'background';
-
-      if (it.type === 'background') {
-        const backgroundColor = lights
-          ? backgroundLayerDefaultsRef.current[it.id]
-          : lightsOffBackgroundColor;
-
-        if (backgroundColor !== undefined) {
-          map.setPaintProperty(it.id, 'background-color', backgroundColor);
-        }
-      }
-
-      if (!keepLayerVisibleWhenLightsOff) {
-        if (lights) map.setLayoutProperty(it.id, 'visibility', 'visible');
-        else map.setLayoutProperty(it.id, 'visibility', 'none');
-      }
-    });
-  }
+  useEffect(() => {
+    mapRef.current?.getMap().setLanguage(locale === 'zh' ? 'zh-Hans' : 'en');
+  }, [locale]);
 
   // Each complete style load replaces the base layers and terrain sources.
   const onStyleLoad = useCallback(() => {
-    backgroundLayerDefaultsRef.current = {};
-    setStyleRevision((revision) => revision + 1);
+    setLoadedStyle(mapRef.current?.getMap().style);
   }, []);
   const mapRefCallback = useCallback(
     (ref: MapRef | null) => {
@@ -383,8 +334,35 @@ const RunMap = ({
 
   useLayoutEffect(() => {
     const map = mapRef.current?.getMap();
-    if (!styleRevision || !map?.getStyle()?.layers) return;
+    if (!loadedStyle || !map || map.style !== loadedStyle) return;
+    if (!lights) return;
     const style = map.getStyle();
+    if (isStandardMapStyle(baseStyle)) {
+      if (!style.imports?.some((item) => item.id === 'basemap')) return;
+      map.setConfigProperty(
+        'basemap',
+        'lightPreset',
+        MAP_LIGHT_PRESETS[currentMapTheme]
+      );
+      if (baseStyle === MAP_TILE_STYLES.mapbox.standard) {
+        map.setConfigProperty(
+          'basemap',
+          'theme',
+          MAP_STANDARD_THEMES[currentMapTheme]
+        );
+      }
+      if (!ROAD_LABEL_DISPLAY) {
+        for (const key of [
+          'showPlaceLabels',
+          'showRoadLabels',
+          'showPointOfInterestLabels',
+          'showTransitLabels',
+        ]) {
+          map.setConfigProperty('basemap', key, false);
+        }
+      }
+      return;
+    }
     if (!ROAD_LABEL_DISPLAY) {
       for (const layer of style.layers) {
         if (layer.type === 'symbol' && !layer.id.startsWith('subway-')) {
@@ -411,15 +389,15 @@ const RunMap = ({
         );
       }
     }
-  }, [styleRevision, locale]);
+  }, [loadedStyle, locale, lights, baseStyle, currentMapTheme]);
 
   useLayoutEffect(() => {
     const map = mapRef.current?.getMap();
-    if (!styleRevision || !map?.getStyle()?.layers) return;
+    if (!loadedStyle || !map || map.style !== loadedStyle) return;
     applyMapProjection(map, lights, is3dMapEnabled, lightsOffBackgroundColor);
-    switchLayerVisibility(map, lights);
-    applyMapboxTerrain(map, is3dMapEnabled);
-  }, [styleRevision, lights, is3dMapEnabled, lightsOffBackgroundColor]);
+
+    applyMapboxTerrain(map, lights && is3dMapEnabled);
+  }, [loadedStyle, lights, is3dMapEnabled, lightsOffBackgroundColor]);
 
   useEffect(() => {
     if (isBigMap && IS_CHINESE && !mapGeoData && !isLoadingMapData) {
@@ -492,12 +470,15 @@ const RunMap = ({
     return USE_DASH_LINE && !isSingleRun && !isBigMap ? [2, 2] : [2, 0];
   }, [isSingleRun, isBigMap]);
 
-  const displayOnlyRouteOpacity = isSatelliteMap
-    ? DISPLAY_ONLY_ROUTE_SATELLITE_OPACITY
-    : DISPLAY_ONLY_ROUTE_OPACITY;
-
-  const displayOnlyRouteCasingOpacity = isSatelliteMap
-    ? DISPLAY_ONLY_ROUTE_CASING_OPACITY
+  const isStandard = lights && baseStyle === MAP_TILE_STYLES.mapbox.standard;
+  const route = isSatelliteMap
+    ? MAP_ROUTE_STYLES.satellite
+    : isStandard
+      ? MAP_ROUTE_STYLES.standard
+      : MAP_ROUTE_STYLES.classic;
+  const lineWidth = isBigMap && lights ? route.overviewWidth : route.width;
+  const outlineWidth = route.outlineWidth
+    ? lineWidth + 2 * route.outlineWidth
     : 0;
 
   const onMove = useCallback(({ viewState }: { viewState: IViewState }) => {
@@ -613,6 +594,7 @@ const RunMap = ({
       onMoveEnd={onMoveEnd}
       onClick={handleMapClick}
       style={style}
+      language={locale === 'zh' ? 'zh-Hans' : 'en'}
       mapStyle={mapStyle}
       ref={mapRefCallback}
       cooperativeGestures={isTouchDevice()}
@@ -637,6 +619,7 @@ const RunMap = ({
       )}
       <Source id="data" type="geojson" data={combinedGeoData}>
         <Layer
+          layout={{ visibility: lights ? 'visible' : 'none' }}
           id="province"
           type="fill"
           paint={{
@@ -646,6 +629,7 @@ const RunMap = ({
           filter={filterProvinces}
         />
         <Layer
+          layout={{ visibility: lights ? 'visible' : 'none' }}
           id="countries"
           type="fill"
           paint={{
@@ -666,10 +650,10 @@ const RunMap = ({
           ]}
           paint={{
             'line-color': '#0f172a',
-            'line-width': isSatelliteMap ? (isBigMap && lights ? 3.5 : 4.5) : 0,
+            'line-width': outlineWidth,
             'line-dasharray': dash,
-            'line-opacity': isSatelliteMap ? 0.82 : 0,
-            'line-blur': isSatelliteMap ? 0.6 : 0,
+            'line-opacity': route.outlineOpacity,
+            'line-blur': route.outlineWidth ? 0.6 : 0,
           }}
           layout={{
             'line-join': 'round',
@@ -687,19 +671,12 @@ const RunMap = ({
           ]}
           paint={{
             'line-color': ['get', 'color'],
-            'line-width': isSatelliteMap
-              ? isBigMap && lights
-                ? 2
-                : 3
-              : isBigMap && lights
-                ? 1
-                : 2,
+            'line-emissive-strength': 1,
+            'line-width': lineWidth,
             'line-dasharray': dash,
             'line-opacity':
-              isSatelliteMap || isSingleRun || isBigMap || !lights
-                ? 1
-                : LINE_OPACITY,
-            'line-blur': isSatelliteMap ? 0.2 : 1,
+              isSingleRun || isBigMap || !lights ? 1 : route.opacity,
+            'line-blur': route.blur,
           }}
           layout={{
             'line-join': 'round',
@@ -716,10 +693,10 @@ const RunMap = ({
           ]}
           paint={{
             'line-color': '#0f172a',
-            'line-width': isSatelliteMap ? (isBigMap && lights ? 3.5 : 4.5) : 0,
+            'line-width': outlineWidth,
             'line-dasharray': [2, 2],
-            'line-opacity': displayOnlyRouteCasingOpacity,
-            'line-blur': isSatelliteMap ? 0.6 : 0,
+            'line-opacity': route.transitOutlineOpacity,
+            'line-blur': route.outlineWidth ? 0.6 : 0,
           }}
           layout={{
             'line-join': 'round',
@@ -736,16 +713,11 @@ const RunMap = ({
           ]}
           paint={{
             'line-color': ['get', 'color'],
-            'line-width': isSatelliteMap
-              ? isBigMap && lights
-                ? 2
-                : 3
-              : isBigMap && lights
-                ? 1
-                : 2,
+            'line-emissive-strength': 1,
+            'line-width': lineWidth,
             'line-dasharray': [2, 2],
-            'line-opacity': displayOnlyRouteOpacity,
-            'line-blur': isSatelliteMap ? 0.2 : 1,
+            'line-opacity': route.transitOpacity,
+            'line-blur': route.blur,
           }}
           layout={{
             'line-join': 'round',
@@ -753,7 +725,13 @@ const RunMap = ({
           }}
         />
       </Source>
-      {showSubway && <SubwayOverlay zoom={localViewState.zoom ?? 0} />}
+      {showSubway && (
+        <SubwayOverlay
+          zoom={localViewState.zoom ?? 0}
+          standard={isStandard}
+          dark={currentMapTheme === 'dark'}
+        />
+      )}
       {isSingleRouteVisible && animatedPoints.length > 0 && (
         <Source
           id="animated-run"
@@ -777,14 +755,12 @@ const RunMap = ({
             type="line"
             paint={{
               'line-color': '#0f172a',
-              'line-width': isSatelliteMap ? 5 : 5,
+              'line-width': route.animatedWidth + 2 * route.outlineWidth,
               'line-dasharray': isSingleDisplayOnly ? [2, 2] : [2, 0],
-              'line-opacity': isSatelliteMap
-                ? isSingleDisplayOnly
-                  ? DISPLAY_ONLY_ROUTE_CASING_OPACITY
-                  : 0.88
-                : 0,
-              'line-blur': isSatelliteMap ? 0.6 : 0,
+              'line-opacity': isSingleDisplayOnly
+                ? route.transitOutlineOpacity
+                : route.animatedOutlineOpacity,
+              'line-blur': route.outlineWidth ? 0.6 : 0,
             }}
             layout={{
               'line-join': 'round',
@@ -796,12 +772,11 @@ const RunMap = ({
             type="line"
             paint={{
               'line-color': ['get', 'color'],
-              'line-width': isSatelliteMap ? 3.5 : 3,
+              'line-emissive-strength': 1,
+              'line-width': route.animatedWidth,
               'line-dasharray': isSingleDisplayOnly ? [2, 2] : [2, 0],
               'line-opacity': isSingleDisplayOnly
-                ? isSatelliteMap
-                  ? DISPLAY_ONLY_SINGLE_ROUTE_SATELLITE_OPACITY
-                  : DISPLAY_ONLY_SINGLE_ROUTE_OPACITY
+                ? route.animatedTransitOpacity
                 : 1,
             }}
             layout={{

@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { useMap } from 'react-map-gl';
+import { useMap } from 'react-map-gl/mapbox';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 
 const controls = [

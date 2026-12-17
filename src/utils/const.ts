@@ -275,18 +275,117 @@ export const getRuntimeRunColor = (): string => {
   return DASHBOARD_RUN_COLOR;
 };
 
-// map tiles vendor, maptiler or mapbox or stadiamaps
-// if you want to use maptiler, set the access token in MAP_TILE_ACCESS_TOKEN
-export const MAP_TILE_VENDOR = 'maptiler';
+// 底图切换设置。顺序中只保留需要的档位，至少保留一项。
+export const MAP_STYLE_ORDER: [MapStyleVariant, ...MapStyleVariant[]] = [
+  'classic',
+  'standard',
+  'satellite',
+];
+export const DEFAULT_MAP_STYLE: MapStyleVariant = 'classic';
 
-// map tiles style name, see MAP_TILE_STYLES for more details
-export const MAP_TILE_STYLE_LIGHT = 'outdoor-light';
-export const MAP_TILE_STYLE_DARK = 'outdoor-dark';
+// 每档可单独指定供应商、浅色和深色底图。可用样式见下方 MAP_TILE_STYLES。
+export const MAP_STYLE_PRESETS = {
+  classic: {
+    vendor: 'mapbox',
+    light: 'light-v11',
+    dark: 'dark-v11',
+    label: { zh: '经典地图', en: 'classic map' },
+    icon: 'map',
+  },
+  standard: {
+    vendor: 'mapbox',
+    light: 'standard',
+    dark: 'standard',
+    label: { zh: 'Mapbox Standard', en: 'Mapbox Standard' },
+    icon: 'city',
+  },
+  satellite: {
+    vendor: 'mapbox',
+    light: 'standard-satellite',
+    dark: 'standard-satellite',
+    label: { zh: '卫星地图', en: 'satellite map' },
+    icon: 'satellite',
+  },
+} satisfies Record<string, MapStylePreset>;
 
-// access token. you can apply a new one, it's free.
-// maptiler: Gt5R0jT8tuIYxW6sNrAg | sign up at https://cloud.maptiler.com/auth/widget
-// stadiamaps: 8a769c5a-9125-4936-bdcf-a6b90cb5d0a4 | sign up at https://client.stadiamaps.com/signup/
-export const MAP_TILE_ACCESS_TOKEN: string = 'QSJmMHyD7K7MFFKdx5qO';
+// 轨迹样式按实际底图选择。宽度单位为像素，描边宽度为单侧宽度。
+export const MAP_ROUTE_STYLES = {
+  classic: {
+    width: 2,
+    overviewWidth: 1,
+    animatedWidth: 3,
+    opacity: LINE_OPACITY,
+    blur: 1,
+    outlineWidth: 0,
+    outlineOpacity: 0,
+    animatedOutlineOpacity: 0,
+    transitOpacity: 0.45,
+    animatedTransitOpacity: 0.6,
+    transitOutlineOpacity: 0,
+  },
+  standard: {
+    width: 2.75,
+    overviewWidth: 1.5,
+    animatedWidth: 3.75,
+    opacity: 0.9,
+    blur: 0.2,
+    outlineWidth: 0.65,
+    outlineOpacity: 0.5,
+    animatedOutlineOpacity: 0.7,
+    transitOpacity: 0.65,
+    animatedTransitOpacity: 0.75,
+    transitOutlineOpacity: 0.3,
+  },
+  satellite: {
+    width: 3,
+    overviewWidth: 2,
+    animatedWidth: 3.5,
+    opacity: 1,
+    blur: 0.2,
+    outlineWidth: 0.75,
+    outlineOpacity: 0.82,
+    animatedOutlineOpacity: 0.88,
+    transitOpacity: 0.65,
+    animatedTransitOpacity: 0.72,
+    transitOutlineOpacity: 0.35,
+  },
+};
+
+// 地铁图层按底图调整。width 对应缩放级别 6、10、14 的线宽（像素）。
+export const MAP_SUBWAY_STYLES = {
+  default: {
+    width: [0.6, 2, 5],
+    opacity: 0.5,
+    emissive: 0,
+    outlineWidth: 0,
+    stationRadius: 2,
+    transferRadius: 3.5,
+    strokeWidth: 1.5,
+  },
+  standard: {
+    width: [0.9, 2.8, 5.5],
+    opacity: 0.92,
+    emissive: 1,
+    outlineWidth: 0.75,
+    stationRadius: 2.5,
+    transferRadius: 4,
+    strokeWidth: 2,
+  },
+} as const;
+
+// Standard 普通底图配色可选 default、faded、monochrome。卫星图只跟随光照。
+export const MAP_STANDARD_THEMES = {
+  light: 'default',
+  dark: 'default',
+} satisfies Record<'light' | 'dark', 'default' | 'faded' | 'monochrome'>;
+
+export const MAP_LIGHT_PRESETS = { light: 'day', dark: 'night' } as const;
+
+const MAP_TILE_TOKENS = {
+  mapbox: MAPBOX_TOKEN,
+  maptiler: 'QSJmMHyD7K7MFFKdx5qO',
+  stadiamaps: '',
+} satisfies Record<MapTileVendor, string>;
 
 export const MAP_TILE_STYLES = {
   maptiler: {
@@ -325,51 +424,74 @@ export const MAP_TILE_STYLES = {
 
   // https://docs.mapbox.com/api/maps/styles/
   mapbox: {
-    'dark-v10': 'mapbox://styles/mapbox/dark-v10',
+    standard: 'mapbox://styles/mapbox/standard',
+    'standard-satellite': 'mapbox://styles/mapbox/standard-satellite',
     'dark-v11': 'mapbox://styles/mapbox/dark-v11',
-    'light-v10': 'mapbox://styles/mapbox/light-v10',
     'light-v11': 'mapbox://styles/mapbox/light-v11',
-    'navigation-night': 'mapbox://styles/mapbox/navigation-night-v1',
+    'streets-v12': 'mapbox://styles/mapbox/streets-v12',
+    'outdoors-v12': 'mapbox://styles/mapbox/outdoors-v12',
+    'satellite-v9': 'mapbox://styles/mapbox/satellite-v9',
+    'navigation-day-v1': 'mapbox://styles/mapbox/navigation-day-v1',
+    'navigation-night-v1': 'mapbox://styles/mapbox/navigation-night-v1',
     'satellite-streets-v12': 'mapbox://styles/mapbox/satellite-streets-v12',
   },
-  default: 'mapbox://styles/mapbox/dark-v10',
 };
 
-export const getMapTileVendorStyles = (
-  vendor: string
-): Record<string, string> | undefined => {
-  const styles = MAP_TILE_STYLES[vendor as keyof typeof MAP_TILE_STYLES];
-  return typeof styles === 'object' ? styles : undefined;
-};
+type MapTileVendor = keyof typeof MAP_TILE_STYLES;
+type MapStylePreset = {
+  [V in MapTileVendor]: {
+    vendor: V;
+    light: keyof (typeof MAP_TILE_STYLES)[V];
+    dark: keyof (typeof MAP_TILE_STYLES)[V];
+    label: { zh: string; en: string };
+    icon: 'map' | 'city' | 'satellite';
+  };
+}[MapTileVendor];
 
-if (typeof window !== 'undefined') {
-  const vendorStyles = getMapTileVendorStyles(MAP_TILE_VENDOR);
-  const requiresToken = ['mapbox', 'maptiler', 'stadiamaps'].includes(
-    MAP_TILE_VENDOR
-  );
+export type MapStyleVariant = keyof typeof MAP_STYLE_PRESETS;
 
-  if (!vendorStyles) {
-    console.error(
-      `Map tile vendor "${MAP_TILE_VENDOR}" is not configured. ` +
-        `Available vendors: ${Object.keys(MAP_TILE_STYLES)
-          .filter((key) => key !== 'default')
-          .join(', ')}`
-    );
-  } else if (!vendorStyles[MAP_TILE_STYLE_LIGHT]) {
-    console.error(
-      `Map tile style "${MAP_TILE_STYLE_LIGHT}" is not valid for "${MAP_TILE_VENDOR}". ` +
-        `Available styles: ${Object.keys(vendorStyles).join(', ')}`
-    );
-  } else if (!vendorStyles[MAP_TILE_STYLE_DARK]) {
-    console.error(
-      `Map tile style "${MAP_TILE_STYLE_DARK}" is not valid for "${MAP_TILE_VENDOR}". ` +
-        `Available styles: ${Object.keys(vendorStyles).join(', ')}`
-    );
-  }
+export const INITIAL_MAP_STYLE = MAP_STYLE_ORDER.includes(DEFAULT_MAP_STYLE)
+  ? DEFAULT_MAP_STYLE
+  : MAP_STYLE_ORDER[0];
 
-  if (requiresToken && MAP_TILE_ACCESS_TOKEN === '') {
-    console.error(
-      `${MAP_TILE_VENDOR} map tiles require MAP_TILE_ACCESS_TOKEN in src/utils/const.ts.`
-    );
-  }
+export function nextMapStyle(current: MapStyleVariant): MapStyleVariant {
+  const index = MAP_STYLE_ORDER.indexOf(current);
+  return MAP_STYLE_ORDER[(index + 1) % MAP_STYLE_ORDER.length];
 }
+
+const satelliteStyles = new Set([
+  MAP_TILE_STYLES.mapbox['standard-satellite'],
+  MAP_TILE_STYLES.mapbox['satellite-v9'],
+  MAP_TILE_STYLES.mapbox['satellite-streets-v12'],
+  MAP_TILE_STYLES.maptiler.hybrid,
+  MAP_TILE_STYLES.stadiamaps.alidade_satellite,
+]);
+
+export function resolveMapStyle(
+  variant: MapStyleVariant,
+  mode: 'light' | 'dark'
+) {
+  const preset = MAP_STYLE_PRESETS[variant];
+  const { vendor } = preset;
+  const styles: Record<string, string> = MAP_TILE_STYLES[vendor];
+  const name = preset[mode];
+  const token = MAP_TILE_TOKENS[vendor];
+  if (!token || !Object.hasOwn(styles, name)) {
+    console.error(
+      `Invalid ${vendor} style "${name}" or missing token. Using Mapbox fallback.`
+    );
+    return {
+      url: MAP_TILE_STYLES.mapbox[`${mode}-v11`],
+      isSatelliteMap: false,
+    };
+  }
+  const style = styles[name];
+  return {
+    url: vendor === 'mapbox' ? style : style + token,
+    isSatelliteMap: satelliteStyles.has(style),
+  };
+}
+
+export const isStandardMapStyle = (url: string) =>
+  url === MAP_TILE_STYLES.mapbox.standard ||
+  url === MAP_TILE_STYLES.mapbox['standard-satellite'];

@@ -20,9 +20,6 @@ import {
   TRAIL_RUN_COLOR,
   WORKOUT_COLOR,
   RICH_TITLE,
-  MAP_TILE_STYLES,
-  getMapTileVendorStyles,
-  MAP_TILE_STYLE_DARK,
   getRuntimeSingleColor,
   RUN_TRAIL_COLOR,
   HIKING_COLOR,
@@ -37,7 +34,6 @@ import {
   Feature,
   GeoJsonProperties,
 } from 'geojson';
-import { getMapThemeFromCurrentTheme } from '@/hooks/useTheme';
 
 export type Coordinate = [number, number];
 
@@ -660,18 +656,6 @@ const sortDateFunc = (a: Activity, b: Activity) => {
 };
 const sortDateFuncReverse = (a: Activity, b: Activity) => sortDateFunc(b, a);
 
-const getMapStyle = (vendor: string, styleName: string, token: string) => {
-  const vendorStyles = getMapTileVendorStyles(vendor);
-  const style = vendorStyles?.[styleName];
-  if (!style) {
-    return MAP_TILE_STYLES.default;
-  }
-  if (vendor === 'maptiler' || vendor === 'stadiamaps') {
-    return style + token;
-  }
-  return style;
-};
-
 const isTouchDevice = () => {
   if (typeof window === 'undefined') return false;
   return (
@@ -679,35 +663,6 @@ const isTouchDevice = () => {
     navigator.maxTouchPoints > 0 ||
     window.innerWidth <= 768
   ); // Consider small screens as touch devices
-};
-
-/**
- * Determines the appropriate map theme based on current settings
- * @returns The map theme style to use
- */
-const getMapTheme = (): string => {
-  if (typeof window === 'undefined') return MAP_TILE_STYLE_DARK;
-
-  // Check for explicit theme in DOM
-  const dataTheme = document.documentElement.getAttribute('data-theme') as
-    | 'light'
-    | 'dark'
-    | null;
-
-  // Check for saved theme in localStorage
-  const savedTheme = localStorage.getItem('theme') as 'light' | 'dark' | null;
-
-  // Determine theme based on priority:
-  // 1. DOM attribute
-  // 2. localStorage
-  // 3. Default to dark theme
-  if (dataTheme) {
-    return getMapThemeFromCurrentTheme(dataTheme);
-  } else if (savedTheme) {
-    return getMapThemeFromCurrentTheme(savedTheme);
-  } else {
-    return getMapThemeFromCurrentTheme('dark');
-  }
 };
 
 export {
@@ -742,7 +697,5 @@ export {
   formatRunTime,
   formatTemperatureRange,
   convertMovingTime2Sec,
-  getMapStyle,
   isTouchDevice,
-  getMapTheme,
 };
