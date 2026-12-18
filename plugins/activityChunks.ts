@@ -16,6 +16,25 @@ export function splitActivityData(data: Buffer, limit = 48 * 1024): Buffer[] {
   return parts;
 }
 
+export function separateTracks<
+  T extends {
+    start_date_local: string;
+    run_id: number;
+    summary_polyline?: string | null;
+  },
+>(records: T[]) {
+  const tracks = new Map<string, Record<number, string>>();
+  const summary = records.map(({ summary_polyline, ...record }) => {
+    if (summary_polyline) {
+      const year = record.start_date_local.slice(0, 4);
+      if (!tracks.has(year)) tracks.set(year, {});
+      tracks.get(year)![record.run_id] = summary_polyline;
+    }
+    return record;
+  });
+  return { summary, tracks };
+}
+
 export function activityChunks(): Plugin {
   let file: string;
   let development: boolean;
@@ -31,12 +50,13 @@ export function activityChunks(): Plugin {
     load(id) {
       if (id !== '\0' + moduleId) return;
       if (development) {
-        return `export default () => import('/${sourcePath}').then(m => m.default);`;
+        return `export const routes = {}; export default () => import('/${sourcePath}').then(m => m.default);`;
       }
       this.addWatchFile(file);
       const records: unknown = JSON.parse(readFileSync(file, 'utf8'));
       if (!Array.isArray(records)) this.error('Activity data must be an array');
-      const data = Buffer.from(JSON.stringify(records));
+      const { summary, tracks } = separateTracks(records);
+      const data = Buffer.from(JSON.stringify(summary));
       const emitAsset = (name: string, source: Buffer) => {
         const ref = this.emitFile({ type: 'asset', name, source });
         return `{ url: import.meta.ROLLUP_FILE_URL_${ref}, bytes: ${source.length} }`;
@@ -47,8 +67,18 @@ export function activityChunks(): Plugin {
         parts.length > 1
           ? parts.map((part, i) => emitAsset(`activities-part-${i}.bin`, part))
           : [];
-      return `import { downloadActivities } from '/src/utils/downloadActivities';
-        export default report => downloadActivities(${full}, [${urls.join(',')}], report);`;
+      const files = Array.from(
+        tracks,
+        ([year, lines]) =>
+          JSON.stringify(year) +
+          ':' +
+          emitAsset(
+            'tracks-' + year + '.json',
+            Buffer.from(JSON.stringify(lines))
+          )
+      );
+      return `import { loadSummary } from '/src/utils/downloadActivities';
+        export const routes={${files.join(',')}}; export default report => loadSummary(${full}, [${urls.join(',')}], report);`;
     },
   };
 }

@@ -1,5 +1,23 @@
 import type { Activity } from './utils';
 
+export async function retry<T>(
+  task: () => Promise<T>,
+  signal?: AbortSignal
+): Promise<T> {
+  try {
+    return await task();
+  } catch (error) {
+    if (
+      signal?.aborted ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false)
+    )
+      throw error;
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    if (signal?.aborted) throw error;
+    return task();
+  }
+}
+
 type ActivityAsset = { url: string; bytes: number };
 
 export class ActivityDownloadError extends Error {
@@ -19,14 +37,14 @@ async function decodeRecords(data: Blob): Promise<Activity[]> {
 }
 
 // A slow connection can keep downloading as long as it is making progress.
-async function fetchPart(
+export async function fetchPart(
   asset: ActivityAsset,
   group?: AbortSignal,
   onBytes?: (size: number) => void
 ): Promise<Blob> {
   const request = new AbortController();
   const abort = () => request.abort();
-  let timer = setTimeout(abort, 25000);
+  let timer = setTimeout(abort, 12000);
   group?.addEventListener('abort', abort);
   try {
     const response = await fetch(asset.url, { signal: request.signal });
@@ -47,7 +65,7 @@ async function fetchPart(
       received += value.byteLength;
       onBytes?.(received);
       clearTimeout(timer);
-      timer = setTimeout(abort, 25000);
+      timer = setTimeout(abort, 12000);
     }
     if (received !== asset.bytes) throw new Error('Incomplete activity data');
     return new Blob(bytes);
@@ -84,7 +102,10 @@ export async function downloadActivities(
   async function worker() {
     while (!group.signal.aborted && next < parts.length) {
       const index = next++;
-      chunks[index] = await fetchPart(parts[index], group.signal);
+      chunks[index] = await retry(
+        () => fetchPart(parts[index], group.signal),
+        group.signal
+      );
       completed++;
       reportRecovery();
     }
@@ -97,4 +118,51 @@ export async function downloadActivities(
   } finally {
     group.abort();
   }
+}
+
+// Never pair a stale summary with another build's GPS files.
+function summaryCache(
+  url: string,
+  records?: Activity[]
+): Promise<Activity[] | undefined> {
+  return new Promise((resolve, reject) => {
+    const db = indexedDB.open('workouts:' + new URL('.', url).pathname, 1);
+    db.onupgradeneeded = () => db.result.createObjectStore('summary');
+    db.onerror = () => reject(db.error);
+    db.onblocked = () => resolve(undefined);
+    db.onsuccess = () => {
+      const connection = db.result;
+      try {
+        const store = connection
+          .transaction('summary', records ? 'readwrite' : 'readonly')
+          .objectStore('summary');
+        const req = records
+          ? store.put({ url, records }, 'latest')
+          : store.get('latest');
+        req.onsuccess = () =>
+          resolve(req.result?.url === url ? req.result.records : undefined);
+        req.onerror = () => reject(req.error);
+      } catch (error) {
+        reject(error);
+      } finally {
+        connection.close();
+      }
+    };
+  });
+}
+export async function loadSummary(
+  full: ActivityAsset,
+  parts: ActivityAsset[],
+  report: (message: string) => void
+) {
+  const cached = await Promise.race([
+    summaryCache(full.url).catch(() => undefined),
+    new Promise<undefined>((resolve) =>
+      setTimeout(() => resolve(undefined), 150)
+    ),
+  ]);
+  if (Array.isArray(cached)) return cached;
+  const records = await downloadActivities(full, parts, report);
+  void summaryCache(full.url, records).catch(() => {});
+  return records;
 }

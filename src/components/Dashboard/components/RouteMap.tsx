@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import RunMap from '@/components/RunMap';
+import RunMap from '@/components/DeferredMap';
 import {
   geoJsonForRuns,
   getBoundsForGeoData,

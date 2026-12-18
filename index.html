@@ -69,6 +69,17 @@
             message &&
             (event.target instanceof HTMLScriptElement || event.error)
           ) {
+            try {
+              const key = 'workouts-retry';
+              if (
+                event.target instanceof HTMLScriptElement &&
+                Date.now() - Number(sessionStorage.getItem(key)) > 60000
+              ) {
+                sessionStorage.setItem(key, String(Date.now()));
+                location.reload();
+                return;
+              }
+            } catch {}
             message.textContent =
               '页面启动失败，请重新加载或检查页面资源连接。';
           }

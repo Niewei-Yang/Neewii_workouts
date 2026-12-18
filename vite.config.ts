@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import viteTsconfigPaths from 'vite-tsconfig-paths';
 import svgr from 'vite-plugin-svgr';
 import tailwindcss from '@tailwindcss/vite';
+import { offline } from './plugins/offline';
 import { activityChunks } from './plugins/activityChunks';
 
 const colorClassMapping: { [key: string]: string } = {
@@ -21,6 +22,7 @@ const colorClassMapping: { [key: string]: string } = {
 export default defineConfig({
   plugins: [
     activityChunks(),
+    offline(),
     react(),
     tailwindcss(),
     viteTsconfigPaths({ projects: ['./tsconfig.json'] }),
@@ -85,6 +87,7 @@ export default defineConfig({
   },
   build: {
     manifest: true,
+    rollupOptions: { output: { experimentalMinChunkSize: 24000 } },
     outDir: './dist', // for user easy to use, vercel use default dir -> dist
   },
 });

@@ -11,9 +11,11 @@ import {
 } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import ReactGA from 'react-ga4';
+import { useTracks } from './hooks/useTracks';
+import type { Activity } from './utils/utils';
 import loadRecords from 'virtual:activity-downloads';
 import { ActivityRecords } from './hooks/useActivityRecords';
-import { ActivityDownloadError } from './utils/downloadActivities';
+import { ActivityDownloadError, retry } from './utils/downloadActivities';
 import {
   GOOGLE_ANALYTICS_TRACKING_ID,
   USE_GOOGLE_ANALYTICS,
@@ -21,6 +23,25 @@ import {
 import { withOptionalGAPageTracking } from './utils/trackRoute';
 import { getHomeView } from './hooks/useHomeView';
 import '@/styles/index.css';
+
+const worker =
+  import.meta.env.PROD && 'serviceWorker' in navigator
+    ? navigator.serviceWorker
+        .register(import.meta.env.BASE_URL + 'sw.js')
+        .then(() => navigator.serviceWorker.ready)
+        .catch(() => null)
+    : null;
+function rememberPage() {
+  void worker?.then((registration) => {
+    const base = new URL(import.meta.env.BASE_URL + 'assets/', location.origin)
+      .href;
+    const files = performance
+      .getEntriesByType('resource')
+      .map((entry) => entry.name)
+      .filter((url) => url.startsWith(base) && /\.(js|css|json)$/.test(url));
+    registration?.active?.postMessage([...new Set(files)]);
+  });
+}
 
 let records: ReturnType<typeof loadRecords> | undefined;
 let downloadStatus = '';
@@ -34,8 +55,29 @@ function subscribe(listener: () => void) {
   return () => progress.removeEventListener('change', listener);
 }
 
+function WithTracks({
+  records,
+  children,
+}: {
+  records: Activity[];
+  children: React.ReactNode;
+}) {
+  const { search } = useLocation();
+  const { activities, notice } = useTracks(
+    records,
+    new URLSearchParams(search).get('year') || undefined
+  );
+  return (
+    <ActivityRecords.Provider value={activities}>
+      {notice}
+      {children}
+    </ActivityRecords.Provider>
+  );
+}
+
 function activityPage(
-  loadPage: () => Promise<{ default: React.ComponentType }>
+  loadPage: () => Promise<{ default: React.ComponentType }>,
+  classic = false
 ) {
   return lazy(async () => {
     records ??= loadRecords(reportProgress)
@@ -49,20 +91,26 @@ function activityPage(
         throw error;
       });
     const [{ default: Page }, activities] = await Promise.all([
-      loadPage(),
+      retry(loadPage),
       records,
     ]);
+    rememberPage();
     return {
-      default: () => (
-        <ActivityRecords.Provider value={activities}>
-          <Page />
-        </ActivityRecords.Provider>
-      ),
+      default: () =>
+        classic ? (
+          <ActivityRecords.Provider value={activities}>
+            <Page />
+          </ActivityRecords.Provider>
+        ) : (
+          <WithTracks records={activities}>
+            <Page />
+          </WithTracks>
+        ),
     };
   });
 }
 
-const Classic = activityPage(() => import('./pages'));
+const Classic = activityPage(() => import('./pages'), true);
 const Summary = activityPage(() => import('./pages/total'));
 const Dashboard = activityPage(() => import('./pages/dashboard'));
 const NotFound = lazy(() => import('./pages/404'));
@@ -111,7 +159,24 @@ function LoadingStatus({ error }: { error?: unknown }) {
 }
 
 function RouteError() {
-  return <LoadingStatus error={useRouteError()} />;
+  const error = useRouteError();
+  React.useEffect(() => {
+    if (
+      !(error instanceof TypeError) ||
+      !/(module|import|fetch)/i.test(error.message)
+    )
+      return;
+    try {
+      const key = 'workouts-retry';
+      if (Date.now() - Number(sessionStorage.getItem(key)) > 60000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        location.reload();
+      }
+    } catch {
+      /* Storage may be disabled. */
+    }
+  }, [error]);
+  return <LoadingStatus error={error} />;
 }
 
 if (USE_GOOGLE_ANALYTICS) ReactGA.initialize(GOOGLE_ANALYTICS_TRACKING_ID);

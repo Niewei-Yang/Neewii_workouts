@@ -1,4 +1,11 @@
-import { lazy, Suspense, type MouseEvent } from 'react';
+import {
+  lazy,
+  Suspense,
+  useRef,
+  useState,
+  useEffect,
+  type MouseEvent,
+} from 'react';
 import Stat from '@/components/Stat';
 import WorkoutStat from '@/components/WorkoutStat';
 import useActivities from '@/hooks/useActivities';
@@ -25,6 +32,26 @@ const YearStat = ({
 }) => {
   let { activities: runs, years } = useActivities();
   useThemeChangeCounter();
+  // Avoid fetching a decade of heatmaps on the first screen.
+  const container = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    if (!container.current || !('IntersectionObserver' in window)) {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(container.current);
+    return () => observer.disconnect();
+  }, []);
   // lazy Component
   const YearSVG = lazy(() => loadSvgComponent(yearStats, `./year_${year}.svg`));
   const yearGithubPath = `./github_${year}.svg`;
@@ -89,7 +116,11 @@ const YearStat = ({
     return b[1][0] - a[1][0];
   });
   return (
-    <div className="cursor-pointer" onClick={() => onClick(year)}>
+    <div
+      ref={container}
+      className="cursor-pointer"
+      onClick={() => onClick(year)}
+    >
       <section>
         <Stat value={year} description=" Journey" />
         {sumDistance > 0 && (
@@ -132,12 +163,12 @@ const YearStat = ({
         {hasHeartRate && (
           <Stat value={avgHeartRate} description=" Avg Heart Rate" />
         )}
-        {year !== 'Total' && YearGithubSVG && (
+        {visible && year !== 'Total' && YearGithubSVG && (
           <Suspense fallback="loading...">
             <YearGithubSVG className="github-svg year-github-svg mt-3 h-auto w-full border-0 p-0" />
           </Suspense>
         )}
-        {year !== 'Total' && (
+        {visible && year !== 'Total' && (
           <Suspense fallback="loading...">
             <YearSVG className="year-svg my-4 h-4/6 w-4/6 border-0 p-0" />
           </Suspense>

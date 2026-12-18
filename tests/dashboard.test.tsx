@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { splitActivityData } from '../plugins/activityChunks';
+import { separateTracks, splitActivityData } from '../plugins/activityChunks';
 import {
   ActivityDownloadError,
   downloadActivities,
@@ -40,7 +40,10 @@ import { SummaryPage } from '../src/components/Dashboard/components/SummaryPage'
 import { AVATAR, HEATMAP_AUTHOR } from '../src/components/Dashboard/config';
 import { ActivityLog } from '../src/components/Dashboard/components/ActivityLog';
 import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
-import { splitRange, TimelineHighlight } from '../src/components/Dashboard/components/TimelineHighlight';
+import {
+  splitRange,
+  TimelineHighlight,
+} from '../src/components/Dashboard/components/TimelineHighlight';
 import {
   compareActivities,
   type ActivitySortKey,
@@ -69,7 +72,10 @@ import {
   type PaceRun,
 } from '../src/components/Dashboard/utils/paceTimeline';
 import { PaceTimeline } from '../src/components/Dashboard/components/PaceTimeline';
-import { vdotFrom5k, vdotPaceBands } from '../src/components/Dashboard/utils/vdot';
+import {
+  vdotFrom5k,
+  vdotPaceBands,
+} from '../src/components/Dashboard/utils/vdot';
 import heartRateBounds from '../src/static/strava-heart-rate-zones.json';
 import powerBounds from '../src/static/strava-power-zones.json';
 import { ElevationTimeline } from '../src/components/Dashboard/components/ElevationTimeline';
@@ -96,6 +102,21 @@ test('recovery parts preserve every UTF-8 byte, including oversized records', ()
     assert.ok(parts.every((part) => part.length <= 48 * 1024));
     assert.deepEqual(JSON.parse(Buffer.concat(parts).toString()), records);
   }
+});
+
+test('route files use local years and stable activity IDs without changing summary order', () => {
+  const input = [
+    { run_id: 21, start_date_local: '2026-01-01', summary_polyline: 'a' },
+    { run_id: 17, start_date_local: '2025-12-31', summary_polyline: 'b' },
+    { run_id: 11, start_date_local: '2025-02-01', summary_polyline: null },
+  ];
+  const { summary, tracks } = separateTracks(input);
+  assert.deepEqual(
+    summary,
+    input.map(({ run_id, start_date_local }) => ({ run_id, start_date_local }))
+  );
+  assert.deepEqual(tracks.get('2026'), { 21: 'a' });
+  assert.deepEqual(tracks.get('2025'), { 17: 'b' });
 });
 
 test('a healthy activity download makes one request', async (t) => {
@@ -204,7 +225,9 @@ test('split highlight uses cumulative elapsed time including short final splits'
   const range = splitRange(splits, 1);
   assert.deepEqual(range, { start: 300, end: 590 });
   const html = renderToStaticMarkup(
-    <svg><TimelineHighlight range={range} duration={600} /></svg>
+    <svg>
+      <TimelineHighlight range={range} duration={600} />
+    </svg>
   );
   assert.match(html, /<rect x="500" width="483\.33/);
 });
@@ -263,7 +286,9 @@ test('faster pace plots higher and paused intervals break the line', () => {
   const line = html.match(/<path d="([^"]+)" fill="none"/)?.[1];
   assert.ok(line);
   assert.match(line, /H500\.00M750\.00/);
-  const heights = [...line.matchAll(/L[\d.]+,([\d.]+)/g)].map(m => Number(m[1]));
+  const heights = [...line.matchAll(/L[\d.]+,([\d.]+)/g)].map((m) =>
+    Number(m[1])
+  );
   assert.ok(heights[1] < heights[0]);
 });
 
@@ -400,7 +425,11 @@ test('cycling power and speed share one readout in W and km/h', () => {
       showAxis={false}
     />
   );
-  assert.ok(html.includes(`0:15 · ${powerBounds[1]} W (Z2) · 32.5 km/h · ${heartRateBounds[2]} bpm (Z3) · 100 m`));
+  assert.ok(
+    html.includes(
+      `0:15 · ${powerBounds[1]} W (Z2) · 32.5 km/h · ${heartRateBounds[2]} bpm (Z3) · 100 m`
+    )
+  );
   const heart = heartRateTimeline({
     ...run,
     heartrate_bins: [[0, 30, heartRateBounds[2], 'running']],
@@ -423,7 +452,9 @@ test('cycling power and speed share one readout in W and km/h', () => {
     />
   );
   assert.ok(speed.includes('速度 · km/h'));
-  assert.ok(speed.includes(`0:15 · 30.0 km/h · ${heartRateBounds[1]} bpm (Z2)`));
+  assert.ok(
+    speed.includes(`0:15 · 30.0 km/h · ${heartRateBounds[1]} bpm (Z2)`)
+  );
   assert.ok(!speed.includes('aria-live'));
 });
 test('map cursor uses timestamped coordinates and does not cross GPS gaps', () => {
@@ -640,12 +671,24 @@ test('pace bands use exact boundaries, preserve pauses and account for every ela
 });
 test('cycling power gradient and readout follow Strava watt boundaries', () => {
   assert.equal(powerBounds.length, 7);
-  const bins: PaceBin[] = powerBounds.map((watts, i) => [i, i + 1, watts, 'running']);
+  const bins: PaceBin[] = powerBounds.map((watts, i) => [
+    i,
+    i + 1,
+    watts,
+    'running',
+  ]);
   bins.push([7, 8, 0, 'paused'], [8, 9, null, 'unknown']);
   const run: PaceRun = {
-    id: 2, name: 'Ride', start_date_local: '', distance: 100,
-    moving_time: 7, elapsed_time: 9, metric: 'power', sport_group: 'ride',
-    device_watts: false, bins,
+    id: 2,
+    name: 'Ride',
+    start_date_local: '',
+    distance: 100,
+    moving_time: 7,
+    elapsed_time: 9,
+    metric: 'power',
+    sport_group: 'ride',
+    device_watts: false,
+    bins,
   };
   const render = (cursor: number) =>
     renderToStaticMarkup(<PaceTimeline run={run} cursor={cursor} />);
@@ -656,7 +699,10 @@ test('cycling power gradient and readout follow Strava watt boundaries', () => {
   powerBounds.forEach((min, i) => {
     assert.ok(render(i).includes(`${min} W (Z${i + 1})`));
     if (i > 0) {
-      assert.equal(paceBand([0, 1, min - 0.6, 'running'], 'power', 'ride'), i - 1);
+      assert.equal(
+        paceBand([0, 1, min - 0.6, 'running'], 'power', 'ride'),
+        i - 1
+      );
       assert.equal(paceBand([0, 1, min - 0.5, 'running'], 'power', 'ride'), i);
     }
   });
@@ -912,12 +958,14 @@ test('rolling 5K maps to VDOT and six pace colors, including slow efforts', () =
     renderToStaticMarkup(<PaceTimeline run={run} fiveKSeconds={seconds} />);
   assert.match(render(1500), /stop-color="#ee8846"/);
   assert.match(render(1139), /stop-color="#5097dc"/);
-  run.bins = [331, 330, 275, 251, 234, 217].map((pace, i) =>
-    [i, i + 1, pace, 'running'] as PaceBin
+  run.bins = [331, 330, 275, 251, 234, 217].map(
+    (pace, i) => [i, i + 1, pace, 'running'] as PaceBin
   );
-  const colors = [...render(1139).matchAll(/stop-color="(#[a-f0-9]+)"(?! stop-opacity)/g)];
+  const colors = [
+    ...render(1139).matchAll(/stop-color="(#[a-f0-9]+)"(?! stop-opacity)/g),
+  ];
   assert.deepEqual(
-    [...new Set(colors.map(m => m[1]))],
+    [...new Set(colors.map((m) => m[1]))],
     ['#8b9bae', '#5097dc', '#3eb99e', '#edbd40', '#ee8846', '#e95c72']
   );
 });
@@ -940,10 +988,21 @@ test('pace readout follows the VDOT color and omits zones for gaps and fixed col
   };
   const render = (cursor: number, fiveKSeconds?: number) =>
     renderToStaticMarkup(
-      <PaceTimeline run={run} cursor={cursor} fiveKSeconds={fiveKSeconds} heartRateValue={155} />
+      <PaceTimeline
+        run={run}
+        cursor={cursor}
+        fiveKSeconds={fiveKSeconds}
+        heartRateValue={155}
+      />
     );
-  assert.match(render(5, 1139), /aria-live="polite">0:05 · 5:00 \/km \(Z2\) · 155 bpm \(Z[1-5]\)/);
-  assert.match(render(10, 1139), /aria-valuetext="0:10 · 3:37 \/km \(Z6\) · 155 bpm \(Z[1-5]\)"/);
+  assert.match(
+    render(5, 1139),
+    /aria-live="polite">0:05 · 5:00 \/km \(Z2\) · 155 bpm \(Z[1-5]\)/
+  );
+  assert.match(
+    render(10, 1139),
+    /aria-valuetext="0:10 · 3:37 \/km \(Z6\) · 155 bpm \(Z[1-5]\)"/
+  );
   for (const html of [render(25, 1139), render(35, 1139), render(5)]) {
     assert.doesNotMatch(html, /\/km \(Z\d/);
   }

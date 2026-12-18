@@ -3,7 +3,8 @@ import { Analytics } from '@vercel/analytics/react';
 import { Helmet } from 'react-helmet-async';
 import Layout from '@/components/Layout';
 import LocationStat from '@/components/LocationStat';
-import RunMap from '@/components/RunMap';
+import RunMap from '@/components/DeferredMap';
+import { useTracks } from '@/hooks/useTracks';
 import RunTable from '@/components/RunTable';
 import SVGStat from '@/components/SVGStat';
 import YearsStat from '@/components/YearsStat';
@@ -97,7 +98,7 @@ const Index = () => {
   }, []);
 
   // Memoize expensive calculations
-  const runs = useMemo(() => {
+  const filtered = useMemo(() => {
     return filterAndSortRuns(
       activities,
       currentFilter.item,
@@ -114,6 +115,7 @@ const Index = () => {
     currentFilter.func2,
   ]);
 
+  const { activities: runs, notice } = useTracks(filtered);
   const geoData = useMemo(() => {
     return geoJsonForRuns(runs);
   }, [runs, themeChangeCounter]);
@@ -349,16 +351,16 @@ const Index = () => {
     const runsChanged = previousRunsRef.current !== runs;
     previousRunsRef.current = runs;
 
+    if (singleRunId !== null) return;
     if (runsChanged) {
+      setViewState(bounds);
       startAnimation(runs);
       return;
     }
 
-    if (singleRunId === null) {
-      setIsAnimating(false);
-      setAnimatedGeoData(geoData);
-    }
-  }, [runs, geoData, singleRunId, startAnimation]);
+    setIsAnimating(false);
+    setAnimatedGeoData(geoData);
+  }, [runs, geoData, singleRunId, startAnimation, bounds]);
 
   useEffect(() => {
     if (year !== 'Total') {
@@ -417,7 +419,7 @@ const Index = () => {
     return () => {
       svgStat && svgStat.removeEventListener('click', handleClick);
     };
-  }, [year]);
+  }, [year, runs, locateActivity, thisYear]);
 
   const { theme } = useTheme();
 
@@ -453,6 +455,7 @@ const Index = () => {
         )}
       </div>
       <div className="w-full lg:w-2/3" id="map-container">
+        {notice}
         <RunMap
           title={title}
           viewState={viewState}

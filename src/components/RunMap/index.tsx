@@ -61,6 +61,7 @@ import UserLocationControl from '@/components/RunMap/UserLocationControl';
 import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
 interface IRunMapProps {
+  onReady?: () => void;
   title: string;
   viewState: IViewState;
   setViewState: (_viewState: IViewState) => void;
@@ -185,6 +186,7 @@ const RunMap = ({
   geoData,
   thisYear,
   animationTrigger,
+  onReady,
   height = MAP_HEIGHT,
   showYearSelector = true,
   timelinePosition = null,
@@ -408,6 +410,7 @@ const RunMap = ({
           setIsLoadingMapData(false);
         })
         .catch(() => {
+          setMapGeoData({ type: 'FeatureCollection', features: [] });
           setIsLoadingMapData(false);
         });
     }
@@ -599,6 +602,7 @@ const RunMap = ({
       ref={mapRefCallback}
       cooperativeGestures={isTouchDevice()}
       mapboxAccessToken={MAPBOX_TOKEN}
+      onLoad={onReady}
       onError={handleMapError}
       onData={(event) => {
         if ((event as any).tile?.state === 'errored') {
