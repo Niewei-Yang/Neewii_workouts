@@ -1,3 +1,5 @@
 src/static/activities.json
 imported.json
 pnpm-lock.yaml
+src/static/strava-heart-rate-zones.json
+src/static/strava-power-zones.json

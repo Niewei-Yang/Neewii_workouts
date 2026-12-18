@@ -17,14 +17,21 @@ class BestEffortTest(unittest.TestCase):
         self.addCleanup(session.get_bind().dispose)
         self.addCleanup(session.close)
         race = Activity(
-            run_id=12, source="strava", type="Trail Run", distance=1000,
-            is_race=True, best_efforts=[], best_efforts_version=2,
+            run_id=12,
+            source="strava",
+            type="Trail Run",
+            distance=1000,
+            is_race=True,
+            best_efforts=[],
+            best_efforts_version=2,
         )
         session.add(race)
         session.commit()
         split = SimpleNamespace(
-            distance=1000, elapsed_time=datetime.timedelta(seconds=301),
-            moving_time=290, average_heartrate=156.7,
+            distance=1000,
+            elapsed_time=datetime.timedelta(seconds=301),
+            moving_time=290,
+            average_heartrate=156.7,
         )
         client = SimpleNamespace(
             get_activity=lambda _: {"best_efforts": [], "splits_metric": [split]}
