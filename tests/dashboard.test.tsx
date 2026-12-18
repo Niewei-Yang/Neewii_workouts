@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
+import { previewLine } from '../src/utils/previewLine';
 import { separateTracks, splitActivityData } from '../plugins/activityChunks';
 import {
   ActivityDownloadError,
@@ -139,6 +140,43 @@ test('annual tracks recover from a truncated full response', async (t) => {
     ),
     lines
   );
+});
+
+test('mobile preview skips flights and missing routes and wraps the date line', () => {
+  const line = (coordinates: number[][], activityType = 'Run') => ({
+    type: 'Feature' as const,
+    properties: { activityType },
+    geometry: { type: 'LineString' as const, coordinates },
+  });
+  const missing = [
+    line([]),
+    line([
+      [0, 0],
+      [0, 0],
+    ]),
+    line(
+      [
+        [1, 0],
+        [2, 1],
+      ],
+      'Flight'
+    ),
+  ];
+  assert.equal(
+    previewLine({ type: 'FeatureCollection', features: missing }),
+    null
+  );
+  const preview = previewLine({
+    type: 'FeatureCollection',
+    features: [
+      ...missing,
+      line([
+        [179, 0],
+        [-179, 0],
+      ]),
+    ],
+  });
+  assert.equal(preview?.points, '10.0,80.0 310.0,80.0');
 });
 
 test('a healthy activity download makes one request', async (t) => {

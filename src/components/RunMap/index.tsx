@@ -62,6 +62,7 @@ import { useMapTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 
 interface IRunMapProps {
   onReady?: () => void;
+  onFailure?: () => void;
   title: string;
   viewState: IViewState;
   setViewState: (_viewState: IViewState) => void;
@@ -187,6 +188,7 @@ const RunMap = ({
   thisYear,
   animationTrigger,
   onReady,
+  onFailure,
   height = MAP_HEIGHT,
   showYearSelector = true,
   timelinePosition = null,
@@ -284,9 +286,13 @@ const RunMap = ({
     [lights, baseStyle, lightsOffBackgroundColor]
   );
 
-  const handleMapError = useCallback((error: unknown) => {
-    console.warn('Map reported a non-fatal loading error:', error);
-  }, []);
+  const handleMapError = useCallback(
+    (error: { target: unknown }) => {
+      if (!error.target) onFailure?.();
+      else console.warn('Map reported a non-fatal loading error:', error);
+    },
+    [onFailure]
+  );
 
   const handleTileError = useCallback(() => {
     tileErrorCountRef.current += 1;
@@ -321,10 +327,22 @@ const RunMap = ({
   const onStyleLoad = useCallback(() => {
     setLoadedStyle(mapRef.current?.getMap().style);
   }, []);
+  // Fall back to the existing local style when the remote style never arrives.
+  const [localOnly, setLocalOnly] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    if (!mounted || !lights || loadedStyle) return;
+    const timer = setTimeout(() => {
+      setLights(false);
+      setLocalOnly(true);
+    }, 12000);
+    return () => clearTimeout(timer);
+  }, [mounted, lights, loadedStyle]);
   const mapRefCallback = useCallback(
     (ref: MapRef | null) => {
       mapRef.current?.getMap().off('style.load', onStyleLoad);
       mapRef.current = ref;
+      setMounted(!!ref);
       if (ref) {
         const map = ref.getMap();
         map.on('style.load', onStyleLoad);
@@ -603,6 +621,10 @@ const RunMap = ({
       cooperativeGestures={isTouchDevice()}
       mapboxAccessToken={MAPBOX_TOKEN}
       onLoad={onReady}
+      onSourceData={(event) => {
+        // Basemap tiles can still be pending while local routes are drawable.
+        if (event.sourceId === 'data' && event.isSourceLoaded) onReady?.();
+      }}
       onError={handleMapError}
       onData={(event) => {
         if ((event as any).tile?.state === 'errored') {
@@ -610,6 +632,22 @@ const RunMap = ({
         }
       }}
     >
+      {localOnly && !lights && (
+        <div className={styles.mapErrorNotification}>
+          <button
+            type="button"
+            onClick={() => {
+              setLoadedStyle(undefined);
+              setLocalOnly(false);
+              setLights(true);
+            }}
+          >
+            {locale === 'zh'
+              ? '仅显示轨迹 · 重试底图'
+              : 'Routes only · Retry basemap'}
+          </button>
+        </div>
+      )}
       {mapError && (
         <div className={styles.mapErrorNotification}>
           <span>{mapError}</span>
