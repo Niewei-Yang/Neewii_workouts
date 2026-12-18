@@ -890,6 +890,28 @@ test('year/month/week running goals remain identical when transport, rides and w
   assert.equal(render([run, ...extra]).match(/1 次跑步/g)?.length, 3);
 });
 
+test('heatmap shows counts only on days with multiple activities', () => {
+  for (const count of [1, 2, 10]) {
+    const items = Array.from({ length: count }, (_, i) =>
+      activity({ run_id: i + 1 })
+    );
+    const markup = renderToStaticMarkup(
+      <ContributionHeatmap
+        activities={items}
+        year={today.getFullYear()}
+        filter="all"
+      />
+    );
+    const labels = [
+      ...markup.matchAll(/class="heatmap-day[^>]*><span[^>]*>(\d+)<\/span>/g),
+    ];
+    assert.deepEqual(
+      labels.map((match) => Number(match[1])),
+      count > 1 ? [count] : []
+    );
+  }
+});
+
 test('heatmap removes transport from its dates, totals, tooltips and training colours', () => {
   const run = activity();
   const transports = ['RoadTrip', 'Flight', 'Train'].map((type, index) =>
@@ -952,7 +974,7 @@ test('heatmap groups sport distances for the selected year without zero-distance
   );
 });
 
-test('heatmap footer includes its author and distances that follow the sport filter', () => {
+test('heatmap footer filters sport distances and training time by year and sport', () => {
   const items = [
     activity({
       type: 'Run',
@@ -967,7 +989,20 @@ test('heatmap footer includes its author and distances that follow the sport fil
     activity({
       type: 'Workout',
       distance: 0,
+      moving_time: '00:45:00',
       start_date_local: '2026-03-02 09:00:00',
+    }),
+    activity({
+      type: 'WeightTraining',
+      distance: 0,
+      moving_time: '00:30:00',
+      start_date_local: '2026-03-03 09:00:00',
+    }),
+    activity({
+      type: 'Workout',
+      distance: 0,
+      moving_time: '01:00:00',
+      start_date_local: '2025-03-02 09:00:00',
     }),
   ];
   const render = (filter: string) =>
@@ -975,7 +1010,7 @@ test('heatmap footer includes its author and distances that follow the sport fil
       <ContributionHeatmap activities={items} year={2026} filter={filter} />
     );
   const breakdown = (html: string) =>
-    html.match(/<ul aria-label="分运动里程"[^>]*>([\s\S]*?)<\/ul>/)![1];
+    html.match(/<ul aria-label="分运动统计"[^>]*>([\s\S]*?)<\/ul>/)![1];
   const all = render('all');
   assert.ok(all.includes(`href="${HEATMAP_AUTHOR.url}"`));
   assert.ok(all.includes(`src="${AVATAR}"`));
@@ -983,10 +1018,12 @@ test('heatmap footer includes its author and distances that follow the sport fil
   assert.ok(breakdown(all).includes('跑步'));
   assert.ok(breakdown(all).includes('5.3'));
   assert.ok(breakdown(all).includes('骑行'));
-  assert.ok(!breakdown(all).includes('训练'));
+  assert.ok(breakdown(all).includes('🏋️'));
+  assert.ok(breakdown(all).includes('1.3h'));
+  assert.ok(!breakdown(render('Ride')).includes('训练总时长'));
   assert.ok(breakdown(render('Ride')).includes('骑行'));
   assert.ok(!breakdown(render('Ride')).includes('跑步'));
-  assert.ok(!breakdown(render('Workout')).includes('<li'));
+  assert.ok(breakdown(render('Workout')).includes('0.8h'));
 });
 
 test('transport filters show only matching dates, distance, totals and labels', () => {

@@ -65,6 +65,11 @@ const TYPE_EMOJI: Record<string, string> = {
   Train: '🚆',
 };
 
+function formatTrainingTime(seconds: number): string {
+  const hours = Math.round(seconds / 360) / 10;
+  return hours === 0 ? '<0.1h' : `${hours}h`;
+}
+
 // Color for single-filter modes (intensity by global max)
 function getColor(distance: number, max: number, filter: SportFilter): string {
   if (distance === 0) return 'var(--color-border)';
@@ -118,7 +123,11 @@ export function buildYearGrid(
     0
   );
   const distanceByType: Record<string, number> = {};
+  let trainingTime = 0;
   for (const activity of yearActivities) {
+    if (['Workout', 'Training', 'WeightTraining'].includes(activity.type)) {
+      trainingTime += parseMovingTime(activity.moving_time);
+    }
     if (activity.distance <= 0) continue;
     const displayType = toDisplayType(activity.type);
     const type = displayType === 'Training' ? activity.type : displayType;
@@ -224,6 +233,7 @@ export function buildYearGrid(
       count: yearActivities.length,
       distance: totalDist,
       time: totalTime,
+      trainingTime,
       pace: avgPace,
       distanceByType,
     },
@@ -390,7 +400,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         distanceByType[type] = (distanceByType[type] ?? 0) + distance;
       }
     }
-    return { count, distance, time, distanceByType };
+    const trainingTime = yearData.reduce((s, d) => s + d.stats.trainingTime, 0);
+    return { count, distance, time, trainingTime, distanceByType };
   }, [yearData, selectedYear]);
   const footerStats = allStats ?? yearData[0]?.stats;
 
@@ -655,9 +666,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                       <button
                         type="button"
                         disabled={!day.activities.length}
-                        aria-label={titleText}
+                        aria-label={
+                          day.activities.length > 1
+                            ? `${titleText}, ${day.activities.length} ${locale === 'zh' ? '次活动' : 'sessions'}`
+                            : titleText
+                        }
                         key={day.date}
-                        className="heatmap-day h-3 w-3 shrink-0 rounded-sm transition-colors hover:ring-1 hover:ring-[var(--color-muted)]"
+                        className="heatmap-day flex h-3 w-3 shrink-0 items-center justify-center rounded-sm transition-colors hover:ring-1 hover:ring-[var(--color-muted)]"
                         style={{ backgroundColor: bgColor }}
                         title={titleText}
                         onClick={() => {
@@ -665,7 +680,18 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                           if (day.activities.length === 1)
                             onSelectActivity?.(day.activities[0]);
                         }}
-                      />
+                      >
+                        {day.activities.length > 1 && (
+                          <span
+                            className={`font-bold leading-none text-white ${day.activities.length >= 10 ? 'text-[8px]' : 'text-[10px]'}`}
+                            style={{
+                              textShadow: '0 1px 2px rgba(0, 0, 0, 0.85)',
+                            }}
+                          >
+                            {day.activities.length}
+                          </span>
+                        )}
+                      </button>
                     );
                   })}
                 </div>
@@ -792,7 +818,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         {footerStats && (
           <div className="ml-auto flex min-w-0 flex-col items-end gap-1 text-[11px] leading-tight text-[var(--color-muted)] opacity-80">
             <ul
-              aria-label={locale === 'zh' ? '分运动里程' : 'Distance by sport'}
+              aria-label={locale === 'zh' ? '分运动统计' : 'Stats by sport'}
               className="flex flex-wrap justify-end gap-x-2 gap-y-1"
             >
               {orderActivityTypes(Object.keys(footerStats.distanceByType)).map(
@@ -813,6 +839,18 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     </span>
                   </li>
                 )
+              )}
+              {footerStats.trainingTime > 0 && (
+                <li
+                  title={locale === 'zh' ? '训练总时长' : 'Total training time'}
+                  className="flex items-center gap-1 whitespace-nowrap tabular-nums"
+                >
+                  <span aria-hidden="true">{TYPE_EMOJI.Workout}</span>
+                  <span className="sr-only">
+                    {locale === 'zh' ? '训练总时长' : 'Total training time'}
+                  </span>
+                  {formatTrainingTime(footerStats.trainingTime)}
+                </li>
               )}
             </ul>
             <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
