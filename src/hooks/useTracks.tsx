@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Activity } from '@/utils/utils';
 import { routes } from 'virtual:activity-downloads';
-import { fetchPart, retry } from '@/utils/downloadActivities';
+import { downloadTracks } from '@/utils/downloadActivities';
 
 type Lines = Record<number, string>;
 const pending = new Map<string, Promise<Lines>>();
 function loadYear(year: string) {
   const existing = pending.get(year);
   if (existing) return existing;
-  const task = retry(
-    async () =>
-      JSON.parse(await (await fetchPart(routes[year])).text()) as Lines
-  ).catch((error) => {
+  const { full, parts } = routes[year];
+  const task = downloadTracks(full, parts).catch((error) => {
     pending.delete(year);
     throw error;
   });

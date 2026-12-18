@@ -37,7 +37,7 @@ async function decodeRecords(data: Blob): Promise<Activity[]> {
 }
 
 // A slow connection can keep downloading as long as it is making progress.
-export async function fetchPart(
+async function fetchPart(
   asset: ActivityAsset,
   group?: AbortSignal,
   onBytes?: (size: number) => void
@@ -77,16 +77,32 @@ export async function fetchPart(
   }
 }
 
-export async function downloadActivities(
+export function downloadActivities(
   full: ActivityAsset,
   parts: ActivityAsset[],
   report?: (message: string) => void
-): Promise<Activity[]> {
+) {
+  return downloadFile(full, parts, decodeRecords, report);
+}
+
+export function downloadTracks(full: ActivityAsset, parts: ActivityAsset[]) {
+  const decode = async (blob: Blob): Promise<Record<number, string>> =>
+    JSON.parse(await blob.text());
+  const load = () => downloadFile(full, parts, decode);
+  return parts.length ? load() : retry(load);
+}
+
+async function downloadFile<T>(
+  full: ActivityAsset,
+  parts: ActivityAsset[],
+  decode: (blob: Blob) => Promise<T>,
+  report?: (message: string) => void
+): Promise<T> {
   try {
     const data = await fetchPart(full, undefined, (size) =>
       report?.(`已收到 ${Math.ceil(size / 1024)} KiB 运动数据`)
     );
-    return await decodeRecords(data);
+    return await decode(data);
   } catch (error) {
     if (!parts.length) throw error;
   }
@@ -114,7 +130,7 @@ export async function downloadActivities(
     await Promise.all(
       Array.from({ length: Math.min(4, parts.length) }, worker)
     );
-    return await decodeRecords(new Blob(chunks));
+    return await decode(new Blob(chunks));
   } finally {
     group.abort();
   }

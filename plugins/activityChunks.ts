@@ -67,16 +67,26 @@ export function activityChunks(): Plugin {
         parts.length > 1
           ? parts.map((part, i) => emitAsset(`activities-part-${i}.bin`, part))
           : [];
-      const files = Array.from(
-        tracks,
-        ([year, lines]) =>
+      const files = Array.from(tracks, ([year, lines]) => {
+        const bytes = Buffer.from(JSON.stringify(lines));
+        const name = 'tracks-' + year;
+        const asset = emitAsset(name + '.json', bytes);
+        const parts = splitActivityData(bytes, 96 * 1024);
+        const recovery =
+          parts.length > 1
+            ? parts.map((part, i) =>
+                emitAsset(name + '-part-' + i + '.bin', part)
+              )
+            : [];
+        return (
           JSON.stringify(year) +
-          ':' +
-          emitAsset(
-            'tracks-' + year + '.json',
-            Buffer.from(JSON.stringify(lines))
-          )
-      );
+          ':{full:' +
+          asset +
+          ',parts:[' +
+          recovery.join(',') +
+          ']}'
+        );
+      });
       return `import { loadSummary } from '/src/utils/downloadActivities';
         export const routes={${files.join(',')}}; export default report => loadSummary(${full}, [${urls.join(',')}], report);`;
     },

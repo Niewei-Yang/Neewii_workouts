@@ -5,6 +5,7 @@ import { separateTracks, splitActivityData } from '../plugins/activityChunks';
 import {
   ActivityDownloadError,
   downloadActivities,
+  downloadTracks,
 } from '../src/utils/downloadActivities';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { Activity } from '../src/utils/utils';
@@ -117,6 +118,27 @@ test('route files use local years and stable activity IDs without changing summa
   );
   assert.deepEqual(tracks.get('2026'), { 21: 'a' });
   assert.deepEqual(tracks.get('2025'), { 17: 'b' });
+});
+
+test('annual tracks recover from a truncated full response', async (t) => {
+  const lines = { 12: 'abc', 34: 'xyz' };
+  const bytes = Buffer.from(JSON.stringify(lines));
+  const parts = splitActivityData(bytes, 5);
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (url: string) =>
+      new Response(
+        url === '/full' ? bytes.subarray(0, 2) : parts[Number(url.slice(1))]
+      )
+  );
+  assert.deepEqual(
+    await downloadTracks(
+      { url: '/full', bytes: bytes.length },
+      parts.map((part, i) => ({ url: '/' + i, bytes: part.length }))
+    ),
+    lines
+  );
 });
 
 test('a healthy activity download makes one request', async (t) => {

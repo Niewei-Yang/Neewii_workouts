@@ -1,5 +1,6 @@
 declare module 'virtual:activity-downloads' {
-  export const routes: Record<string, { url: string; bytes: number }>;
+  type Asset = { url: string; bytes: number };
+  export const routes: Record<string, { full: Asset; parts: Asset[] }>;
   const load: (
     report: (message: string) => void
   ) => Promise<import('../utils/utils').Activity[]>;

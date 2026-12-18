@@ -21,7 +21,25 @@ async function asset(request, event, prime = false) {
   const cache = await caches.open(current).catch(() => null);
   const hit = await cache?.match(request, { ignoreVary: true });
   if (hit) return hit;
-  const response = await fetch(request, prime ? { cache: 'force-cache' } : {});
+  let response = await fetch(request, prime ? { cache: 'force-cache' } : {});
+  // A dynamic import cannot reuse a partially downloaded module. Check the
+  // large map library before handing it to the browser module loader.
+  if (
+    !prime &&
+    request.url.includes('/mapbox-gl-') &&
+    request.url.endsWith('.js')
+  ) {
+    try {
+      if (
+        !response.ok ||
+        response.headers.get('content-type')?.includes('text/html')
+      )
+        throw new Error('Map unavailable');
+      await response.clone().arrayBuffer();
+    } catch {
+      response = await fetch(request, { cache: 'reload' });
+    }
+  }
   if (
     response.status === 200 &&
     !response.headers.get('content-type')?.includes('text/html')
