@@ -23,6 +23,7 @@ import { ChinaMap } from '@/components/Dashboard/components/ChinaMap';
 import { RouteMap } from '@/components/Dashboard/components/RouteMap';
 import { RunningScatter } from '@/components/Dashboard/components/RunningScatter';
 import { PersonalBest } from '@/components/Dashboard/components/PersonalBest';
+import { rolling5kSeconds } from '@/components/Dashboard/utils/personalBests';
 import {
   isRunning,
   activityTypeLabel,
@@ -93,6 +94,10 @@ const DashboardContent = () => {
   const running = useMemo(
     () => activities.filter((a) => isRunning(a.type)),
     [activities]
+  );
+  const fiveKSeconds = useMemo(
+    () => (selected ? rolling5kSeconds(running, selected) : undefined),
+    [running, selected]
   );
   const provinceFiltered = useMemo(
     () =>
@@ -282,6 +287,7 @@ const DashboardContent = () => {
                 </div>
                 <ActivityLog
                   activities={filtered}
+                  fiveKSeconds={fiveKSeconds}
                   years={years.map(Number)}
                   year={year}
                   setYear={(value) =>

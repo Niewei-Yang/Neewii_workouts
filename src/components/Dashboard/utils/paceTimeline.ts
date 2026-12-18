@@ -1,4 +1,6 @@
 import { isCycling, isHiking, isRunning } from './activityTypes';
+import heartRateBounds from '@/static/strava-heart-rate-zones.json';
+import powerBounds from '@/static/strava-power-zones.json';
 
 export function canShowElevation(type: string, gain: number | null): boolean {
   return (
@@ -127,7 +129,7 @@ export interface PacePreview {
   activities: PaceRun[];
 }
 
-// Fixed pace bands for this preview, not physiological training zones.
+// Fixed fallback when the rolling window has no 5K effort.
 // Lower bound inclusive, upper bound exclusive, in seconds per kilometre.
 export const PACE_BANDS = [
   { min: 420, label: '≥7:00', color: '#8b9bae' },
@@ -139,20 +141,21 @@ export const PACE_BANDS = [
   { min: 0, label: '<4:00', color: '#e95c72' },
 ];
 export const PAUSED_BAND = 7;
-// Fixed BPM bands for comparison, not personalized training zones.
-export const HEART_RATE_BANDS = [
-  { min: 0, label: '<100' },
-  { min: 100, label: '100–120' },
-  { min: 120, label: '120–140' },
-  { min: 140, label: '140–150' },
-  { min: 150, label: '150–160' },
-  { min: 160, label: '160–180' },
-  { min: 180, label: '≥180' },
-];
+const heartRateColors = ['#8294c4', '#6878df', '#ae4cda', '#ed3983', '#e31b48'];
+export const HEART_RATE_BANDS = heartRateBounds.map((min, index) => ({
+  min,
+  color: heartRateColors[index],
+}));
+
+// Match the whole BPM displayed for each time-weighted sample.
+export function heartRateZone(bpm: number) {
+  if (!Number.isFinite(bpm) || bpm <= 0) return null;
+  return heartRateBounds.findLastIndex((min) => Math.round(bpm) >= min) + 1;
+}
 
 export function heartRateTimeline(run: PaceRun): PaceRun | null {
   if (
-    run.sport_group !== 'run' ||
+    (run.sport_group !== 'run' && run.sport_group !== 'ride') ||
     !run.heartrate_bins?.some(
       (bin) => paceBand(bin, 'heartrate') !== UNKNOWN_BAND
     )
@@ -161,16 +164,20 @@ export function heartRateTimeline(run: PaceRun): PaceRun | null {
   return { ...run, metric: 'heartrate', bins: run.heartrate_bins };
 }
 
-// Absolute comparison bands, not FTP-based training zones.
-export const POWER_BANDS = [
-  { min: 0, label: '0–100' },
-  { min: 100, label: '100–150' },
-  { min: 150, label: '150–200' },
-  { min: 200, label: '200–250' },
-  { min: 250, label: '250–300' },
-  { min: 300, label: '300–400' },
-  { min: 400, label: '≥400' },
+export const POWER_COLORS = [
+  '#8b9bae',
+  '#369be0',
+  '#0ca995',
+  '#91b83e',
+  '#edb537',
+  '#f0813e',
+  '#e7475c',
 ];
+
+// Use the same rounded watts for the stroke and cursor label.
+export function powerZoneIndex(watts: number) {
+  return powerBounds.findLastIndex((min) => Math.round(watts) >= min);
+}
 export const RIDE_PACE_BANDS = [
   { min: 240, label: '≥4:00' },
   { min: 180, label: '3:00–4:00' },
@@ -201,12 +208,8 @@ export function paceBand(
     (metric !== 'power' && bin[2] === 0)
   )
     return UNKNOWN_BAND;
-  if (metric === 'power' || metric === 'heartrate') {
-    const bands = metric === 'power' ? POWER_BANDS : HEART_RATE_BANDS;
-    return bands.findIndex(
-      (_, index) => index === bands.length - 1 || bin[2]! < bands[index + 1].min
-    );
-  }
+  if (metric === 'heartrate') return heartRateZone(bin[2])! - 1;
+  if (metric === 'power') return powerZoneIndex(bin[2]);
   const bands = sportGroup === 'ride' ? RIDE_PACE_BANDS : PACE_BANDS;
   return bands.findIndex((band) => bin[2]! >= band.min);
 }

@@ -3,6 +3,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "run_page"))
 from strava_timeline_sync import (
@@ -20,6 +21,7 @@ from strava_timeline_sync import (
     batch_lock,
     normalize_streams,
     heartrate_bins,
+    sync_athlete_zones,
     CONTENT_SCHEMA,
 )
 from datetime import datetime, timezone
@@ -80,6 +82,38 @@ class FakeClient(TimelineClient):
 
 
 class TimelineSyncTest(unittest.TestCase):
+    def test_athlete_zones_refresh_independently_with_one_request(self):
+        path = self.root / "strava-heart-rate-zones.json"
+        power_path = self.root / "strava-power-zones.json"
+        bounds = [0, 120, 150, 170, 185]
+        zones = [
+            {"min": low, "max": high} for low, high in zip(bounds, bounds[1:] + [-1])
+        ]
+        client = Mock()
+        watts = [0, 150, 204, 244, 285, 325, 406]
+        power = [
+            {"min": low, "max": high - 1} for low, high in zip(watts, watts[1:] + [0])
+        ]
+        client.get.return_value = {
+            "heart_rate": {"zones": zones},
+            "power": {"zones": power},
+        }
+        sync_athlete_zones(client, self.root)
+        client.get.assert_called_once_with("/athlete/zones")
+        self.assertEqual(json.loads(path.read_text()), bounds)
+        self.assertEqual(json.loads(power_path.read_text()), watts)
+        zones[2]["min"] = 160
+        power[0]["max"] = 150
+        power[1]["min"] = 151
+        sync_athlete_zones(client, self.root)
+        self.assertEqual(json.loads(path.read_text()), bounds)
+        self.assertEqual(json.loads(power_path.read_text())[1], 151)
+        power[0]["max"] = 151
+        sync_athlete_zones(client, self.root)
+        client.get.return_value = {}
+        sync_athlete_zones(client, self.root)
+        self.assertEqual(json.loads(power_path.read_text())[1], 151)
+
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.root = Path(self.directory.name)
@@ -131,6 +165,9 @@ class TimelineSyncTest(unittest.TestCase):
         self.assertTrue(result["elevation_checked_at"])
         self.assertEqual(result["elevation_bins"][0][2], -5)
         self.assertIn("altitude", client.endpoints[-1])
+        self.assertIn("heartrate", client.endpoints[-1])
+        self.assertEqual(result["heartrate_bins"], [])
+        self.assertTrue(result["heartrate_checked_at"])
         low = FakeClient()
         fetch_timeline(activity(1, "Ride", 200), low)
         self.assertNotIn("altitude", low.endpoints[-1])
@@ -174,6 +211,39 @@ class TimelineSyncTest(unittest.TestCase):
         self.run_batch([row], FakeClient())
         upgraded = json.loads((self.store / "1.json").read_text())
         self.assertTrue(upgraded["elevation_bins"])
+
+    def test_old_ride_backfills_only_heart_rate_once(self):
+        row = activity(1, "Ride", 250)
+        cached = fetch_timeline(row, FakeClient())
+        cached.pop("heartrate_checked_at")
+        cached.pop("heartrate_bins")
+        cached["timeline_schema"] = CONTENT_SCHEMA - 1
+        atomic_json(self.store / "1.json", cached)
+        atomic_json(
+            self.store / "index.json",
+            {
+                "version": 1,
+                "activities": {"1": {"complete": True, "schema": CONTENT_SCHEMA - 1}},
+            },
+        )
+        client = FakeClient(
+            {
+                "streams": {
+                    "time": {"data": [0, 10, 20]},
+                    "heartrate": {"data": [140, 155, 165]},
+                }
+            }
+        )
+        self.assertEqual(self.run_batch([row], client)["pending"], 0)
+        self.assertEqual(
+            client.endpoints,
+            ["/activities/1/streams?keys=time,heartrate&key_by_type=true"],
+        )
+        item = json.loads((self.store / "1.json").read_text())
+        self.assertEqual([b[2] for b in item["heartrate_bins"]], [140, 155])
+        for key in ("bins", "speed_bins", "elevation_bins", "route_points", "climbs"):
+            self.assertEqual(item[key], cached[key])
+        self.assertEqual(self.run_batch([row], FakeClient())["requests"], 0)
 
     def test_heart_rate_weighted_average_preserves_missing_spans_and_rest(self):
         streams = {

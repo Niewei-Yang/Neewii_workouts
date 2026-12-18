@@ -6,7 +6,11 @@ from config import JSON_FILE, SQL_FILE
 from generator import Generator
 from strava_best_efforts import sync_best_efforts
 from strava_power_efforts import sync_power_efforts
-from strava_timeline_sync import backfill_timelines
+from strava_timeline_sync import (
+    TimelineClient,
+    backfill_timelines,
+    sync_athlete_zones,
+)
 
 
 # for only run type, we use the same logic as garmin_sync
@@ -36,11 +40,17 @@ def run_strava_sync(
     with open(JSON_FILE, "w") as f:
         json.dump(activities_list, f, indent=0)
 
+    timeline_client = TimelineClient(generator.access_token)
+    try:
+        sync_athlete_zones(timeline_client)
+    except Exception as error:
+        print(f"Keeping cached Strava zones: {type(error).__name__}")
+
     if timeline_limit > 0:
         try:
             backfill_timelines(
                 activities=activities_list,
-                token=generator.access_token,
+                client=timeline_client,
                 limit=timeline_limit,
             )
         except Exception as error:

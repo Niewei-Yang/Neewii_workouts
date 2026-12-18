@@ -18,15 +18,21 @@ import type { Activity } from '../types';
 import { useUpdateTimelineRoutePosition } from '../hooks/useTimelineRoutePosition';
 
 interface ActivityRowProps {
+  fiveKSeconds?: number;
   activity: Activity;
   columns: number;
 }
 
-export function ActivityPaceRow({ activity, columns }: ActivityRowProps) {
+export function ActivityPaceRow({
+  activity,
+  columns,
+  fiveKSeconds,
+}: ActivityRowProps) {
   const [selected, setSelected] = useState<number | null>(null);
   return (
     <>
       <ActivityCharts
+        fiveKSeconds={fiveKSeconds}
         activity={activity}
         columns={columns}
         highlight={splitRange(activity.race_splits, selected)}
@@ -44,6 +50,7 @@ export function ActivityPaceRow({ activity, columns }: ActivityRowProps) {
 }
 
 function ActivityCharts({
+  fiveKSeconds,
   activity,
   columns,
   highlight,
@@ -103,6 +110,7 @@ function ActivityCharts({
           {!!run.bins.length && (
             <PaceTimeline
               key={run.id}
+              fiveKSeconds={fiveKSeconds}
               highlight={highlight}
               run={run}
               cursor={cursor}

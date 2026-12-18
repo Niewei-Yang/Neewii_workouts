@@ -4,7 +4,7 @@ import { isRunning } from '../utils/activityTypes';
 import { elapsedLabel } from '../utils/paceTimeline';
 
 const splitGrid =
-  'grid max-w-[34rem] grid-cols-[5rem_minmax(0,1fr)_3.5rem_5rem] items-center gap-2';
+  'grid max-w-[34rem] grid-cols-[5rem_minmax(0,1fr)_3.5rem_5rem] items-center gap-2 px-2';
 
 export function RaceSplits({
   activity,

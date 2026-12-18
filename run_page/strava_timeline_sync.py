@@ -23,7 +23,7 @@ from strava_pace_preview import (
 STORE = ROOT / "public" / "data" / "activity-timelines"
 ACTIVITIES = ROOT / "src" / "static" / "activities.json"
 SCHEMA = 1
-CONTENT_SCHEMA = 4
+CONTENT_SCHEMA = 5
 RUNS = {"run", "running", "trailrun", "virtualrun"}
 RIDES = {
     "ride",
@@ -99,7 +99,10 @@ def fully_checked(item, activity):
         core_checked(item, activity)
         and bool(item.get("route_checked_at"))
         and speed_checked
-        and (sport_group(activity) != "run" or bool(item.get("heartrate_checked_at")))
+        and (
+            sport_group(activity) not in {"run", "ride"}
+            or bool(item.get("heartrate_checked_at"))
+        )
     )
 
 
@@ -267,6 +270,41 @@ class TimelineClient:
             raise RuntimeError("Strava network request failed") from None
 
 
+def zone_bounds(zones, count, inclusive_max):
+    if not isinstance(zones, list) or len(zones) != count:
+        return None
+    if not all(isinstance(zone, dict) for zone in zones):
+        return None
+    bounds = [zone.get("min") for zone in zones]
+    if (
+        bounds[0] != 0
+        or any(type(value) is not int for value in bounds)
+        or any(a >= b for a, b in zip(bounds, bounds[1:]))
+        or any(
+            zone.get("max") != end - int(inclusive_max)
+            for zone, end in zip(zones, bounds[1:])
+        )
+        or zones[-1].get("max") != -1
+    ):
+        return None
+    return bounds
+
+
+def sync_athlete_zones(client, directory=ACTIVITIES.parent):
+    """Refresh each valid profile independently from one Strava request."""
+    data = client.get("/athlete/zones")
+    for metric, count in (("heart_rate", 5), ("power", 7)):
+        profile = data.get(metric)
+        zones = profile.get("zones") if isinstance(profile, dict) else None
+        # Power ends at 149 W before 150 W; heart rate shares the boundary.
+        bounds = zone_bounds(zones, count, inclusive_max=metric == "power")
+        if bounds is None:
+            print(f"Missing or invalid Strava {metric} zones; keeping previous data")
+            continue
+        filename = f"strava-{metric.replace('_', '-')}-zones.json"
+        atomic_json(directory / filename, bounds)
+
+
 def has_timeline_data(item):
     return any(item.get(key) for key in ("bins", "elevation_bins", "heartrate_bins"))
 
@@ -346,7 +384,7 @@ def fetch_timeline(activity, client, cached=None):
         )
         if speed_missing:
             keys.extend(["velocity_smooth", "moving"])
-        heartrate_missing = sport_group(activity) == "run" and not cached.get(
+        heartrate_missing = sport_group(activity) in {"run", "ride"} and not cached.get(
             "heartrate_checked_at"
         )
         if heartrate_missing:
@@ -408,7 +446,7 @@ def fetch_timeline(activity, client, cached=None):
     )
     if group == "ride":
         keys.append("watts")
-    if group == "run":
+    if group in {"run", "ride"}:
         keys.append("heartrate")
     if elevation:
         keys.append("altitude")
@@ -429,7 +467,7 @@ def fetch_timeline(activity, client, cached=None):
         )
     )
     item["timeline_checked_at"] = stamp
-    if group == "run":
+    if group in {"run", "ride"}:
         item.update(
             heartrate_bins=heartrate_bins(streams, detail["elapsed_time"]),
             heartrate_checked_at=stamp,

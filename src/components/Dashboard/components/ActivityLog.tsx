@@ -27,6 +27,7 @@ import { ActivityPaceRow } from './ActivityPaceRow';
 import { activityTypeLabel } from '../utils/activityTypes';
 
 interface ActivityLogProps {
+  fiveKSeconds?: number;
   activities: Activity[];
   years: number[];
   year: number | null;
@@ -68,6 +69,7 @@ function typeIcon(type: string): string {
 }
 
 export function ActivityLog({
+  fiveKSeconds,
   activities,
   years,
   year,
@@ -363,7 +365,11 @@ export function ActivityLog({
                   </td>
                 </tr>
                 {selectedActivity?.run_id === a.run_id && (
-                  <ActivityPaceRow activity={a} columns={columns.length} />
+                  <ActivityPaceRow
+                    activity={a}
+                    columns={columns.length}
+                    fiveKSeconds={fiveKSeconds}
+                  />
                 )}
               </Fragment>
             ))}

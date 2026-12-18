@@ -99,6 +99,8 @@ jobs:
             Workouts
             run_page/data.db
             src/static/activities.json
+            src/static/strava-heart-rate-zones.json
+            src/static/strava-power-zones.json
             public/data/activity-timelines
             imported.json
           key: ${{ env.DATA_CACHE_PREFIX }}-${{ github.sha }}-${{ github.run_id }}

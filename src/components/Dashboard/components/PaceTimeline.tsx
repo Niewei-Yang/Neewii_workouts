@@ -5,15 +5,26 @@ import {
   type TimelineCursorProps,
 } from '../hooks/useTimelineCursor';
 import { useLocale } from '../hooks/useLocale';
+import { vdotPaceBands } from '../utils/vdot';
 import {
+  HEART_RATE_BANDS,
+  PACE_BANDS,
   PAUSED_BAND,
+  POWER_COLORS,
   UNKNOWN_BAND,
   type PaceBin,
   binAtTime,
   elapsedLabel,
+  heartRateZone,
   paceBand,
+  powerZoneIndex,
   type PaceRun,
 } from '../utils/paceTimeline';
+
+function heartRateLabel(bpm: number | null) {
+  const zone = bpm == null ? null : heartRateZone(bpm);
+  return zone == null ? '—' : `${Math.round(bpm!)} bpm (Z${zone})`;
+}
 
 function metricValue(bin: PaceBin, run: PaceRun) {
   if (
@@ -27,13 +38,22 @@ function metricValue(bin: PaceBin, run: PaceRun) {
 }
 
 // Connect interval midpoints, extending each continuous segment to its edges.
-function buildChart(run: PaceRun, inverted: boolean) {
+function buildChart(run: PaceRun, inverted: boolean, fiveKSeconds?: number) {
+  const running = (run.sport_group ?? 'run') === 'run';
+  const zones =
+    running && inverted && fiveKSeconds && fiveKSeconds > 0
+      ? vdotPaceBands(fiveKSeconds)
+      : null;
+  const paceBands = zones ?? PACE_BANDS;
+  const paceIndex = (seconds: number) =>
+    paceBands.findIndex(({ min }) => seconds >= min);
   const values = run.bins.map((bin) => metricValue(bin, run));
   const valid = values.filter((value) => value != null);
   const min = valid.length ? Math.min(...valid) : 0;
   const max = valid.length ? Math.max(...valid) : 0;
   const x = (time: number) => ((time * 1000) / run.elapsed_time).toFixed(2);
   const segments: string[] = [];
+  const stops: { offset: number; color: string }[] = [];
   const areas: string[] = [];
   const gaps: { bin: PaceBin; missing: boolean }[] = [];
   let path = '';
@@ -47,6 +67,21 @@ function buildChart(run: PaceRun, inverted: boolean) {
         missing: paceBand(bin, run.metric, run.sport_group) === UNKNOWN_BAND,
       });
       return;
+    }
+    if (running || run.metric === 'power' || run.metric === 'heartrate') {
+      const color =
+        run.metric === 'power'
+          ? POWER_COLORS[powerZoneIndex(value)]
+          : run.metric === 'heartrate'
+            ? HEART_RATE_BANDS[paceBand(bin, run.metric)].color
+            : paceBands[paceIndex(value)].color;
+      const previous = stops.at(-1)?.color;
+      if (color !== previous) {
+        // Two stops at the same time keep each interval in its own band.
+        const offset = from / run.elapsed_time;
+        if (previous) stops.push({ offset, color: previous });
+        stops.push({ offset, color });
+      }
     }
     const ratio = max === min ? 0.5 : (value - min) / (max - min);
     const y = (4 + 64 * (inverted ? ratio : 1 - ratio)).toFixed(2);
@@ -62,11 +97,21 @@ function buildChart(run: PaceRun, inverted: boolean) {
       path = '';
     }
   });
-  return { line: segments.join(''), area: areas.join(''), gaps, min, max };
+  return {
+    line: segments.join(''),
+    area: areas.join(''),
+    gaps,
+    min,
+    max,
+    stops,
+    zoneIndex:
+      run.metric === 'power' ? powerZoneIndex : zones ? paceIndex : null,
+  };
 }
 
 export function PaceTimeline({
   run,
+  fiveKSeconds,
   elevationValue,
   speedValue,
   heartRateValue,
@@ -76,6 +121,7 @@ export function PaceTimeline({
   ...controlled
 }: {
   run: PaceRun;
+  fiveKSeconds?: number;
   highlight?: TimeRange;
   elevationValue?: number | null;
   speedValue?: number | null;
@@ -86,6 +132,7 @@ export function PaceTimeline({
   const { locale } = useLocale();
   const zh = locale === 'zh';
   const pattern = useId().replace(/:/g, '');
+  const lineGradient = `${pattern}-${run.metric ?? 'pace'}`;
   const { cursor, ...interaction } = useTimelineCursor(
     run.elapsed_time,
     controlled
@@ -95,7 +142,10 @@ export function PaceTimeline({
   const heartRate = run.metric === 'heartrate';
   const speed = run.sport_group === 'ride' && !power && !heartRate;
   const pace = !heartRate && !power && !speed;
-  const chart = useMemo(() => buildChart(run, pace), [run, pace]);
+  const chart = useMemo(
+    () => buildChart(run, pace, fiveKSeconds),
+    [run, pace, fiveKSeconds]
+  );
   const color = heartRate
     ? '#e85570'
     : power
@@ -129,17 +179,21 @@ export function PaceTimeline({
           ? '配速 · min/km'
           : 'Pace · min/km';
   const value = selected && metricValue(selected, run);
-  const unit = heartRate ? 'bpm' : power ? 'W' : speed ? 'km/h' : '/km';
+  const zone =
+    value != null && chart.zoneIndex ? ` (Z${chart.zoneIndex(value) + 1})` : '';
+  const unit = power ? 'W' : speed ? 'km/h' : '/km';
   const selectedText = selected
     ? [
         elapsedLabel(cursor!),
-        value == null ? '—' : `${format(value)} ${unit}`,
+        value == null
+          ? '—'
+          : heartRate
+            ? heartRateLabel(value)
+            : `${format(value)} ${unit}${zone}`,
         speedValue === undefined
           ? null
           : `${speedValue == null ? '—' : speedValue.toFixed(1)} km/h`,
-        heartRateValue === undefined
-          ? null
-          : `${heartRateValue == null ? '—' : Math.round(heartRateValue)} bpm`,
+        heartRateValue === undefined ? null : heartRateLabel(heartRateValue),
         elevationValue === undefined
           ? null
           : elevationValue == null
@@ -163,10 +217,12 @@ export function PaceTimeline({
     <div className="min-w-0" data-pace-activity={run.id}>
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-[var(--color-muted)]">
         <span className="inline-flex items-center gap-2">
-          <span
-            className="h-0.5 w-3 rounded"
-            style={{ backgroundColor: color }}
-          />
+          {!chart.stops.length && (
+            <span
+              className="h-0.5 w-3 rounded"
+              style={{ backgroundColor: color }}
+            />
+          )}
           {metricLabel}
           {!pace && chart.line && (
             <span className="font-mono">
@@ -196,6 +252,21 @@ export function PaceTimeline({
         {...interaction}
       >
         <defs>
+          {chart.stops.length > 0 && (
+            <linearGradient
+              id={lineGradient}
+              gradientUnits="userSpaceOnUse"
+              x2="1000"
+            >
+              {chart.stops.map(({ offset, color }) => (
+                <stop
+                  key={`${offset}-${color}`}
+                  offset={offset}
+                  stopColor={color}
+                />
+              ))}
+            </linearGradient>
+          )}
           <linearGradient id={pattern} x2="0" y2="1">
             <stop stopColor={color} stopOpacity="0.23" />
             <stop offset="1" stopColor={color} stopOpacity="0.02" />
@@ -238,7 +309,7 @@ export function PaceTimeline({
         <path
           d={chart.line}
           fill="none"
-          stroke={color}
+          stroke={chart.stops.length ? `url(#${lineGradient})` : color}
           strokeWidth="1.6"
           strokeLinejoin="round"
           vectorEffect="non-scaling-stroke"

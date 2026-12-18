@@ -6,10 +6,13 @@ Strava running uses pace in min/km. Cycling with an available power stream
 otherwise it displays speed alone in km/h. Estimated
 power is explicitly labelled. Time-weighted windows are about 10 seconds.
 
-Running activities with a recorded heart-rate stream also display a BPM strip,
-aligned with pace and the shared map cursor. Fixed BPM bands are not personalized
-training zones. Resting samples remain visible; zero, invalid values and gaps are
-missing data, not zero BPM. The strip is hidden when no valid samples exist.
+Runs and rides with heart-rate data display a BPM strip below pace or speed.
+It shares the time cursor with the other charts and the map. The line and BPM
+readout use the same five Strava heart-rate zones for both sports. The regular
+Strava sync refreshes these thresholds and the seven cycling power zones from
+`/athlete/zones`. Historical charts use the latest saved thresholds.
+Resting samples remain visible. Zero, invalid values and gaps leave breaks
+in the line. The strip is hidden when no valid samples exist.
 
 Running/cycling/hiking with elevation gain strictly above 200 m also displays an
 elevation profile. Missing altitude spans connect linearly; the upper right
@@ -41,8 +44,8 @@ five-ride preview files migrate once; the frontend now loads only the selected
 activity's file. The index refreshes on selection after 30 seconds. Completed
 files are reused; confirmed missing streams are cached. Older power files receive
 an incremental speed-stream upgrade, preserving GPS, power, altitude and climbs.
-Older running files receive an incremental heart-rate-stream upgrade, preserving
-pace, GPS, altitude and climbs. Missing heart-rate streams are cached after one
+Older runs and rides fetch only missing streams, preserving pace, speed, power,
+GPS, altitude and climbs. Missing heart-rate streams are cached after one
 check. The content schema also rechecks activities newly eligible for elevation
 under the 200 m threshold. Already complete unaffected files advance without
 another API request.

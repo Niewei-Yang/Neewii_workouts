@@ -12,6 +12,21 @@ export const DISTANCES = [
 
 export const POWER_DURATIONS = [5, 60, 300, 1200, 2400, 3600];
 
+const NINETY_DAYS_MS = 90 * 24 * 60 * 60 * 1000;
+
+// Use the same elapsed-time efforts as the PB card, including the selected run.
+export function rolling5kSeconds(history: Activity[], selected: Activity) {
+  if (!isRunning(selected.type)) return undefined;
+  const end = Date.parse(selected.start_date.replace(' ', 'T'));
+  const recent = history.filter((run) => {
+    const age = end - Date.parse(run.start_date.replace(' ', 'T'));
+    return age >= 0 && age < NINETY_DAYS_MS;
+  });
+  return (
+    personalBests(recent).find((best) => best.key === '5K')?.time || undefined
+  );
+}
+
 export function cyclingPowerBests(activities: Activity[]) {
   return POWER_DURATIONS.map((duration) => {
     let activity: Activity | null = null;
