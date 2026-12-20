@@ -1,3 +1,5 @@
+import { INTENSITY_COLORS } from './paceTimeline';
+
 // Daniels–Gilbert equations, using minutes and metres per minute.
 export function vdotFrom5k(seconds: number) {
   const minutes = seconds / 60;
@@ -48,11 +50,11 @@ export function vdotPaceBands(seconds: number) {
     trainingPaces(seconds);
   const boundary = (a: number, b: number) => Math.floor((a + b) / 2) + 1;
   return [
-    { min: Math.round(easy * 1.13), color: '#8b9bae' },
-    { min: boundary(easy, marathon), color: '#5097dc' },
-    { min: boundary(marathon, threshold), color: '#3eb99e' },
-    { min: boundary(threshold, interval), color: '#edbd40' },
-    { min: boundary(interval, repetition), color: '#ee8846' },
-    { min: 0, color: '#e95c72' },
+    { min: Math.round(easy * 1.13), color: INTENSITY_COLORS[0] },
+    { min: boundary(easy, marathon), color: INTENSITY_COLORS[1] },
+    { min: boundary(marathon, threshold), color: INTENSITY_COLORS[2] },
+    { min: boundary(threshold, interval), color: INTENSITY_COLORS[4] },
+    { min: boundary(interval, repetition), color: INTENSITY_COLORS[5] },
+    { min: 0, color: INTENSITY_COLORS[6] },
   ];
 }

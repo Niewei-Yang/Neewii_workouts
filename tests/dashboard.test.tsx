@@ -69,6 +69,7 @@ import {
   elevationAtTime,
   binAtTime,
   paceBand,
+  rollingPowerAt,
   heartRateTimeline,
   type PaceBin,
   type PaceRun,
@@ -352,7 +353,13 @@ test('faster pace plots higher and paused intervals break the line', () => {
   assert.ok(heights[1] < heights[0]);
 });
 
-test('running pace uses fixed colors for changing and constant pace', () => {
+function chartStops(html: string) {
+  return [...html.matchAll(/<stop offset="([^"]+)" stop-color="([^"]+)"/g)].map(
+    ([, offset, color]) => ({ offset: Number(offset), color })
+  );
+}
+
+test('running pace layers the fixed zones by speed even across a sudden acceleration', () => {
   const run: PaceRun = {
     id: 1,
     name: 'Run',
@@ -370,12 +377,17 @@ test('running pace uses fixed colors for changing and constant pace', () => {
     renderToStaticMarkup(<PaceTimeline run={activity} />);
   const html = render(run);
   assert.match(html, /stroke="url\(#[^"]+-pace\)"/);
-  assert.match(
-    html,
-    /offset="0\.25" stop-color="#5097dc".*offset="0\.25" stop-color="#e95c72"/
+  assert.match(html, /fill="url\(#[^"]+-pace\)" fill-opacity="0.48"/);
+  assert.ok(html.includes('x2="0" y1="68" y2="4"'));
+  const stops = chartStops(html);
+  assert.deepEqual(
+    [...new Set(stops.map((s) => s.color))],
+    ['#40cb40', '#ffff4e', '#ffbf4e', '#ff804d', '#ff4487', '#a673ff']
   );
+  assert.equal(stops[2].offset, (1 / 330 - 1 / 360) / (1 / 239 - 1 / 360));
+  assert.equal(stops[2].offset, stops[3].offset);
   const flat = render({ ...run, bins: [[0, 40, 300, 'running']] });
-  assert.match(flat, /offset="0" stop-color="#a6bd3e"/);
+  assert.deepEqual(chartStops(flat), [{ offset: 0, color: '#ffbf4e' }]);
   assert.doesNotMatch(render({ ...run, sport_group: 'hike' }), /-pace\)"/);
   assert.doesNotMatch(html, /慢|快|title="[^"]+ min\/km"/);
 });
@@ -415,7 +427,7 @@ test('running heart rate is conditional, uses BPM and shares the time readout', 
   );
   assert.ok(html.includes('心率 · bpm'));
   assert.match(html, /stroke="url\(#[^"]+-heartrate\)"/);
-  assert.match(html, /stop-color="#8294c4".*stop-color="#ae4cda"/);
+  assert.match(html, /stop-color="#e8a6b4".*stop-color="#ff5148"/);
   assert.ok(html.includes(`0:15 · ${heartRateBounds[2]} bpm (Z3)`));
   assert.ok(html.includes('stroke-linejoin="round"'));
   assert.ok(html.includes('fill="url(#'));
@@ -436,6 +448,44 @@ test('running heart rate is conditional, uses BPM and shares the time readout', 
     <PaceTimeline run={heart} cursor={25} />
   );
   assert.ok(missing.includes('0:25 · —'));
+});
+
+test('running and cycling heart rate share five red layers at rounded BPM thresholds', () => {
+  const run: PaceRun = {
+    id: 1,
+    name: 'Workout',
+    start_date_local: '',
+    distance: 100,
+    moving_time: 20,
+    elapsed_time: 20,
+    bins: [],
+    heartrate_bins: [
+      [0, 10, 100, 'running'],
+      [10, 20, 200, 'running'],
+    ],
+  };
+  for (const sport_group of ['run', 'ride'] as const) {
+    const heart = heartRateTimeline({ ...run, sport_group })!;
+    const html = renderToStaticMarkup(<PaceTimeline run={heart} cursor={15} />);
+    assert.match(html, /fill="url\(#[^"]+-heartrate\)" fill-opacity="0.48"/);
+    assert.ok(html.includes('x2="0" y1="68" y2="4"'));
+    assert.ok(html.includes('200 bpm (Z5)'));
+    const stops = chartStops(html);
+    assert.deepEqual(
+      [...new Set(stops.map((s) => s.color))],
+      ['#e8a6b4', '#ff8080', '#ff5148', '#f51d38', '#cc0046']
+    );
+    assert.deepEqual(
+      stops.slice(1).map((s) => s.offset),
+      heartRateBounds
+        .slice(1)
+        .flatMap((min) => Array(2).fill((min - 0.5 - 100) / 100))
+    );
+    const steady = renderToStaticMarkup(
+      <PaceTimeline run={{ ...heart, bins: [[0, 20, 160, 'running']] }} />
+    );
+    assert.deepEqual(chartStops(steady), [{ offset: 0, color: '#ff5148' }]);
+  }
 });
 
 test('hiking elevation has its own readout and time axis without pace', () => {
@@ -499,7 +549,7 @@ test('cycling power and speed share one readout in W and km/h', () => {
     <PaceTimeline run={heart} cursor={15} showReadout={false} />
   );
   assert.match(strip, /stroke="url\(#[^"]+-heartrate\)"/);
-  assert.ok(strip.includes('stop-color="#ae4cda"'));
+  assert.ok(strip.includes('stop-color="#ff5148"'));
   assert.ok(strip.includes(`${heartRateBounds[2]} bpm (Z3)`));
   assert.ok(!strip.includes('aria-live'));
   assert.equal(heartRateTimeline({ ...run, heartrate_bins: [] }), null);
@@ -729,22 +779,76 @@ test('pace bands use exact boundaries, preserve pauses and account for every ela
   assert.ok(html.includes('暂停／静止'));
   assert.ok(html.includes('数据缺失'));
 });
-test('cycling power gradient and readout follow Strava watt boundaries', () => {
-  assert.equal(powerBounds.length, 7);
-  const bins: PaceBin[] = powerBounds.map((watts, i) => [
-    i,
-    i + 1,
-    watts,
-    'running',
-  ]);
-  bins.push([7, 8, 0, 'paused'], [8, 9, null, 'unknown']);
+test('30s power uses elapsed time and restarts after gaps and pauses', () => {
+  const bins: PaceBin[] = [
+    [0, 10, 300, 'running'],
+    [10, 20, 0, 'running'],
+    [20, 30, 150, 'running'],
+    [30, 35, 600, 'running'],
+    [35, 40, null, 'unknown'],
+    [40, 45, 200, 'running'],
+    [45, 50, null, 'paused'],
+    [50, 60, 0, 'running'],
+    [65, 70, 400, 'running'],
+  ];
+  assert.equal(rollingPowerAt(bins, 0, 0), 300);
+  assert.equal(rollingPowerAt(bins, 1, 15), 200);
+  assert.equal(rollingPowerAt(bins, 2, 30), 150);
+  assert.equal(rollingPowerAt(bins, 3, 35), 200);
+  assert.equal(rollingPowerAt(bins, 4, 38), null);
+  assert.equal(rollingPowerAt(bins, 5, 40), 200);
+  assert.equal(rollingPowerAt(bins, 5, 45), 200);
+  assert.equal(rollingPowerAt(bins, 6, 50), null);
+  assert.equal(rollingPowerAt(bins, 7, 60), 0);
+  assert.equal(rollingPowerAt(bins, 8, 70), 400);
+});
+
+test('power chart and cursor use trailing watts at the same time', () => {
   const run: PaceRun = {
     id: 2,
     name: 'Ride',
     start_date_local: '',
     distance: 100,
-    moving_time: 7,
-    elapsed_time: 9,
+    moving_time: 40,
+    elapsed_time: 40,
+    metric: 'power',
+    sport_group: 'ride',
+    bins: [
+      [0, 10, 300, 'running'],
+      [10, 20, 0, 'running'],
+      [20, 30, 150, 'running'],
+      [30, 40, 600, 'running'],
+    ],
+  };
+  const html = renderToStaticMarkup(<PaceTimeline run={run} cursor={30} />);
+  assert.ok(html.includes('30s 平均功率 · W'));
+  assert.ok(html.includes('150–300'));
+  assert.ok(html.includes('0:30 · 150 W (Z2)'));
+  assert.ok(html.includes('L750.00,36.00L1000.00,14.67V68'));
+  assert.ok(!html.includes('#a673ff'));
+  assert.equal(run.bins[3][2], 600);
+});
+
+test('cycling power gradient and readout follow Strava watt boundaries', () => {
+  assert.equal(powerBounds.length, 7);
+  const bins: PaceBin[] = powerBounds.map((watts, i) => [
+    i * 30,
+    (i + 1) * 30,
+    watts,
+    'running',
+  ]);
+  bins.push(
+    [210, 220, 500, 'running'],
+    [220, 230, 0, 'paused'],
+    [230, 240, null, 'unknown']
+  );
+  const run: PaceRun = {
+    id: 2,
+    name: 'Ride',
+    start_date_local: '',
+    distance: 100,
+    moving_time: 220,
+    elapsed_time: 240,
     metric: 'power',
     sport_group: 'ride',
     device_watts: false,
@@ -753,12 +857,18 @@ test('cycling power gradient and readout follow Strava watt boundaries', () => {
   const render = (cursor: number) =>
     renderToStaticMarkup(<PaceTimeline run={run} cursor={cursor} />);
   const html = render(0);
-  assert.ok(html.includes('估算功率 · W'));
+  assert.ok(html.includes('30s 平均估算功率 · W'));
+  assert.ok(html.includes('x2="0" y1="68" y2="4"'));
+  assert.match(html, /fill="url\(#[^"]+-power\)" fill-opacity="0.48"/);
   assert.match(html, /stroke="url\(#[^"]+-power\)"/);
-  assert.match(html, /stop-color="#8b9bae".*stop-color="#e7475c"/);
+  assert.match(html, /stop-color="#39c5a8".*stop-color="#a673ff"/);
+  const stops = chartStops(html);
+  const max = (powerBounds[6] * 20 + 500 * 10) / 30;
   powerBounds.forEach((min, i) => {
-    assert.ok(render(i).includes(`${min} W (Z${i + 1})`));
+    assert.ok(render((i + 1) * 30).includes(`${min} W (Z${i + 1})`));
     if (i > 0) {
+      assert.equal(stops[2 * i].offset, (min - 0.5) / max);
+      assert.equal(stops[2 * i - 1].offset, stops[2 * i].offset);
       assert.equal(
         paceBand([0, 1, min - 0.6, 'running'], 'power', 'ride'),
         i - 1
@@ -766,8 +876,8 @@ test('cycling power gradient and readout follow Strava watt boundaries', () => {
       assert.equal(paceBand([0, 1, min - 0.5, 'running'], 'power', 'ride'), i);
     }
   });
-  assert.doesNotMatch(render(7), /W \(Z/);
-  assert.doesNotMatch(render(8), /W \(Z/);
+  assert.doesNotMatch(render(220), /W \(Z/);
+  assert.doesNotMatch(render(230), /W \(Z/);
 });
 
 test('cycling timelines use watts including zero and distinct cycling pace bands', () => {
@@ -792,6 +902,7 @@ test('cycling timelines use watts including zero and distinct cycling pace bands
   );
   assert.ok(html.includes('功率 · W'));
   assert.ok(html.includes('功率 · W随时间变化的折线图'));
+  assert.ok(html.includes('M0.00,68.00L1000.00,68.00'));
   assert.ok(!html.includes('配速 · min/km'));
 });
 const date = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')} 08:00:00`;
@@ -1016,8 +1127,8 @@ test('rolling 5K maps to VDOT and six pace colors, including slow efforts', () =
   };
   const render = (seconds: number) =>
     renderToStaticMarkup(<PaceTimeline run={run} fiveKSeconds={seconds} />);
-  assert.match(render(1500), /stop-color="#ee8846"/);
-  assert.match(render(1139), /stop-color="#5097dc"/);
+  assert.match(render(1500), /stop-color="#ff4487"/);
+  assert.match(render(1139), /stop-color="#40cb40"/);
   run.bins = [331, 330, 275, 251, 234, 217].map(
     (pace, i) => [i, i + 1, pace, 'running'] as PaceBin
   );
@@ -1026,7 +1137,7 @@ test('rolling 5K maps to VDOT and six pace colors, including slow efforts', () =
   ];
   assert.deepEqual(
     [...new Set(colors.map((m) => m[1]))],
-    ['#8b9bae', '#5097dc', '#3eb99e', '#edbd40', '#ee8846', '#e95c72']
+    ['#39c5a8', '#40cb40', '#ffff4e', '#ff804d', '#ff4487', '#a673ff']
   );
 });
 

@@ -129,19 +129,29 @@ export interface PacePreview {
   activities: PaceRun[];
 }
 
+export const INTENSITY_COLORS = [
+  '#39c5a8',
+  '#40cb40',
+  '#ffff4e',
+  '#ffbf4e',
+  '#ff804d',
+  '#ff4487',
+  '#a673ff',
+];
+
 // Fixed fallback when the rolling window has no 5K effort.
 // Lower bound inclusive, upper bound exclusive, in seconds per kilometre.
 export const PACE_BANDS = [
-  { min: 420, label: '≥7:00', color: '#8b9bae' },
-  { min: 360, label: '6:00–7:00', color: '#5097dc' },
-  { min: 330, label: '5:30–6:00', color: '#3eb99e' },
-  { min: 300, label: '5:00–5:30', color: '#a6bd3e' },
-  { min: 270, label: '4:30–5:00', color: '#edbd40' },
-  { min: 240, label: '4:00–4:30', color: '#ee8846' },
-  { min: 0, label: '<4:00', color: '#e95c72' },
-];
+  { min: 420, label: '≥7:00' },
+  { min: 360, label: '6:00–7:00' },
+  { min: 330, label: '5:30–6:00' },
+  { min: 300, label: '5:00–5:30' },
+  { min: 270, label: '4:30–5:00' },
+  { min: 240, label: '4:00–4:30' },
+  { min: 0, label: '<4:00' },
+].map((band, index) => ({ ...band, color: INTENSITY_COLORS[index] }));
 export const PAUSED_BAND = 7;
-const heartRateColors = ['#8294c4', '#6878df', '#ae4cda', '#ed3983', '#e31b48'];
+const heartRateColors = ['#e8a6b4', '#ff8080', '#ff5148', '#f51d38', '#cc0046'];
 export const HEART_RATE_BANDS = heartRateBounds.map((min, index) => ({
   min,
   color: heartRateColors[index],
@@ -164,15 +174,30 @@ export function heartRateTimeline(run: PaceRun): PaceRun | null {
   return { ...run, metric: 'heartrate', bins: run.heartrate_bins };
 }
 
-export const POWER_COLORS = [
-  '#8b9bae',
-  '#369be0',
-  '#0ca995',
-  '#91b83e',
-  '#edb537',
-  '#f0813e',
-  '#e7475c',
-];
+export const POWER_BANDS = powerBounds.map((min, index) => ({
+  min,
+  color: INTENSITY_COLORS[index],
+}));
+
+// Duplicate each boundary so the line and the area change color at the
+// same height, even when one sample jumps over several zones.
+export function zoneGradientStops(
+  bands: { min: number; color: string }[],
+  first: number,
+  last: number,
+  heightAt: (value: number) => number,
+  pace = false
+) {
+  const stops = [{ offset: 0, color: bands[first].color }];
+  for (let i = first + 1; i <= last; i++) {
+    // Pace decreases with intensity. Watts and BPM use rounded readouts.
+    const offset = heightAt(pace ? bands[i - 1].min : bands[i].min - 0.5);
+    if (offset !== stops.at(-1)!.offset)
+      stops.push({ offset, color: bands[i - 1].color });
+    stops.push({ offset, color: bands[i].color });
+  }
+  return stops;
+}
 
 // Use the same rounded watts for the stroke and cursor label.
 export function powerZoneIndex(watts: number) {
@@ -214,6 +239,28 @@ export function paceBand(
   return bands.findIndex((band) => bin[2]! >= band.min);
 }
 
+// Each stored value is the mean for its interval. Weight partial intervals
+// by their overlap with the trailing 30 seconds, including zero-watt coasting.
+export function rollingPowerAt(bins: PaceBin[], index: number, time: number) {
+  const current = bins[index];
+  if (!current || paceBand(current, 'power') >= PAUSED_BAND) return null;
+  const start = time - 30;
+  let end = time;
+  let energy = 0;
+  for (let i = index; i >= 0 && end > start; i--) {
+    const bin = bins[i];
+    if (
+      i !== index &&
+      (bin[1] !== end || paceBand(bin, 'power') >= PAUSED_BAND)
+    )
+      break;
+    const from = Math.max(start, bin[0]);
+    energy += bin[2]! * (end - from);
+    end = from;
+  }
+  return time === end ? current[2] : energy / (time - end);
+}
+
 export function bandDurations(bins: PaceBin[]): number[] {
   const totals = Array<number>(9).fill(0);
   for (const bin of bins) totals[paceBand(bin)] += bin[1] - bin[0];
@@ -225,11 +272,13 @@ export function elapsedLabel(seconds: number): string {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 }
 
+export function binIndexAtTime(bins: PaceBin[], time: number) {
+  if (time === bins.at(-1)?.[1]) return bins.length - 1;
+  return bins.findIndex((bin) => time >= bin[0] && time < bin[1]);
+}
+
 export function binAtTime(bins: PaceBin[], time: number): PaceBin | undefined {
-  return (
-    bins.find((bin) => time >= bin[0] && time < bin[1]) ||
-    (time === bins.at(-1)?.[1] ? bins.at(-1) : undefined)
-  );
+  return bins[binIndexAtTime(bins, time)];
 }
 
 export type ElevationPoint = [number, number];

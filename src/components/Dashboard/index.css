@@ -83,6 +83,9 @@
   left: 0;
   width: min(100%, calc(100cqw - 12px));
 }
+.running-dashboard:not(.dark) .zone-line {
+  filter: brightness(0.72);
+}
 .running-dashboard .heatmap-scroll-hint,
 .running-dashboard .table-scroll-hint {
   display: none;
