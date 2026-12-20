@@ -23,6 +23,8 @@ import {
   ROAD_LABEL_DISPLAY,
   MAPBOX_TOKEN,
   INITIAL_MAP_STYLE,
+  MAP_STYLE_ORDER,
+  MAP_STYLE_PRESETS,
   resolveMapStyle,
   type MapStyleVariant,
   MAP_LIGHT_PRESETS,
@@ -52,9 +54,7 @@ import { FeatureCollection } from 'geojson';
 import { RPGeometry } from '@/static/run_countries';
 import './mapbox.css';
 import LightsControl from '@/components/RunMap/LightsControl';
-import MapDimensionControl from '@/components/RunMap/MapDimensionControl';
-import MapStyleControl from '@/components/RunMap/MapStyleControl';
-import LayerControl from './LayerControl';
+import { ControlPanel, MapSwitch } from './ControlPanel';
 import MapControlLabels from './MapControlLabels';
 import { SubwayOverlay } from './Subway';
 import UserLocationControl from '@/components/RunMap/UserLocationControl';
@@ -179,6 +179,27 @@ const applyMapboxTerrain = (map: MapboxMap, enabled: boolean) => {
   }
 };
 
+function useMapPreference(key: string, fallback: boolean) {
+  const [enabled, setEnabled] = useState(() => {
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) return saved === 'true';
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+    return fallback;
+  });
+  const toggle = () => {
+    setEnabled(!enabled);
+    try {
+      localStorage.setItem(key, String(!enabled));
+    } catch {
+      // Keep the in-memory setting for this session.
+    }
+  };
+  return [enabled, toggle] as const;
+}
+
 const RunMap = ({
   title,
   viewState,
@@ -196,6 +217,11 @@ const RunMap = ({
   const { countries, provinces } = useActivities();
   const mapRef = useRef<MapRef>(null);
   const [lights, setLights] = useState(PRIVACY_MODE ? false : LIGHTS_ON);
+  const [showLabels, toggleLabels] = useMapPreference(
+    'map-show-labels',
+    ROAD_LABEL_DISPLAY
+  );
+  const [showRoads, toggleRoads] = useMapPreference('map-show-roads', true);
   const [showWorkouts, setShowWorkouts] = useState(true);
   const [showFlights, setShowFlights] = useState(false);
   const [showSubway, setShowSubway] = useState(false);
@@ -371,26 +397,21 @@ const RunMap = ({
           MAP_STANDARD_THEMES[currentMapTheme]
         );
       }
-      if (!ROAD_LABEL_DISPLAY) {
-        for (const key of [
-          'showPlaceLabels',
-          'showRoadLabels',
-          'showPointOfInterestLabels',
-          'showTransitLabels',
-        ]) {
-          map.setConfigProperty('basemap', key, false);
-        }
+      for (const key of [
+        'showPlaceLabels',
+        'showPointOfInterestLabels',
+        'showTransitLabels',
+      ]) {
+        map.setConfigProperty('basemap', key, showLabels);
       }
+      map.setConfigProperty(
+        'basemap',
+        'showRoadLabels',
+        showLabels && showRoads
+      );
       return;
     }
-    if (!ROAD_LABEL_DISPLAY) {
-      for (const layer of style.layers) {
-        if (layer.type === 'symbol' && !layer.id.startsWith('subway-')) {
-          map.removeLayer(layer.id);
-        }
-      }
-      return;
-    }
+    if (!showLabels) return;
     // Translate only the basemap labels, without replacing the style again.
     const translated: typeof style = new MapboxLanguage({}).setLanguage(
       style,
@@ -409,7 +430,76 @@ const RunMap = ({
         );
       }
     }
-  }, [loadedStyle, locale, lights, baseStyle, currentMapTheme]);
+  }, [
+    loadedStyle,
+    locale,
+    lights,
+    baseStyle,
+    currentMapTheme,
+    showLabels,
+    showRoads,
+  ]);
+
+  useLayoutEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!lights || !loadedStyle || !map || map.style !== loadedStyle) return;
+    if (isStandardMapStyle(baseStyle)) {
+      if (showRoads) return;
+      const schema = map.getSchema('basemap');
+      if (!schema) return;
+      // Standard has separate road colors, Satellite has an overlay switch.
+      const overrides: Record<string, boolean | string> = {
+        showPedestrianRoads: false,
+        ...('showRoadsAndTransit' in schema
+          ? { showRoadsAndTransit: false }
+          : {
+              showHdRoads: false,
+              colorMotorways: 'transparent',
+              colorTrunks: 'transparent',
+              colorRoads: 'transparent',
+            }),
+      };
+      const restore = new globalThis.Map<string, unknown>();
+      for (const [key, value] of Object.entries(overrides)) {
+        if (!(key in schema)) continue;
+        restore.set(key, map.getConfigProperty('basemap', key));
+        map.setConfigProperty('basemap', key, value);
+      }
+      return () => {
+        if (map.style !== loadedStyle) return;
+        restore.forEach((value, key) =>
+          map.setConfigProperty('basemap', key, value)
+        );
+      };
+    }
+
+    if (showLabels && showRoads) return;
+    const hidden = map.getStyle().layers.filter((layer) => {
+      if (layer.id.startsWith('subway-') || layer.layout?.visibility === 'none')
+        return false;
+      if (
+        !showLabels &&
+        layer.type === 'symbol' &&
+        layer.layout?.['text-field']
+      )
+        return true;
+      return (
+        !showRoads &&
+        'source-layer' in layer &&
+        layer['source-layer'] === 'road' &&
+        !layer.id.endsWith('-rail')
+      );
+    });
+    for (const layer of hidden)
+      map.setLayoutProperty(layer.id, 'visibility', 'none');
+    return () => {
+      if (map.style !== loadedStyle) return;
+      for (const layer of hidden) {
+        if (map.getLayer(layer.id))
+          map.setLayoutProperty(layer.id, 'visibility', 'visible');
+      }
+    };
+  }, [loadedStyle, lights, baseStyle, showLabels, showRoads]);
 
   useLayoutEffect(() => {
     const map = mapRef.current?.getMap();
@@ -497,7 +587,12 @@ const RunMap = ({
     : isStandard
       ? MAP_ROUTE_STYLES.standard
       : MAP_ROUTE_STYLES.classic;
-  const lineWidth = isBigMap && lights ? route.overviewWidth : route.width;
+  const useOverviewWidth = isBigMap && lights;
+  const lineWidth = useOverviewWidth ? route.overviewWidth : route.width;
+  const workoutLineWidth =
+    useOverviewWidth && route === MAP_ROUTE_STYLES.classic
+      ? MAP_ROUTE_STYLES.classic.workoutOverviewWidth
+      : lineWidth;
   const outlineWidth = route.outlineWidth
     ? lineWidth + 2 * route.outlineWidth
     : 0;
@@ -714,7 +809,7 @@ const RunMap = ({
           paint={{
             'line-color': ['get', 'color'],
             'line-emissive-strength': 1,
-            'line-width': lineWidth,
+            'line-width': workoutLineWidth,
             'line-dasharray': dash,
             'line-opacity':
               isSingleRun || isBigMap || !lights ? 1 : route.opacity,
@@ -869,32 +964,57 @@ const RunMap = ({
           <LightsControl setLights={setLights} lights={lights} />
         )}
         {!PRIVACY_MODE && lights && (
-          <MapStyleControl
-            mapStyleVariant={mapStyleVariant}
-            setMapStyleVariant={setMapStyleVariant}
-          />
+          <ControlPanel
+            kind="basemap"
+            label={locale === 'zh' ? '底图' : 'Basemap'}
+          >
+            <div className={styles.styleChoices}>
+              {MAP_STYLE_ORDER.map((variant) => (
+                <button
+                  type="button"
+                  key={variant}
+                  title={MAP_STYLE_PRESETS[variant].label[locale]}
+                  aria-pressed={mapStyleVariant === variant}
+                  onClick={() => setMapStyleVariant(variant)}
+                >
+                  {MAP_STYLE_PRESETS[variant].shortLabel[locale]}
+                </button>
+              ))}
+            </div>
+            <MapSwitch
+              label={locale === 'zh' ? '底图文字' : 'Map labels'}
+              checked={showLabels}
+              onToggle={toggleLabels}
+            />
+            <MapSwitch
+              label={locale === 'zh' ? '路网' : 'Road network'}
+              checked={showRoads}
+              onToggle={toggleRoads}
+            />
+            <MapSwitch
+              label={locale === 'zh' ? '3D 地图' : '3D map'}
+              checked={is3dMapEnabled}
+              onToggle={() => setIs3dMapEnabled((v) => !v)}
+            />
+          </ControlPanel>
         )}
-        {!PRIVACY_MODE && lights && (
-          <MapDimensionControl
-            is3dMapEnabled={is3dMapEnabled}
-            setIs3dMapEnabled={setIs3dMapEnabled}
+        <ControlPanel kind="layers" label={locale === 'zh' ? '图层' : 'Layers'}>
+          <MapSwitch
+            label={locale === 'zh' ? '运动轨迹' : 'Workout routes'}
+            checked={showWorkouts}
+            onToggle={() => setShowWorkouts((v) => !v)}
           />
-        )}
-        <LayerControl
-          layer="workouts"
-          enabled={showWorkouts}
-          onToggle={() => setShowWorkouts((visible) => !visible)}
-        />
-        <LayerControl
-          layer="flights"
-          enabled={showFlights}
-          onToggle={() => setShowFlights((visible) => !visible)}
-        />
-        <LayerControl
-          layer="subway"
-          enabled={showSubway}
-          onToggle={() => setShowSubway((visible) => !visible)}
-        />
+          <MapSwitch
+            label={locale === 'zh' ? '飞行轨迹' : 'Flight routes'}
+            checked={showFlights}
+            onToggle={() => setShowFlights((v) => !v)}
+          />
+          <MapSwitch
+            label={locale === 'zh' ? '地铁线路图' : 'Subway maps'}
+            checked={showSubway}
+            onToggle={() => setShowSubway((v) => !v)}
+          />
+        </ControlPanel>
       </div>
       <NavigationControl
         showCompass={false}

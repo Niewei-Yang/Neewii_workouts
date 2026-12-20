@@ -33,7 +33,7 @@ const GOOGLE_ANALYTICS_TRACKING_ID = '';
 // styling: set to `true` if you want dash-line route
 const USE_DASH_LINE = false;
 // styling: route line opacity: [0, 1]
-const LINE_OPACITY = 0.6;
+const LINE_OPACITY = 0.85;
 // styling: map height - responsive design
 // Use smaller height on mobile devices for better user experience
 const MAP_HEIGHT = window.innerWidth <= 768 ? 250 : 600;
@@ -290,21 +290,21 @@ export const MAP_STYLE_PRESETS = {
     light: 'light-v11',
     dark: 'dark-v11',
     label: { zh: '经典地图', en: 'classic map' },
-    icon: 'map',
+    shortLabel: { zh: '经典', en: 'Classic' },
   },
   standard: {
     vendor: 'mapbox',
     light: 'standard',
     dark: 'standard',
     label: { zh: 'Mapbox Standard', en: 'Mapbox Standard' },
-    icon: 'city',
+    shortLabel: { zh: '标准', en: 'Standard' },
   },
   satellite: {
     vendor: 'mapbox',
     light: 'standard-satellite',
     dark: 'standard-satellite',
     label: { zh: '卫星地图', en: 'satellite map' },
-    icon: 'satellite',
+    shortLabel: { zh: '卫星', en: 'Satellite' },
   },
 } satisfies Record<string, MapStylePreset>;
 
@@ -313,6 +313,7 @@ export const MAP_ROUTE_STYLES = {
   classic: {
     width: 2,
     overviewWidth: 1,
+    workoutOverviewWidth: 1.5,
     animatedWidth: 3,
     opacity: LINE_OPACITY,
     blur: 1,
@@ -444,7 +445,7 @@ type MapStylePreset = {
     light: keyof (typeof MAP_TILE_STYLES)[V];
     dark: keyof (typeof MAP_TILE_STYLES)[V];
     label: { zh: string; en: string };
-    icon: 'map' | 'city' | 'satellite';
+    shortLabel: { zh: string; en: string };
   };
 }[MapTileVendor];
 
@@ -453,11 +454,6 @@ export type MapStyleVariant = keyof typeof MAP_STYLE_PRESETS;
 export const INITIAL_MAP_STYLE = MAP_STYLE_ORDER.includes(DEFAULT_MAP_STYLE)
   ? DEFAULT_MAP_STYLE
   : MAP_STYLE_ORDER[0];
-
-export function nextMapStyle(current: MapStyleVariant): MapStyleVariant {
-  const index = MAP_STYLE_ORDER.indexOf(current);
-  return MAP_STYLE_ORDER[(index + 1) % MAP_STYLE_ORDER.length];
-}
 
 const satelliteStyles = new Set([
   MAP_TILE_STYLES.mapbox['standard-satellite'],

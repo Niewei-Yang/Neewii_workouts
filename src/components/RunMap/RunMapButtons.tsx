@@ -1,4 +1,5 @@
 import useActivities from '@/hooks/useActivities';
+import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
 const RunMapButtons = ({
@@ -8,14 +9,22 @@ const RunMapButtons = ({
   changeYear: (_year: string) => void;
   thisYear: string;
 }) => {
+  const { locale } = useLocale();
   const { years } = useActivities();
-  const yearsButtons = years.slice();
-  yearsButtons.push('Total');
 
   return (
-    <ul className={styles.buttons}>
-      {yearsButtons.map((year) => (
-        <li
+    <div
+      className={styles.buttons}
+      role="group"
+      aria-label={locale === 'zh' ? '累计轨迹' : 'Cumulative routes'}
+    >
+      <span className={styles.cutoff}>
+        {locale === 'zh' ? '截至' : 'Through'}
+      </span>
+      {years.map((year) => (
+        <button
+          type="button"
+          aria-pressed={year === thisYear}
           key={`${year}button`}
           className={
             styles.button + ` ${year === thisYear ? styles.selected : ''}`
@@ -25,9 +34,9 @@ const RunMapButtons = ({
           }}
         >
           {year}
-        </li>
+        </button>
       ))}
-    </ul>
+    </div>
   );
 };
 

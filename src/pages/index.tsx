@@ -29,6 +29,9 @@ import {
 import { useTheme, useThemeChangeCounter } from '@/hooks/useTheme';
 import { useHomeView } from '@/hooks/useHomeView';
 
+const filterThroughYear = (run: Activity, year: string) =>
+  Boolean(run.start_date_local) && run.start_date_local.slice(0, 4) <= year;
+
 const Index = () => {
   useHomeView('classic');
   const { siteTitle, siteUrl } = useSiteMetadata();
@@ -50,11 +53,12 @@ const Index = () => {
   const [currentAnimationIndex, setCurrentAnimationIndex] = useState(0);
   const [animationRuns, setAnimationRuns] = useState<Activity[]>([]);
   const [currentFilter, setCurrentFilter] = useState<{
+    keepView?: boolean;
     item: string;
     func: (_run: Activity, _value: string) => boolean;
     item2: string | null;
     func2: ((_run: Activity, _value: string) => boolean) | null;
-  }>({ item: initialYear, func: filterYearRuns, item2: null, func2: null });
+  }>({ item: initialYear, func: filterThroughYear, item2: null, func2: null });
 
   // State to track if we're showing a single run from URL hash
   const [singleRunId, setSingleRunId] = useState<number | null>(null);
@@ -115,10 +119,18 @@ const Index = () => {
     currentFilter.func2,
   ]);
 
-  const { activities: runs, notice } = useTracks(filtered);
+  const { activities: mapRuns, notice } = useTracks(filtered);
+  // The map timeline is cumulative, but the activity table stays annual.
+  const runs = useMemo(
+    () =>
+      currentFilter.func === filterThroughYear && year !== 'Total'
+        ? mapRuns.filter((run) => filterYearRuns(run, year))
+        : mapRuns,
+    [mapRuns, currentFilter.func, year]
+  );
   const geoData = useMemo(() => {
-    return geoJsonForRuns(runs);
-  }, [runs, themeChangeCounter]);
+    return geoJsonForRuns(mapRuns);
+  }, [mapRuns, themeChangeCounter]);
 
   // for auto zoom
   const bounds = useMemo(() => {
@@ -239,6 +251,28 @@ const Index = () => {
     [changeByItem]
   );
 
+  const changeMapYear = useCallback((cutoff: string) => {
+    setYear(cutoff);
+    setCurrentFilter({
+      item: cutoff,
+      func: filterThroughYear,
+      item2: null,
+      func2: null,
+      keepView: true,
+    });
+    setIsAnimating(false);
+    setSingleRunId(null);
+    setRunIndex(-1);
+    setTitle('');
+    if (window.location.hash) {
+      window.history.pushState(
+        null,
+        '',
+        window.location.pathname + window.location.search
+      );
+    }
+  }, []);
+
   const changeCity = useCallback(
     (city: string) => {
       changeByItem(city, 'City', filterCityRuns);
@@ -348,19 +382,20 @@ const Index = () => {
   // Animate only when the run set changes. Theme-only changes should swap colors
   // immediately instead of replaying the route drawing animation.
   useEffect(() => {
-    const runsChanged = previousRunsRef.current !== runs;
-    previousRunsRef.current = runs;
+    const runsChanged = previousRunsRef.current !== mapRuns;
+    previousRunsRef.current = mapRuns;
 
     if (singleRunId !== null) return;
-    if (runsChanged) {
+    // Keep the camera fixed even as earlier years finish loading.
+    if (runsChanged && !currentFilter.keepView) {
       setViewState(bounds);
-      startAnimation(runs);
+      startAnimation(mapRuns);
       return;
     }
 
     setIsAnimating(false);
     setAnimatedGeoData(geoData);
-  }, [runs, geoData, singleRunId, startAnimation, bounds]);
+  }, [mapRuns, geoData, singleRunId, startAnimation, bounds, currentFilter]);
 
   useEffect(() => {
     if (year !== 'Total') {
@@ -461,8 +496,8 @@ const Index = () => {
           viewState={viewState}
           geoData={animatedGeoData}
           setViewState={setViewState}
-          changeYear={changeYear}
-          thisYear={year}
+          changeYear={changeMapYear}
+          thisYear={currentFilter.func === filterThroughYear ? year : ''}
           animationTrigger={animationTrigger}
         />
         {year === 'Total' ? (
