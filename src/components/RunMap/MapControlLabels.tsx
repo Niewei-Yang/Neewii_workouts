@@ -7,6 +7,7 @@ const controls = [
   ['shrink', '退出全屏', 'Exit fullscreen'],
   ['zoom-in', '放大地图', 'Zoom in'],
   ['zoom-out', '缩小地图', 'Zoom out'],
+  ['compass', '重置为正北朝上', 'Reset bearing to north'],
   ['geolocate:enabled', '定位到我的位置', 'Find my location'],
   [
     'geolocate:disabled',

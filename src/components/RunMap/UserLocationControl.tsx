@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GeolocateControl } from 'react-map-gl/mapbox';
+import { GeolocateControl, NavigationControl } from 'react-map-gl/mapbox';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
 
@@ -41,6 +41,8 @@ const UserLocationControl = () => {
         onTrackUserLocationStart={() => setError(null)}
         onError={(event) => setError(event.code)}
       />
+      {/* Mapbox stacks bottom controls upwards in the order they are added. */}
+      <NavigationControl position="bottom-left" showZoom={false} />
       {error !== null && (
         <div className={styles.userLocationMessage} role="alert">
           <span>{messages[error] ?? unavailable}</span>
