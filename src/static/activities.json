@@ -29410,5 +29410,26 @@
 "best_efforts_version": 2,
 "device_watts": true,
 "streak": 18
+},
+{
+"run_id": 21469247202,
+"name": "\u6668\u95f4\u884c\u8d70",
+"distance": 11194.8,
+"moving_time": "2:44:16",
+"type": "Hike",
+"start_date": "2026-12-26 01:41:12+00:00",
+"start_date_local": "2026-12-26 09:41:12",
+"location_country": "\u4e0a\u9ed1\u8def, \u5ef6\u5bff\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, \u4e2d\u56fd",
+"summary_polyline": "qvguFi}wdUPBFRd@rEFtAMfAWLSh@{@`AcAt@uBTg@fAeBxAy@FkAd@uAOy@b@c@Fe@GQ\\@hAi@Qs@p@WnBYb@KpA{@v@P`@q@b@GZHP]W]PIbAHx@e@ADHIRFOEKs@`@eBWs@P[Xe@H{@d@MCYo@MEmCf@{AFg@\\c@Fc@l@e@Zq@Rg@Cg@PyAbCwA^gBEON[pAqAlAWl@Bh@WbAG`A{@|A@Jh@@MpA}@|Ak@Gm@\\m@CDFIH]CUUWBS^U_@EP_@QOd@MKUJOCe@b@e@NOb@B|@eAtBSPy@YQJ[?s@p@GTe@EAr@YKUSAk@UDFWGUOPUAKb@QVYT_@FONMIS^KQYAg@t@{A^c@HMCGU[F]WSPg@OY@eAcA[QcAVOI_@L[OMDCJQI@Ta@Pe@_Ba@a@s@G?LIFkAWGDQe@WMWFkAlAOAGYYUOJkAESJMIm@wAk@JqAr@U?G[Rw@MiASaAWa@Aa@Ko@KW_B{Bi@I{@yAUAGYSUO?q@mAQGGQ[EOQESEq@a@_@s@a@@UGSP_@Y]Ck@_AaCQKyAG_Ak@K[WQBUI_@]i@Gu@@e@YW{@Q[_@]IEQ]WGg@DNw@USDYSKROFGGSb@QHaAy@u@uAo@IQc@[gC[OMFFIIWYXKq@U[I_AKODwAa@_@t@QVa@^ST_ATOLc@F@DXNFjAeDB^bAeAGhA^q@d@_@d@s@?j@Ot@Ub@FTZg@h@[^q@HF@r@f@c@RXLCPYf@WHs@ZMP_@ZWXu@h@]\\g@|BeB|@Yb@cA|@s@XCv@b@x@DlB`@XU`@En@ZbB\\xAbAr@W\\g@XOhBc@d@i@LJdBJtA|@d@Ol@FPMLe@l@STHBLENm@RQCEQDSn@OPD@\\_AVAUX[FZOO[L^GYFKRLTND|@QZc@\\Ax@TLIr@_AjDg@fAkBr@_@Ta@jAiCfC{Ap@o@nBk@vAX`@E|BsBpF_EtALtAEn@Yd@o@hF_Bp@Dz@`@d@M|C}AhB}AzAgBpByAr@[dBwBnB}AfDg@lAe@r@`@tAg@NSfCk@Rj@lAjBN`F`@pGNbAIJLINlBb@tB`BnFt@nAlFpDn@t@~@vAbCjAnBdBp@fAKx@MZc@H",
+"average_heartrate": 108.1,
+"average_speed": 1.136,
+"elevation_gain": 734.7,
+"temperature_min": -10.3,
+"temperature_max": -6.8,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"source": "strava",
+"streak": 19
 }
 ]
