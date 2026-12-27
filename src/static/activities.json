@@ -29518,12 +29518,12 @@
 "average_heartrate": 97.8,
 "average_speed": 8.344,
 "elevation_gain": 173.0,
+"source": "strava",
 "temperature_min": -4.3,
 "temperature_max": 0.5,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "device_watts": true,
 "power_efforts": [
 {
