@@ -7,6 +7,7 @@
 | [开始使用](getting-started-cn.md)                                                             | 本地预览、个人配置、数据文件与 Strava 同步           |
 | [部署与自动更新](deployment-cn.md)                                                            | Vercel、Surge、GitHub Actions 与 GitHub Pages 的现状 |
 | [活动曲线与回填](activity-timelines.md)                                                       | 配速、功率、心率、海拔、地图游标及限流续传           |
+| [Footprints 设备数据](footprints-cn.md) | ESP32 的主页索引、活动详情、轨迹和轮播清单 |
 | [个人最佳](personal-bests-cn.md)                                                              | 跑步成绩、实测骑行功率与历史数据回填                 |
 | [自驾与飞行导入](flight-roadtrip-cn.md)                                                       | 导入步骤、文件时间与重复记录处理                     |
 | [RoadTrip](../roadtrip/README.md)、[Flight](../flight/README.md)、[Train](../train/README.md) | 各导入目录的当前用法                                 |

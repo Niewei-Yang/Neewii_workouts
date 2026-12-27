@@ -63,6 +63,7 @@ jobs:
       - name: Build for Surge
         env:
           PATH_PREFIX: /
+          FOOTPRINTS_SYNC_ID: ${{ github.event.workflow_run.id || '' }}
         run: |
           pnpm build
           cp dist/index.html dist/200.html

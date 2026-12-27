@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import './footprints.test';
 import { readFileSync } from 'node:fs';
 import { previewLine } from '../src/utils/previewLine';
 import { separateTracks, splitActivityData } from '../plugins/activityChunks';

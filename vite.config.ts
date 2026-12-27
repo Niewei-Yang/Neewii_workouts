@@ -6,6 +6,7 @@ import svgr from 'vite-plugin-svgr';
 import tailwindcss from '@tailwindcss/vite';
 import { offline } from './plugins/offline';
 import { activityChunks } from './plugins/activityChunks';
+import { footprints } from './plugins/footprints';
 
 const colorClassMapping: { [key: string]: string } = {
   // Background
@@ -22,6 +23,7 @@ const colorClassMapping: { [key: string]: string } = {
 export default defineConfig({
   plugins: [
     activityChunks(),
+    footprints(),
     offline(),
     react(),
     tailwindcss(),

@@ -85,7 +85,8 @@ pnpm data:clean
 | 文件                                  | 修改内容                                                                           |
 | ------------------------------------- | ---------------------------------------------------------------------------------- |
 | `src/static/site-metadata.ts`         | 姓名、头像、描述与导航；`siteUrl` 使用不带 `https://` 的域名，第四步拿到网址后更新 |
-| `src/components/Dashboard/config.ts`  | 运动目标、热力图署名；当前主页目标按跑步类活动计算                                 |
+| `src/components/Dashboard/config.ts`  | 热力图署名与头像 |
+| `src/components/Dashboard/goals.ts`   | 主页和 Footprints 共用的跑步目标 |
 | `.github/workflows/run_data_sync.yml` | `RUN_TYPE`、`ATHLETE`、图表标题与生日月份                                          |
 | `run_page/config.py`                  | Python 类型映射与基础时区                                                          |
 
