@@ -29504,5 +29504,54 @@
 "weather_code": 0,
 "weather_source": "open-meteo",
 "streak": 19
+},
+{
+"run_id": 21480735075,
+"name": "\u6e05\u6cb3\u7eff\u9053LSD\u4e8c\u5468\u76ee",
+"distance": 78702.2,
+"moving_time": "2:37:12",
+"type": "Ride",
+"start_date": "2026-12-27 02:07:18+00:00",
+"start_date_local": "2026-12-27 10:07:18",
+"location_country": "\u5317\u4eac\u822a\u7a7a\u822a\u5929\u5927\u5b66\uff08\u6c99\u6cb3\u6821\u533a\uff09, 9, \u9ad8\u6559\u56ed\u5357\u4e09\u8857, \u6c99\u6cb3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, 102206, \u4e2d\u56fd",
+"summary_polyline": "mtatFauqdUJOi@sB`AkAVaCo@{DIeC_@UyFxCe@r@vD|URLz@c@b@fAdq@qX`TaK`@|@zJbg@|@lDZZxR}NxIgJ|F_FlLmFtGeAd`@_@bJa@jFw@fGgCvTcQdG{Gr[yd@jI}J~c@sp@tEmFfJqF~JuCvh@w_@vEsBlDqDnHwFv[qTvRgOdf@a]nEyE|KiIlGmEbE_AnDwBfFiGbJeG`CaChVoOzOeLfLcHlHgHrGuEpAe@F_@~BmBdJqEtp@qe@zXeRtEkEdPaMxOwIjHuHhd@o[bG}ChCRlDvBaCsA_B]oB?kBbAkAwCj@i@cAbAQUEp@iHrFYHc@]{@TFNn@_@r@TtHaGLoAkEch@cB}b@sF{g@gC}N_BaQcAuMDsEu@i`@i@gHB_ESeKaAoSwAcJeDkNsEgGk@_E_B]m@o@iWae@gDcFqE_E_L{GaQoJoAmAmB_FmBgKoAgDuDuGaFsEgFsCgQaMuPwJiFqFeFwJyCmJmAuFyB_M{@sH@_NZmHOua@\\w[_@aXg@gIoAgIeAkD_DgGkDoEoEoDkD_BkEgA{Q{Aei@[qEk@eDeAgDyBqCmCeEqHoBgHgAeLkAuFYkIbAmQxEm}Ab@od@P_ChGeQhBiDxPkXlPgWfWy]pAcDx@{ERkDKmCwCu]}D_\\MwNLkAnS}d@z|@k}@e[~Zq`@da@uBzDcPl_@MrALhNvD~YhAfM`B|RGxF{@jF}AhDwWn^ac@vq@iIxTs@di@}En~Ay@|LTfLjApFz@rJhCnJrB~DlCdDzF`EdIdBrl@b@fPzAnGfBpAt@dF`EtCvDpDjH|@dDjAzHb@hH`@vY]p\\PrJ?|T_@tG?jNz@~HzBvLnAxFrCxItDzH|FxGvQvKfQ|LnDdB~F|ExEjIfA`DrBhKnB~Efa@`VxCpCnEtGjVfd@x@t@~AP^xDnDdEp@tA|C|MrA`IfA~TRjJC~Dl@vHLpQh@xMElEhAnNhBjRdB~IdGfk@bBlc@dEli@sUpPeD|@Eh@iGrFgLjGyEnDwEhF_IxEyR|NsPvKkExAoEnCia@jY_FzFuYhSaInDyVfRyr@te@{QrNiQhLaZlTkaAfr@qGxB}D|EwUnQcUhOuRxJyCrB}JvKyJlNoZnd@wIlPgSvZsE~EcMtK{HxF}FpB}Eh@wM^}^C}GhA_GnCoHmPoBcJmAsDcJsKqC_EsDcJo@]er@~SuV~IGz@vCbQuFdC|AtMSL}@_@i@DTjD}FnBCtBFvBm@Z",
+"average_heartrate": 97.8,
+"average_speed": 8.344,
+"elevation_gain": 173.0,
+"temperature_min": -4.3,
+"temperature_max": 0.5,
+"temperature_source": "open-meteo",
+"weather_code": 0,
+"weather_source": "open-meteo",
+"source": "strava",
+"device_watts": true,
+"power_efforts": [
+{
+"duration": 5,
+"watts": 584.4,
+"start_time": 5212,
+"end_time": 5217
+},
+{
+"duration": 60,
+"watts": 286.0,
+"start_time": 4453,
+"end_time": 4513
+},
+{
+"duration": 300,
+"watts": 256.4266666666667,
+"start_time": 6152,
+"end_time": 6452
+},
+{
+"duration": 1200,
+"watts": 234.10916666666665,
+"start_time": 5320,
+"end_time": 6520
+}
+],
+"power_efforts_synced_at": "2026-12-27T06:59:53.250448+00:00",
+"streak": 20
 }
 ]
