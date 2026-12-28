@@ -1,3 +1,4 @@
+import { useNearViewport } from '@/hooks/useNearViewport';
 import { memo, useEffect, useMemo, useState } from 'react';
 import type { Activity, SportFilter } from '../types';
 import { useLocale } from '../hooks/useLocale';
@@ -70,12 +71,13 @@ export const ChinaMap = memo(function ChinaMap({
   const SVG_W = 260;
   const SVG_H = 190;
 
-  // Lazy-load GeoJSON to keep initial bundle small
+  const { container, visible } = useNearViewport();
   useEffect(() => {
+    if (!visible) return;
     import('../assets/china-provinces.json').then((mod) => {
       setFeatures((mod.default as { features: GeoFeature[] }).features);
     });
-  }, []);
+  }, [visible]);
 
   const paths = useMemo(
     () =>
@@ -111,6 +113,7 @@ export const ChinaMap = memo(function ChinaMap({
 
   return (
     <div
+      ref={container}
       role="region"
       aria-label={locale === 'zh' ? '足迹地图' : 'Footprint map'}
       className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5"

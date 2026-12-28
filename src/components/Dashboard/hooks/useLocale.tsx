@@ -12,8 +12,15 @@ const LocaleContext = createContext({
   setLocale: (_locale: Locale) => {},
   t: (key: string) => messages.zh[key] || key,
 });
-export function LocaleProvider({ children }: { children: ReactNode }) {
+export function LocaleProvider({
+  children,
+  initialLocale,
+}: {
+  children: ReactNode;
+  initialLocale?: Locale;
+}) {
   const [locale, setLocale] = useState<Locale>(() => {
+    if (initialLocale) return initialLocale;
     try {
       return localStorage.getItem('dashboard-locale') === 'en' ? 'en' : 'zh';
     } catch {

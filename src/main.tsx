@@ -75,6 +75,10 @@ function WithTracks({
   );
 }
 
+function revealPage() {
+  document.getElementById('home-preview')?.remove();
+}
+
 function activityPage(
   loadPage: () => Promise<{ default: React.ComponentType }>,
   classic = false
@@ -96,8 +100,9 @@ function activityPage(
     ]);
     rememberPage();
     return {
-      default: () =>
-        classic ? (
+      default: function LoadedPage() {
+        React.useLayoutEffect(revealPage, []);
+        return classic ? (
           <ActivityRecords.Provider value={activities}>
             <Page />
           </ActivityRecords.Provider>
@@ -105,7 +110,8 @@ function activityPage(
           <WithTracks records={activities}>
             <Page />
           </WithTracks>
-        ),
+        );
+      },
     };
   });
 }
@@ -141,7 +147,7 @@ function LoadingStatus({ error }: { error?: unknown }) {
   if (error instanceof ActivityDownloadError)
     check.searchParams.set('file', error.url);
   return (
-    <main className="mx-auto mt-24 max-w-lg p-6">
+    <main className="mx-auto mt-24 max-w-lg p-6" data-loading="">
       <p role="status">
         {error ? '页面未能打开。' : '正在加载页面和运动记录…'}
       </p>
@@ -160,6 +166,7 @@ function LoadingStatus({ error }: { error?: unknown }) {
 
 function RouteError() {
   const error = useRouteError();
+  React.useLayoutEffect(revealPage, []);
   React.useEffect(() => {
     if (
       !(error instanceof TypeError) ||

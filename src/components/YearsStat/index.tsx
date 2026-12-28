@@ -44,7 +44,7 @@ const YearsStat = ({
         </p>
       </section>
       <hr />
-      {yearsArrayUpdate.map((yearItem) => (
+      {(import.meta.env.SSR ? [year] : yearsArrayUpdate).map((yearItem) => (
         <YearStat
           key={yearItem}
           year={yearItem}

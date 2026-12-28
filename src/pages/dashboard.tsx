@@ -254,92 +254,104 @@ const DashboardContent = () => {
                   filter="Run"
                   onSelectActivity={selectActivity}
                 />
-                <ContributionHeatmap
-                  key={filter}
-                  activities={filtered}
-                  year={year ?? Number(thisYear || new Date().getFullYear())}
-                  filter={filter}
-                  onSelectActivity={selectActivity}
-                />
-                <div
-                  className="flex flex-wrap gap-2"
-                  role="group"
-                  aria-label="活动类型"
-                >
-                  {['all', ...types].map((type) => (
-                    <button
-                      key={type}
-                      type="button"
-                      aria-pressed={filter === type}
-                      onClick={() =>
+                {!import.meta.env.SSR && (
+                  <>
+                    <ContributionHeatmap
+                      key={filter}
+                      activities={filtered}
+                      year={
+                        year ?? Number(thisYear || new Date().getFullYear())
+                      }
+                      filter={filter}
+                      onSelectActivity={selectActivity}
+                    />
+                    <div
+                      className="flex flex-wrap gap-2"
+                      role="group"
+                      aria-label="活动类型"
+                    >
+                      {['all', ...types].map((type) => (
+                        <button
+                          key={type}
+                          type="button"
+                          aria-pressed={filter === type}
+                          onClick={() =>
+                            update({
+                              type: type === 'all' ? null : type,
+                              province: null,
+                            })
+                          }
+                          className={`rounded-full px-3 py-1 text-xs ${filter === type ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
+                        >
+                          {type === 'all'
+                            ? t('all')
+                            : activityTypeLabel(type, locale)}
+                        </button>
+                      ))}
+                    </div>
+                    <ActivityLog
+                      activities={filtered}
+                      fiveKSeconds={fiveKSeconds}
+                      years={years.map(Number)}
+                      year={year}
+                      setYear={(value) =>
                         update({
-                          type: type === 'all' ? null : type,
+                          year: value === null ? null : String(value),
                           province: null,
                         })
                       }
-                      className={`rounded-full px-3 py-1 text-xs ${filter === type ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'bg-[var(--color-border)] text-[var(--color-muted)]'}`}
-                    >
-                      {type === 'all'
-                        ? t('all')
-                        : activityTypeLabel(type, locale)}
-                    </button>
-                  ))}
-                </div>
-                <ActivityLog
-                  activities={filtered}
-                  fiveKSeconds={fiveKSeconds}
-                  years={years.map(Number)}
-                  year={year}
-                  setYear={(value) =>
-                    update({
-                      year: value === null ? null : String(value),
-                      province: null,
-                    })
-                  }
-                  selectedActivity={selected}
-                  onSelectActivity={(activity) =>
-                    selectActivity(activity, false)
-                  }
-                  filter={filter}
-                />
+                      selectedActivity={selected}
+                      onSelectActivity={(activity) =>
+                        selectActivity(activity, false)
+                      }
+                      filter={filter}
+                    />
+                  </>
+                )}
               </div>
               <aside className="flex min-w-0 flex-col gap-6 overflow-hidden">
                 <ProfileCard activities={allExercise} filter={filter} />
-                <ChinaMap
-                  activities={filtered}
-                  filter={filter}
-                  selectedProvince={province}
-                  onSelectProvince={(value) => update({ province: value })}
-                />
-                <div ref={routeSection} className="scroll-mt-28">
-                  <RouteMap
-                    activities={provinceFiltered}
-                    selectedActivity={selected}
-                    onClearSelection={() => selectActivity(null)}
-                  />
-                </div>
-                {isRunning(filter) && (
-                  <RunningScatter
-                    activities={provinceFiltered}
-                    selectedActivity={selected}
-                    onSelectActivity={selectActivity}
-                  />
+                {!import.meta.env.SSR && (
+                  <>
+                    <ChinaMap
+                      activities={filtered}
+                      filter={filter}
+                      selectedProvince={province}
+                      onSelectProvince={(value) => update({ province: value })}
+                    />
+                    <div ref={routeSection} className="scroll-mt-28">
+                      <RouteMap
+                        activities={provinceFiltered}
+                        selectedActivity={selected}
+                        onClearSelection={() => selectActivity(null)}
+                      />
+                    </div>
+                    {isRunning(filter) && (
+                      <RunningScatter
+                        activities={provinceFiltered}
+                        selectedActivity={selected}
+                        onSelectActivity={selectActivity}
+                      />
+                    )}
+                    <PersonalBest
+                      activities={allExercise}
+                      onSelectActivity={selectActivity}
+                    />
+                  </>
                 )}
-                <PersonalBest
-                  activities={allExercise}
-                  onSelectActivity={selectActivity}
-                />
               </aside>
             </div>
           </main>
         )}
       </Suspense>
-      <footer className="border-t border-[var(--color-border)] py-6 text-center text-sm text-[var(--color-muted)]">
-        Neewii ·{' '}
-        <a href="https://github.com/yihong0618/running_page">
-          running_page 3.0
-        </a>
-      </footer>
+      {!import.meta.env.SSR && (
+        <footer className="border-t border-[var(--color-border)] py-6 text-center text-sm text-[var(--color-muted)]">
+          Neewii ·{' '}
+          <a href="https://github.com/yihong0618/running_page">
+            running_page 3.0
+          </a>
+        </footer>
+      )}
       {import.meta.env.VERCEL && <Analytics />}
     </div>
   );

@@ -38,6 +38,7 @@ const Index = () => {
   const { activities, thisYear } = useActivities();
   const themeChangeCounter = useThemeChangeCounter();
   const [initialYear] = useState(() => {
+    if (import.meta.env.SSR) return thisYear;
     const runId = Number(window.location.hash.replace('#run_', ''));
     return (
       activities
@@ -474,7 +475,7 @@ const Index = () => {
             <span className="whitespace-nowrap">Workouts Map</span>
           </a>
         </h1>
-        {(viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
+        {!import.meta.env.SSR && (viewState.zoom ?? 0) <= 3 && IS_CHINESE ? (
           <LocationStat
             changeYear={changeYear}
             changeCity={changeCity}
@@ -489,29 +490,31 @@ const Index = () => {
           />
         )}
       </div>
-      <div className="w-full lg:w-2/3" id="map-container">
-        {notice}
-        <RunMap
-          title={title}
-          viewState={viewState}
-          geoData={animatedGeoData}
-          setViewState={setViewState}
-          changeYear={changeMapYear}
-          thisYear={currentFilter.func === filterThroughYear ? year : ''}
-          animationTrigger={animationTrigger}
-        />
-        {year === 'Total' ? (
-          <SVGStat />
-        ) : (
-          <RunTable
-            runs={runs}
-            locateActivity={locateActivity}
-            setActivity={setActivity}
-            runIndex={runIndex}
-            setRunIndex={setRunIndex}
+      {!import.meta.env.SSR && (
+        <div className="w-full lg:w-2/3" id="map-container">
+          {notice}
+          <RunMap
+            title={title}
+            viewState={viewState}
+            geoData={animatedGeoData}
+            setViewState={setViewState}
+            changeYear={changeMapYear}
+            thisYear={currentFilter.func === filterThroughYear ? year : ''}
+            animationTrigger={animationTrigger}
           />
-        )}
-      </div>
+          {year === 'Total' ? (
+            <SVGStat />
+          ) : (
+            <RunTable
+              runs={runs}
+              locateActivity={locateActivity}
+              setActivity={setActivity}
+              runIndex={runIndex}
+              setRunIndex={setRunIndex}
+            />
+          )}
+        </div>
+      )}
       {/* Enable Audiences in Vercel Analytics: https://vercel.com/docs/concepts/analytics/audiences/quickstart */}
       {import.meta.env.VERCEL && <Analytics />}
     </Layout>

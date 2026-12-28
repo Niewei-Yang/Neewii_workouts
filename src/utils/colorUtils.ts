@@ -188,7 +188,7 @@ export const updateGithubSvgSpecialColors = updateSvgSpecialColors;
  * Initializes SVG color adjustments for both GitHub and Grid SVGs
  * Call this function when the page loads or when theme changes
  */
-export const initSvgColorAdjustments = (): void => {
+export const initSvgColorAdjustments = () => {
   // Apply initial adjustments
   updateSvgSpecialColors();
 
@@ -209,6 +209,7 @@ export const initSvgColorAdjustments = (): void => {
     attributes: true,
     attributeFilter: ['data-theme'],
   });
+  return () => observer.disconnect();
 };
 
 /**

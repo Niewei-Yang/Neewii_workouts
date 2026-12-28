@@ -20,10 +20,17 @@
     />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Workouts Page</title>
+    <style>
+      #home-preview + #root [data-loading] {
+        display: none;
+      }
+    </style>
   </head>
   <body>
+    <!-- home-preview -->
     <div id="root">
       <main
+        data-loading
         lang="zh-CN"
         style="
           max-width: 32rem;
@@ -80,12 +87,57 @@
                 return;
               }
             } catch {}
+            document.getElementById('home-preview')?.remove();
             message.textContent =
               '页面启动失败，请重新加载或检查页面资源连接。';
           }
         },
         true
       );
+    </script>
+    <script>
+      (function (styles) {
+        if (!styles || location.hash || location.search) return;
+        const path = location.pathname
+          .slice('%BASE_URL%'.length)
+          .replace(/\/$/, '');
+        if (path && path !== 'classic' && path !== 'dashboard') return;
+        const read = (key) => {
+          try {
+            return localStorage.getItem(key);
+          } catch {}
+        };
+        const view =
+          path ||
+          (read('workouts-home-view') === 'dashboard'
+            ? 'dashboard'
+            : 'classic');
+        const lang = read('dashboard-locale') === 'en' ? 'en' : 'zh';
+        const theme = read('theme') === 'light' ? 'light' : 'dark';
+        const id = view === 'classic' ? view : view + '-' + lang;
+        const template = document.getElementById('home-' + id + '-' + theme);
+        if (!template) return;
+        document.documentElement.dataset.theme = theme;
+        for (const href of styles[view]) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = href;
+          link.crossOrigin = '';
+          link.onerror = () => link.remove();
+          document.head.append(link);
+        }
+        const preview = document.createElement('div');
+        preview.id = 'home-preview';
+        preview.inert = true;
+        preview.append(template.content);
+        const root = document.getElementById('root');
+        root.before(preview);
+        // Keep retry and diagnostics accessible even if the entry script fails.
+        setTimeout(() => preview.remove(), 8000);
+      })(/* home-styles */ null);
+      document
+        .querySelectorAll('template[id^="home-"]')
+        .forEach((node) => node.remove());
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

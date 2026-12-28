@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react';
 import viteTsconfigPaths from 'vite-tsconfig-paths';
 import svgr from 'vite-plugin-svgr';
 import tailwindcss from '@tailwindcss/vite';
+import { homePreview } from './plugins/homePreview';
 import { offline } from './plugins/offline';
 import { activityChunks } from './plugins/activityChunks';
 import { footprints } from './plugins/footprints';
@@ -24,6 +25,7 @@ export default defineConfig({
   plugins: [
     activityChunks(),
     footprints(),
+    homePreview(),
     offline(),
     react(),
     tailwindcss(),

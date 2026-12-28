@@ -1,11 +1,5 @@
-import {
-  lazy,
-  Suspense,
-  useRef,
-  useState,
-  useEffect,
-  type MouseEvent,
-} from 'react';
+import { useNearViewport } from '@/hooks/useNearViewport';
+import { lazy, Suspense, type MouseEvent } from 'react';
 import Stat from '@/components/Stat';
 import WorkoutStat from '@/components/WorkoutStat';
 import useActivities from '@/hooks/useActivities';
@@ -33,25 +27,7 @@ const YearStat = ({
   let { activities: runs, years } = useActivities();
   useThemeChangeCounter();
   // Avoid fetching a decade of heatmaps on the first screen.
-  const container = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    if (!container.current || !('IntersectionObserver' in window)) {
-      setVisible(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '250px' }
-    );
-    observer.observe(container.current);
-    return () => observer.disconnect();
-  }, []);
+  const { container, visible } = useNearViewport();
   // lazy Component
   const YearSVG = lazy(() => loadSvgComponent(yearStats, `./year_${year}.svg`));
   const yearGithubPath = `./github_${year}.svg`;

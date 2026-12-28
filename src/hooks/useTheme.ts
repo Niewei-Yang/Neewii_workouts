@@ -1,4 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from 'react';
 export type Theme = 'light' | 'dark';
 
 // Custom event name for theme changes
@@ -38,14 +44,13 @@ export const useMapTheme = () => {
   return mapTheme;
 };
 
-/**
- * Main theme hook for the application
- * @returns Object with current theme and function to change theme
- */
+export const PreviewTheme = createContext<Theme>('dark');
+
 export const useTheme = () => {
+  const previewTheme = useContext(PreviewTheme);
   // Initialize theme from localStorage or default to dark
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'dark';
+    if (typeof window === 'undefined') return previewTheme;
     return (localStorage.getItem('theme') as Theme) || 'dark';
   });
 
