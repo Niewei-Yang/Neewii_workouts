@@ -219,9 +219,7 @@ const DashboardContent = () => {
             >
               NEEWII<span className="text-[var(--color-run)]">.</span>PAGE
             </Link>
-            {import.meta.env.DEV && years.includes(String(REPORT_YEAR)) && (
-              <YearInReviewLink />
-            )}
+            {years.includes(String(REPORT_YEAR)) && <YearInReviewLink />}
           </div>
           <nav
             className="flex flex-wrap items-center gap-3 sm:gap-6"

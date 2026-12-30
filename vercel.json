@@ -19,7 +19,7 @@
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },
     {
-      "source": "/(index[.]html|sw[.]js|classic|dashboard|summary|classic/summary|dashboard/.*)",
+      "source": "/(index[.]html|sw[.]js|classic|dashboard|summary|classic/summary|dashboard/.*|year-in-review/.*)",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     }
   ],
