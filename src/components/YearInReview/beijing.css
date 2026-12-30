@@ -1,0 +1,69 @@
+.yr [data-page='BEIJING'] {
+  --accent: var(--lime);
+  & .yr-switch {
+    display: flex;
+    gap: 1cqw;
+    background: #ffffff0c;
+    padding: 1cqw;
+    border-radius: 3cqw;
+    & button {
+      flex: 1;
+      font-size: 3.6cqw;
+      padding: 1cqh 0;
+      color: #afc7df;
+      border-radius: 2cqw;
+      font-weight: bold;
+    }
+    & [aria-pressed='true'] {
+      background: var(--accent);
+      color: #091624;
+    }
+  }
+  & .yr-beijing {
+    position: relative;
+    width: min(100cqw, 61cqh);
+    height: 56cqh;
+    flex-shrink: 0;
+    align-self: center;
+    border-radius: 0;
+    overflow: hidden;
+    background: #162536;
+    & img,
+    & canvas {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 100%;
+      width: auto;
+      max-width: none;
+    }
+    & .yr-paths[data-current='true'] canvas:first-child,
+    & .yr-paths[data-current='false'] canvas:last-child {
+      visibility: hidden;
+    }
+  }
+  & .yr-map-credit {
+    color: #9aafc4;
+    font-size: max(10px, 1.3cqh);
+    letter-spacing: 0;
+    text-align: center;
+    line-height: 1.3;
+    & a {
+      color: inherit;
+    }
+  }
+
+  /* Reserve the taller caption so switching years cannot shift the map. */
+  & .yr-counts {
+    font-size: inherit;
+    display: grid;
+    align-items: center;
+    & > span {
+      grid-area: 1/1;
+    }
+    & > [aria-hidden='true'] {
+      visibility: hidden;
+    }
+  }
+}

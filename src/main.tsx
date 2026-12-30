@@ -117,6 +117,9 @@ function activityPage(
 }
 
 const Classic = activityPage(() => import('./pages'), true);
+const Review = import.meta.env.DEV
+  ? activityPage(() => import('./components/YearInReview'), true)
+  : null;
 const Summary = activityPage(() => import('./pages/total'));
 const Dashboard = activityPage(() => import('./pages/dashboard'));
 const NotFound = lazy(() => import('./pages/404'));
@@ -199,6 +202,9 @@ const routes = createBrowserRouter(
       errorElement: <RouteError />,
       children: [
         { index: true, element: <PreferredPage /> },
+        ...(Review
+          ? [{ path: 'year-in-review/:year', element: <Review /> }]
+          : []),
         { path: 'classic', element: <Classic /> },
         { path: 'dashboard/:section?', element: <Dashboard /> },
         { path: 'summary', element: <PreferredPage summary /> },

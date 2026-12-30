@@ -13,6 +13,7 @@ import { useHomeView } from '@/hooks/useHomeView';
 import { useTheme } from '@/hooks/useTheme';
 import { isActivityExcludedFromTotals, type Activity } from '@/utils/utils';
 import HomeViewSwitch from '@/components/HomeViewSwitch';
+import { REPORT_PATH, REPORT_YEAR } from '@/components/YearInReview/edition';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import { extractProvince } from '@/components/Dashboard/hooks/useActivities';
 import { StatsCards } from '@/components/Dashboard/components/StatsCards';
@@ -43,6 +44,61 @@ const SummaryPage = lazy(() =>
     default: module.SummaryPage,
   }))
 );
+
+function YearInReviewLink() {
+  const location = useLocation();
+  const { locale } = useLocale();
+  return (
+    <Link
+      className="review-link"
+      to={REPORT_PATH}
+      state={{
+        returnTo: location.pathname + location.search + location.hash,
+      }}
+    >
+      <svg
+        className="review-route"
+        viewBox="0 0 36 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M4 18 12 7Q14 4 15 8L16 14Q17 18 20 15L29 6"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <circle cx="4" cy="18" r="2.5" fill="currentColor" />
+        <circle
+          cx="29"
+          cy="6"
+          r="3"
+          stroke="currentColor"
+          strokeWidth="2"
+          fill="#ceff00"
+        />
+      </svg>
+      <strong>{REPORT_YEAR}</strong>
+      {locale === 'zh' ? '年度回顾' : 'Year in review'}
+      <svg
+        className="review-arrow"
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M3 13 13 3M4 3H13V12"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </Link>
+  );
+}
 
 const DashboardContent = () => {
   useHomeView('dashboard');
@@ -156,9 +212,17 @@ const DashboardContent = () => {
       </Helmet>
       <header className="bg-[var(--color-bg)]/70 sticky top-0 z-50 border-b border-[var(--color-border)] backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/dashboard" className="text-xl font-bold">
-            NEEWII<span className="text-[var(--color-run)]">.</span>PAGE
-          </Link>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <Link
+              to="/dashboard"
+              className="text-xl font-bold max-[375px]:text-lg"
+            >
+              NEEWII<span className="text-[var(--color-run)]">.</span>PAGE
+            </Link>
+            {import.meta.env.DEV && years.includes(String(REPORT_YEAR)) && (
+              <YearInReviewLink />
+            )}
+          </div>
           <nav
             className="flex flex-wrap items-center gap-3 sm:gap-6"
             aria-label="主导航"

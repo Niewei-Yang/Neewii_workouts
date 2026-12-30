@@ -51,6 +51,63 @@
 .running-dashboard header button {
   white-space: nowrap;
 }
+.running-dashboard .review-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid #ceff004d;
+  border-radius: 999px;
+  background: #20221c;
+  color: #fafafa;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 180ms,
+    background-color 180ms;
+}
+.running-dashboard .review-route {
+  width: 38px;
+  height: 26px;
+  padding: 2px;
+  border-radius: 20px 6px 16px 20px;
+  background: #ceff00;
+  color: #171717;
+}
+.running-dashboard .review-link strong {
+  color: #ceff00;
+  font-size: 15px;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+.running-dashboard .review-arrow {
+  color: #ceff00;
+  transition: transform 180ms;
+}
+.running-dashboard .review-link:is(:hover, :focus-visible) {
+  border-color: #ceff00;
+  background: #303524;
+}
+.running-dashboard .review-link:is(:hover, :focus-visible) .review-arrow {
+  transform: translate(1px, -1px);
+}
+@media (min-width: 640px) {
+  .running-dashboard .review-link {
+    gap: 8px;
+    padding-right: 12px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  .running-dashboard .review-link {
+    padding-inline: 10px;
+  }
+  .running-dashboard .review-route {
+    display: none;
+  }
+}
 .running-dashboard .heatmap-card,
 .running-dashboard .activity-log-card {
   container-type: inline-size;

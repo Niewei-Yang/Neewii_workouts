@@ -1,0 +1,654 @@
+import { TYPE_PALETTES } from '../Dashboard/utils/heatmap';
+import { activityTypeLabel } from '../Dashboard/utils/activityTypes';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { REPORT_YEAR, REPORT_PATH } from './edition';
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import { useActivityRecords } from '@/hooks/useActivityRecords';
+import { type Activity, isActivityExcludedFromTotals } from '@/utils/utils';
+import { monthDay, review, date, fmt, km, type Report } from './review';
+import './review.css';
+import './stories.css';
+
+import { Track } from './Track';
+import { coverRoute } from './coverRoute';
+import { personalBests } from '../Dashboard/utils/personalBests';
+import {
+  Breakdown,
+  Elevation,
+  Transition,
+  Running,
+  Best,
+  Weather,
+  Snack,
+  Puncture,
+} from './stories';
+import { Beijing, prepareBeijing } from './Beijing';
+import { Recap } from './Recap';
+const pad = (n: number) => String(n).padStart(2, '0');
+
+function Counter({ value }: { value: number }) {
+  const [n, set] = useState(() =>
+    matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0
+  );
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    let frame: number;
+    function tick(now: number) {
+      const t = Math.max(0, Math.min(1, (now - start) / 950));
+      set(value * (1 - (1 - t) ** 4));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    tick(start);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <>{fmt(n)}</>;
+}
+
+function Cover({ r }: { r: Report }) {
+  const route = useMemo(() => coverRoute(r), [r]);
+  return (
+    <>
+      <div className="yr-title">
+        <h1>{r.year}</h1>
+        <h2>{r.echo ? '十年后' : '我的运动日历'}</h2>
+        <p>
+          年度运动报告 <span> / </span> 01.01 —{' '}
+          {r.end.slice(5).replace('-', '.')}
+        </p>
+      </div>
+      {route && (
+        <figure className="yr-hero">
+          <svg
+            viewBox="0 0 100 100"
+            role="img"
+            aria-label={route.item.name + '的轨迹'}
+          >
+            {route.relief && (
+              <image href={route.relief} width="100" height="100" />
+            )}
+            <path d={route.path} className="yr-shadow" />
+            <path d={route.path} pathLength="1" className="yr-line" />
+            <circle
+              cx={route.x}
+              cy={route.y}
+              r="1.35"
+              fill="#171717"
+              stroke="#ceff00"
+              strokeWidth=".55"
+            />
+            <circle cx={route.x} cy={route.y} r=".48" fill="white" />
+          </svg>
+          <figcaption>
+            <small>
+              {date(route.item)} ·{' '}
+              {route.item === r.longest ? '最长骑行' : '年度轨迹'}
+            </small>
+            <strong>{route.item.name}</strong>
+            <span>{(route.item.distance / 1000).toFixed(1)} km</span>
+          </figcaption>
+        </figure>
+      )}
+    </>
+  );
+}
+
+function Totals({ r }: { r: Report }) {
+  const last = km(
+    r.history.filter(
+      (i) =>
+        !isActivityExcludedFromTotals(i.type) &&
+        i.start_date_local.startsWith(r.year - 1 + '-') &&
+        i.start_date_local.slice(5, 10) <= r.end.slice(5)
+    )
+  );
+  const delta = Math.round(r.km - last);
+  return (
+    <>
+      <h2>{monthDay(r.items[0])}，开张</h2>
+      <div className="yr-total">
+        <p>累计运动距离</p>
+        <strong>
+          <Counter value={r.km} />
+        </strong>{' '}
+        km
+      </div>
+      <svg
+        className="yr-year-grid"
+        viewBox={'0 0 ' + r.weeks * 10 + ' 70'}
+        role="img"
+        aria-label={r.days.size + ' 天的运动足迹'}
+      >
+        {r.heatmap.map((day) => (
+          <rect
+            key={day.date}
+            x={day.x * 10}
+            y={day.y * 10}
+            width="8"
+            height="8"
+            rx="2"
+            fill={day.color}
+          >
+            <title>
+              {day.date} · {day.count} 次运动
+            </title>
+          </rect>
+        ))}
+      </svg>
+      <div className="yr-stats">
+        {[
+          [r.days.size, '天', '有运动记录'],
+          [r.count, '次', '运动次数'],
+          [r.hours, '小时', '运动时长'],
+          [r.climb, '米', '累计爬升'],
+        ].map(([v, u, label]) => (
+          <div key={label}>
+            <b>{fmt(Number(v))}</b> {u}
+            <p>{label}</p>
+          </div>
+        ))}
+      </div>
+      <p>
+        {last > 0 && delta !== 0 && (
+          <>
+            比上年同期{delta > 0 ? '多' : '少'}{' '}
+            <b>{fmt(Math.abs(delta))} 公里</b>。<br />
+          </>
+        )}
+        {r.items[0].distance > 0 ? (
+          <>
+            开年那次「{r.items[0].name}」，
+            {r.items[0].distance < 1000
+              ? Math.round(r.items[0].distance) + ' 米'
+              : (r.items[0].distance / 1000).toFixed(1) + ' 公里'}
+            。
+          </>
+        ) : (
+          <>开年第一项是「{r.items[0].name}」。</>
+        )}
+      </p>
+    </>
+  );
+}
+
+function Calendar({ r }: { r: Report }) {
+  const next =
+    r.gap && r.items.find((i) => i.start_date_local.slice(0, 10) > r.gap!);
+  return (
+    <>
+      <h2>{r.gap ? '空的那一格' : '运动日历'}</h2>
+      <p>
+        {r.gap ? (
+          <>
+            连续运动了 <b>{r.longestRun} 天</b>，歇了一天。
+            <br />
+            再往后数，刚好又是 <b>{r.longestRun} 天</b>。
+          </>
+        ) : (
+          <>最长连续记录 {r.longestRun} 天</>
+        )}
+      </p>
+      <div className="yr-key">
+        {Object.entries(TYPE_PALETTES)
+          .filter(([type]) =>
+            r.heatmap.some((day) => day.count && day.type === type)
+          )
+          .map(([type, colors]) => (
+            <span key={type}>
+              <span>
+                {colors.map((color) => (
+                  <i key={color} style={{ backgroundColor: color }} />
+                ))}
+              </span>
+              {activityTypeLabel(type, 'zh')}
+            </span>
+          ))}
+      </div>
+      <div className="yr-calendar" aria-label={r.days.size + '天有运动记录'}>
+        {Array.from({ length: 12 }, (_, i) => {
+          const dates = r.heatmap.filter(
+            (day) => day.date.slice(5, 7) === pad(i + 1)
+          );
+          return (
+            <div key={i}>
+              <small>{pad(i + 1)} 月</small>
+              <div>
+                {dates.map(({ date, count, type, color, y }, j) => (
+                  <i
+                    key={date}
+                    title={
+                      date +
+                      (count
+                        ? ' · ' +
+                          activityTypeLabel(type, 'zh') +
+                          ' · ' +
+                          count +
+                          ' 次运动'
+                        : '')
+                    }
+                    className={date === r.gap ? 'gap' : count ? 'active' : ''}
+                    style={{
+                      backgroundColor: color,
+                      gridColumnStart: j ? undefined : y + 1,
+                      animationDelay: i * 45 + 'ms',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <p>
+        {r.gap ? (
+          <>
+            {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))} 日
+            {r.gapTrip ? <>，开车{r.gapTrip}。</> : '，日历上空了一格。'}
+            {next && (
+              <>
+                <br />
+                隔天的「{next.name}」
+                {next.distance > 0
+                  ? '，' + (next.distance / 1000).toFixed(1) + ' 公里。'
+                  : '。'}
+              </>
+            )}
+          </>
+        ) : (
+          <>一年里，我运动了 {r.days.size} 天。</>
+        )}
+      </p>
+    </>
+  );
+}
+
+function Rides({ r }: { r: Report }) {
+  const [selected, select] = useState(r.centuries[0] || r.longest);
+  const tracks = r.centuries.length
+    ? r.centuries
+    : [...r.rides].sort((a, b) => b.distance - a.distance).slice(0, 18);
+  return (
+    <>
+      <h2>
+        {r.centuries[0]?.name.includes('洱海')
+          ? '从洱海开始'
+          : r.centuries.length
+            ? '百公里骑行'
+            : '最远的一骑'}
+      </h2>
+      <p>
+        全年骑行 <b>{fmt(r.rideKm)} 公里</b>，共 {r.rides.length} 次。
+        <br />
+        {r.centuries.length ? (
+          <>
+            <b>{r.centuries.length} 次</b>过百。
+            {r.centuries[0].name.includes('洱海') ? (
+              <>第一趟，沿着洱海骑了一圈。</>
+            ) : (
+              <>
+                第一次是 {monthDay(r.centuries[0])} 的「{r.centuries[0].name}
+                」。
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            最远的一次，骑了{' '}
+            <b>{((r.longest?.distance ?? 0) / 1000).toFixed(1)} 公里</b>。
+          </>
+        )}
+      </p>
+      <div className="yr-wall">
+        {tracks.map((i) => (
+          <button
+            type="button"
+            key={i.run_id}
+            aria-pressed={selected === i}
+            onClick={() => select(i)}
+            title={i.name}
+            aria-label={
+              i.name + '，' + (i.distance / 1000).toFixed(1) + ' 公里'
+            }
+          >
+            <Track item={i} />
+            <span>{(i.distance / 1000).toFixed(1)}</span>
+          </button>
+        ))}
+      </div>
+      {selected && (
+        <div aria-live="polite">
+          <small>
+            {selected.start_date_local.slice(5, 10).replace('-', '.')} /{' '}
+            {(selected.distance / 1000).toFixed(1)} KM
+          </small>
+          <p>
+            {selected.name} · {selected.moving_time.split('.')[0]}
+            {selected === r.longest ? ' · 全年最远' : ''}
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
+// Keep street or campus names but omit building and house numbers.
+function startPlace(item: Activity) {
+  const parts =
+    item.location_country?.split(/[,，]/).map((s) => s.trim()) ?? [];
+  const city = parts.findLast((s) => s.endsWith('市'))?.replace(/市$/, '');
+  const district = parts.find((s) => /[区县]$/.test(s));
+  const street = parts
+    .find((s) => /大学|校区|街|路|大道/.test(s))
+    ?.replace(/\d+号.*/, '')
+    .replace('北京航空航天大学（沙河校区）', '北航沙河校区');
+  return [city, street || district].filter(Boolean).join(' · ');
+}
+
+function Finale({ r }: { r: Report }) {
+  const last = r.longest || r.items[r.items.length - 1];
+  const year = Number(r.first.start_date_local.slice(0, 4));
+  return (
+    <>
+      <h2>{r.echo ? '又是 ' + Math.floor(r.first.distance) : '第一条记录'}</h2>
+      {[r.first, last].map(
+        (i, j) =>
+          i && (
+            <div className="yr-memory" key={j}>
+              <Track item={i} />
+              <div>
+                <time
+                  dateTime={i.start_date_local.slice(0, 19).replace(' ', 'T')}
+                >
+                  {i.start_date_local.slice(0, 10).replaceAll('-', '.')}{' '}
+                  {i.start_date_local.slice(11, 19)}
+                </time>
+                <p className="yr-start-place">{startPlace(i)}</p>
+                <div>
+                  <b>{(i.distance / (j ? 1000 : 1)).toFixed(1)}</b>{' '}
+                  {j ? 'km' : 'm'}
+                </div>
+                <p>{i.name}</p>
+              </div>
+            </div>
+          )
+      )}
+      <p>
+        {r.echo ? (
+          <>
+            十年前那趟「{r.first.name}」，跑了 {r.first.distance.toFixed(1)}{' '}
+            米。
+            <br />
+            翻回今年的封面，码表上是 {(last.distance / 1000).toFixed(1)}
+            。这回是公里。
+          </>
+        ) : (
+          <>
+            我从 {year} 年的「{r.first.name}」开始记。
+            <br />
+            {r.longest ? '今年骑得最远的那次，' : '今年最近这条，'}叫「
+            {last.name}」。
+          </>
+        )}
+      </p>
+    </>
+  );
+}
+const pages = [
+  { Page: Cover, label: '封面', chapter: 'YEAR IN MOTION' },
+  { Page: Totals, label: '这一年', chapter: 'OVERVIEW' },
+  { Page: Calendar, label: '运动日历', chapter: 'CONSISTENCY' },
+  { Page: Breakdown, label: '时间分配', chapter: 'BREAKDOWN' },
+  { Page: Rides, label: '骑行轨迹', chapter: 'CYCLING' },
+  { Page: Elevation, label: '骑行爬升', chapter: 'ELEVATION' },
+  { Page: Transition, label: '骑行与跑步', chapter: 'TRANSITION' },
+  { Page: Running, label: '路跑里程', chapter: 'RUNNING' },
+  { Page: Best, label: '年度最佳', chapter: 'PERSONAL BEST' },
+  { Page: Weather, label: '冷暖之间', chapter: 'WEATHER' },
+  { Page: Snack, label: '骑行的动力', chapter: 'SIDE TRIPS' },
+  { Page: Puncture, label: '爆胎那天', chapter: 'TRAVEL' },
+  { Page: Beijing, label: '探索更多的北京', chapter: 'BEIJING' },
+  { Page: Finale, label: '回到起点', chapter: 'A DECADE' },
+  { Page: Recap, label: '年度海报', chapter: 'RECAP' },
+];
+
+function chapters(r: Report) {
+  const best = personalBests(r.runs);
+  return pages.filter(({ Page }) => {
+    if (Page === Rides) return r.rides.length > 0;
+    if (Page === Elevation) return !!r.mountain;
+    if (Page === Transition) return r.rides.length && r.runs.length;
+    if (Page === Running) return r.road.length > 0;
+    if (Page === Best)
+      return best.some((b) => b.activity && ['5K', '10K'].includes(b.key));
+    if (Page === Weather) return r.hot.length > 0 && r.cold.length > 0;
+    if (Page === Snack) return r.snacks.length || r.centuries.length;
+    if (Page === Puncture) return !!r.punctureRide;
+    if (Page === Beijing)
+      return r.history.some(
+        (i) =>
+          i.type === 'Ride' &&
+          i.summary_polyline &&
+          i.start_date_local.startsWith(r.year + '-')
+      );
+    if (Page === Finale) return r.first !== (r.longest || r.items.at(-1));
+    return true;
+  });
+}
+
+export default function YearInReview() {
+  const records = useActivityRecords();
+  const { year } = useParams();
+  const { hash } = useLocation();
+  const r = useMemo(() => review(records, REPORT_YEAR), [records]);
+  if (year !== String(REPORT_YEAR))
+    return <Navigate to={{ pathname: REPORT_PATH, hash }} replace />;
+  if (!r)
+    return (
+      <main className="yr yr-empty">
+        <p>{REPORT_YEAR} 年还没有运动记录。</p>
+        <Link to="/dashboard/summary">返回运动统计</Link>
+      </main>
+    );
+  return <Reader r={r} />;
+}
+
+function Reader({ r }: { r: Report }) {
+  const pages = useMemo(() => chapters(r), [r]);
+  const navigate = useNavigate();
+  const menu = useRef<HTMLDialogElement>(null);
+  const { hash, state } = useLocation();
+  const returnTo =
+    typeof state?.returnTo === 'string' &&
+    /^\/dashboard(?:[/?#]|$)/.test(state.returnTo)
+      ? state.returnTo
+      : '/dashboard';
+  const slug = (chapter: string) => chapter.toLowerCase().replaceAll(' ', '-');
+  const index = Math.max(
+    0,
+    pages.findIndex((p) => slug(p.chapter) === hash.slice(1))
+  );
+  const go = useCallback(
+    (i: number) => {
+      const next = Math.max(0, Math.min(pages.length - 1, i));
+      navigate(
+        { hash: next ? '#' + slug(pages[next].chapter) : '' },
+        { replace: true, state }
+      );
+    },
+    [navigate, pages, state]
+  );
+  useEffect(() => {
+    if (pages[index + 1]?.Page === Beijing) void prepareBeijing(r);
+  }, [index, r, pages]);
+  useEffect(() => {
+    const old = document.title;
+    document.title = r.year + ' 年度运动报告 · NEEWII.PAGE';
+    return () => {
+      document.title = old;
+    };
+  }, [r.year]);
+  const lastWheel = useRef(-Infinity);
+  const start = useRef(0);
+  useEffect(() => {
+    const step = (n: number) => go(index + n);
+    function wheel(e: WheelEvent) {
+      if (menu.current?.open || e.ctrlKey || Math.abs(e.deltaY) < 8) return;
+      const wall = (e.target as Element)?.closest?.('.yr-wall');
+      if (
+        wall &&
+        (e.deltaY > 0
+          ? wall.scrollTop + wall.clientHeight < wall.scrollHeight - 1
+          : wall.scrollTop > 0)
+      )
+        return;
+      e.preventDefault();
+      if (performance.now() - lastWheel.current > 650) {
+        step(Math.sign(e.deltaY));
+        lastWheel.current = performance.now();
+      }
+    }
+    function key(e: KeyboardEvent) {
+      if (menu.current?.open || e.target instanceof HTMLInputElement) return;
+      if (e.key === 'Home') go(0);
+      if (e.key === 'End') go(pages.length - 1);
+      if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) step(1);
+      if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) step(-1);
+    }
+    window.addEventListener('wheel', wheel, { passive: false });
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('wheel', wheel);
+      window.removeEventListener('keydown', key);
+    };
+  }, [go, index, pages]);
+  const { Page, chapter } = pages[index];
+
+  return (
+    <main className="yr" lang="zh-CN">
+      <div className="yr-bar">
+        <Link to="/dashboard" className="yr-logo">
+          NEEWII<span>.</span>PAGE
+        </Link>
+        <button
+          onClick={() => menu.current?.showModal()}
+          aria-haspopup="dialog"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            width="17"
+            height="17"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden="true"
+          >
+            <path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11" />
+          </svg>
+          目录
+        </button>
+        <Link
+          to={returnTo}
+          replace
+          aria-label="关闭年度回顾"
+          title="关闭年度回顾"
+        >
+          ×
+        </Link>
+      </div>
+      <dialog
+        ref={menu}
+        aria-label="年度报告目录"
+        onClick={(e) => {
+          if (e.target === menu.current) menu.current.close();
+        }}
+      >
+        <div>
+          <div className="yr-menu-title">
+            {r.year} 年度运动报告
+            <button aria-label="关闭目录" onClick={() => menu.current?.close()}>
+              ×
+            </button>
+          </div>
+          {pages.map(({ label }, i) => (
+            <button
+              key={label}
+              aria-current={i === index ? 'step' : undefined}
+              onClick={() => {
+                menu.current?.close();
+                go(i);
+              }}
+            >
+              <span>{pad(i + 1)}</span>
+              {label}
+            </button>
+          ))}
+        </div>
+      </dialog>
+      <section
+        data-page={chapter}
+        onTouchStart={(e) => {
+          start.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if ((e.target as Element).closest('input')) return;
+          const dy = start.current - e.changedTouches[0].clientY;
+          const wall = (e.target as Element).closest('.yr-wall');
+          if (wall && wall.scrollHeight > wall.clientHeight + 1) return;
+          if (Math.abs(dy) > 45)
+            go(Math.max(0, Math.min(pages.length - 1, index + Math.sign(dy))));
+        }}
+      >
+        <header>
+          <nav aria-label="报告进度">
+            {pages.map(({ label }, i) => (
+              <button
+                type="button"
+                key={label}
+                title={label}
+                aria-label={label}
+                data-read={i < index}
+                aria-current={i === index ? 'step' : undefined}
+                onClick={() => go(i)}
+              />
+            ))}
+          </nav>
+          <small lang="en">
+            {Page === Finale &&
+            r.year - Number(r.first.start_date_local.slice(0, 4)) !== 10
+              ? 'LOOKING BACK'
+              : Page === Puncture
+                ? 'FLAT TIRE'
+                : chapter}
+          </small>
+          <span aria-live="polite">
+            <span className="sr-only">{pages[index].label}</span>
+            {pad(index + 1)} / {pad(pages.length)}
+          </span>
+        </header>
+        <article key={index} aria-label={pages[index].label}>
+          <Page r={r} />
+        </article>
+        <footer>
+          {index > 0 && (
+            <button type="button" onClick={() => go(index - 1)}>
+              ← 上一页
+            </button>
+          )}
+          <button type="button" onClick={() => go((index + 1) % pages.length)}>
+            {index === 0
+              ? '开始回顾 →'
+              : index === pages.length - 1
+                ? '再看一次 ↻'
+                : '下一页 →'}
+          </button>
+        </footer>
+      </section>
+    </main>
+  );
+}
