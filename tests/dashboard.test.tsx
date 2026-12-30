@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import test from 'node:test';
 import './footprints.test';
 import { readFileSync } from 'node:fs';
@@ -40,6 +41,7 @@ import {
   buildYearGrid,
 } from '../src/components/Dashboard/components/ContributionHeatmap';
 import { SummaryPage } from '../src/components/Dashboard/components/SummaryPage';
+import { review } from '../src/components/YearInReview/review';
 import { AVATAR, HEATMAP_AUTHOR } from '../src/components/Dashboard/config';
 import { ActivityLog } from '../src/components/Dashboard/components/ActivityLog';
 import { RaceSplits } from '../src/components/Dashboard/components/RaceSplits';
@@ -922,6 +924,34 @@ const activity = (extra: Partial<Activity> = {}): Activity => ({
   ...extra,
 });
 
+test('year in review assigns each 1,000 km to the ride that reached it in local date order', () => {
+  const ride = (run_id: number, day: string, distance: number) =>
+    activity({
+      run_id,
+      type: 'Ride',
+      start_date_local: day + ' 08:00:00',
+      distance,
+    });
+  const result = review(
+    [
+      ride(5, '2026-10-22', 40000),
+      ride(2, '2026-03-01', 999999.9),
+      ride(1, '2025-12-31', 150000),
+      activity({ start_date_local: '2026-03-02 12:00:00', distance: 5000 }),
+      ride(3, '2026-03-03', 0.1),
+      ride(4, '2026-10-21', 970000),
+    ],
+    2026
+  );
+  assert.deepEqual(
+    result?.rideMilestones.map(({ km, ride }) => [km, ride.run_id]),
+    [
+      [1000, 3],
+      [2000, 5],
+    ]
+  );
+});
+
 test('running scatter converts units and skips invalid or non-running records', () => {
   const run = activity({ average_speed: 1000 / 305, average_heartrate: 152 });
   const trail = activity({ ...run, run_id: 2, type: 'Trail Run' });
@@ -1458,7 +1488,7 @@ test('transport filters show only matching dates, distance, totals and labels', 
     assert.ok(markup.includes(`${labels[index]}热力图`));
     assert.ok(markup.includes(`${dates[index]}: 123.4 km`));
     assert.equal(
-      markup.match(/class="heatmap-day[^>]*title="[^\"]* km"/g)?.length,
+      markup.match(/class="heatmap-day[^>]*title="[^"]* km"/g)?.length,
       1
     );
     dates

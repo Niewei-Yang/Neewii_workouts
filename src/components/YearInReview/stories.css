@@ -115,7 +115,7 @@
       .yr-stats,
       .yr-calendar,
       .yr-ring,
-      .yr-wall,
+      .yr-collection,
       .yr-plot,
       .yr-map,
       .yr-poster,
@@ -133,6 +133,9 @@
     max-height: none;
     width: 55%;
     left: 45%;
+  }
+  .yr [data-page='SIDE TRIPS'] article {
+    gap: min(3cqh, 1.1em);
   }
   .yr article > .yr-hero figcaption {
     width: 74%;
@@ -302,12 +305,24 @@
   .yr .yr-calendar div div {
     gap: 2px;
   }
-  .yr .yr-wall {
-    grid-auto-rows: 7.4cqh;
-    max-height: 47cqh;
-  }
   .yr .yr-wall span {
-    font-size: 0.73em;
+    font-size: 0.79em;
+  }
+  .yr .yr-wall {
+    grid-auto-rows: 5.1cqh;
+    max-height: 34cqh;
+  }
+  .yr .yr-ride-log td {
+    height: 4.1cqh;
+  }
+  .yr [data-page='CYCLING'] .yr-ride-log td {
+    height: 3.5cqh;
+  }
+  .yr .yr-collection {
+    gap: 0.6cqh;
+  }
+  .yr [data-page='SIDE TRIPS'] .yr-map {
+    height: 26cqh;
   }
   .yr .yr-memory {
     gap: 4cqw;
@@ -339,9 +354,6 @@
   }
   .yr article .yr-beijing {
     height: 54cqh;
-  }
-  .yr .yr-wall {
-    grid-auto-rows: 6.8cqh;
   }
 }
 .yr .yr-bar button {
@@ -521,6 +533,12 @@
   }
 }
 @media (orientation: landscape) and (max-height: 550px) {
+  .yr .yr-wall {
+    grid-auto-rows: 8.6cqh;
+  }
+  .yr [data-page='SIDE TRIPS'] article {
+    gap: 1.8cqh;
+  }
   .yr .yr-bar {
     height: 42px;
     font-size: 13px;

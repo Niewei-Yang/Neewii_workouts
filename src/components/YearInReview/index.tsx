@@ -249,7 +249,7 @@ function Calendar({ r }: { r: Report }) {
         {r.gap ? (
           <>
             {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))} 日
-            {r.gapTrip ? <>，开车{r.gapTrip}。</> : '，日历上空了一格。'}
+            {r.gapTrip ? <>，坐车{r.gapTrip}。</> : '，日历上空了一格。'}
             {next && (
               <>
                 <br />
@@ -269,10 +269,11 @@ function Calendar({ r }: { r: Report }) {
 }
 
 function Rides({ r }: { r: Report }) {
-  const [selected, select] = useState(r.centuries[0] || r.longest);
+  const [selectedId, select] = useState<number>();
   const tracks = r.centuries.length
     ? r.centuries
     : [...r.rides].sort((a, b) => b.distance - a.distance).slice(0, 18);
+  const selected = tracks.find((i) => i.run_id === selectedId) ?? tracks[0];
   return (
     <>
       <h2>
@@ -287,9 +288,9 @@ function Rides({ r }: { r: Report }) {
         <br />
         {r.centuries.length ? (
           <>
-            <b>{r.centuries.length} 次</b>过百。
+            <b>{r.centuries.length} 趟</b>过百，
             {r.centuries[0].name.includes('洱海') ? (
-              <>第一趟，沿着洱海骑了一圈。</>
+              <>头一趟就绕了洱海一圈。</>
             ) : (
               <>
                 第一次是 {monthDay(r.centuries[0])} 的「{r.centuries[0].name}
@@ -304,35 +305,62 @@ function Rides({ r }: { r: Report }) {
           </>
         )}
       </p>
-      <div className="yr-wall">
-        {tracks.map((i) => (
-          <button
-            type="button"
-            key={i.run_id}
-            aria-pressed={selected === i}
-            onClick={() => select(i)}
-            title={i.name}
-            aria-label={
-              i.name + '，' + (i.distance / 1000).toFixed(1) + ' 公里'
-            }
-          >
-            <Track item={i} />
-            <span>{(i.distance / 1000).toFixed(1)}</span>
-          </button>
-        ))}
-      </div>
-      {selected && (
-        <div aria-live="polite">
-          <small>
-            {selected.start_date_local.slice(5, 10).replace('-', '.')} /{' '}
-            {(selected.distance / 1000).toFixed(1)} KM
-          </small>
-          <p>
-            {selected.name} · {selected.moving_time.split('.')[0]}
-            {selected === r.longest ? ' · 全年最远' : ''}
-          </p>
-        </div>
+      {r.rideMilestones.length > 0 && (
+        <table className="yr-ride-log" aria-label="每一千公里对应的骑行">
+          <thead>
+            <tr>
+              <th>累计里程</th>
+              <th>日期</th>
+              <th>骑行记录</th>
+            </tr>
+          </thead>
+          <tbody>
+            {r.rideMilestones.map(({ km, ride }) => (
+              <tr key={km}>
+                <td>
+                  <b>{fmt(km)} km</b>
+                </td>
+                <td>
+                  <time dateTime={ride.start_date_local.slice(0, 10)}>
+                    {date(ride)}
+                  </time>
+                </td>
+                <td>{ride.name}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
+      <div className="yr-collection">
+        <div className="yr-wall">
+          {tracks.map((i) => (
+            <button
+              type="button"
+              key={i.run_id}
+              aria-pressed={selected === i}
+              onClick={() => select(i.run_id)}
+              title={i.name}
+              aria-label={
+                i.name + '，' + (i.distance / 1000).toFixed(1) + ' 公里'
+              }
+            >
+              <Track item={i} />
+              <span>{(i.distance / 1000).toFixed(1)}</span>
+            </button>
+          ))}
+        </div>
+        {selected && (
+          <div aria-live="polite">
+            <small>
+              {date(selected)} / {(selected.distance / 1000).toFixed(1)} KM
+            </small>
+            <p>
+              {selected.name} · {selected.moving_time.split('.')[0]}
+              {selected === r.longest ? ' · 全年最远' : ''}
+            </p>
+          </div>
+        )}
+      </div>
     </>
   );
 }

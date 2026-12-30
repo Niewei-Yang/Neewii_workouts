@@ -68,6 +68,17 @@ export function review(records: Activity[], year: number) {
   );
   if (!items.length) return null;
   const rides = items.filter((i) => isCycling(i.type));
+  const rideMilestones: { km: number; ride: Activity }[] = [];
+  let rideMeters = 0;
+  let nextKm = 1000;
+  for (const ride of rides) {
+    if (!Number.isFinite(ride.distance)) continue;
+    rideMeters += ride.distance;
+    while (rideMeters >= nextKm * 1000) {
+      rideMilestones.push({ km: nextKm, ride });
+      nextKm += 1000;
+    }
+  }
   const longest = rides.reduce<Activity | undefined>(
     (best, i) => (!best || i.distance > best.distance ? i : best),
     undefined
@@ -173,7 +184,8 @@ export function review(records: Activity[], year: number) {
     longest,
     rides,
     centuries: rides.filter((i) => i.distance >= 100000),
-    rideKm: km(rides),
+    rideMilestones,
+    rideKm: rideMeters / 1000,
     km: km(items),
     count: items.length,
     hours: hours(items),

@@ -600,10 +600,10 @@ export function Weather({ r }: Props) {
 // All tracks in a panel share one local projection and scale.
 function Routes({
   items,
-  puncture = false,
+  puncture,
 }: {
   items: Activity[];
-  puncture?: boolean;
+  puncture?: { label: string; start: string; end: string };
 }) {
   const routes = items.map((i) => {
     const line = polyline.decode(i.summary_polyline || '');
@@ -638,13 +638,7 @@ function Routes({
       className="yr-map"
       viewBox="0 0 320 240"
       role="img"
-      aria-label={
-        puncture
-          ? items.length > 1
-            ? '爆胎当天的骑行和汽车回程轨迹'
-            : '爆胎当天的骑行轨迹'
-          : '活动轨迹叠加图'
-      }
+      aria-label={puncture?.label ?? '活动轨迹叠加图'}
     >
       {routes.map(
         (line, j) =>
@@ -702,7 +696,7 @@ function Routes({
                 paintOrder="stroke"
                 fontSize="11"
               >
-                {i ? '骑行终点' : '出发'}
+                {i ? puncture.end : puncture.start}
               </text>
             </g>
           );
@@ -713,58 +707,45 @@ function Routes({
 export function Snack({ r }: Props) {
   const food = r.snacks.length > 0;
   const list = food ? r.snacks : r.centuries;
-  const target = Array.from(
-    { length: Math.floor(r.rideKm / 1000) },
-    (_, i) => (i + 1) * 1000
-  ).find((n) => list.includes(milestone(r.rides, n)!));
-  const hit = target ? milestone(r.rides, target) : undefined;
-  const last = list[list.length - 1],
-    prior = list[list.length - 2];
-  const consecutive =
-    prior &&
-    Date.parse(last.start_date_local.slice(0, 10)) -
-      Date.parse(prior.start_date_local.slice(0, 10)) ===
-      86400000;
+  const shortest = list.reduce((a, b) => (a.distance < b.distance ? a : b));
+  const total = km(list);
   return (
     <>
       <h2>{food ? '吃个肉夹馍' : '长途骑行'}</h2>
       <p>
-        {food && consecutive ? (
-          <>
-            {monthDay(prior)}，「{prior.name}」。
-            <br />
-            第二天，「{last.name}」。
-          </>
-        ) : (
-          <>
-            {monthDay(list[0])}，{list[0].name}。<br />
-            这一趟骑了 {number(list[0].distance / 1000)} 公里。
-          </>
-        )}
+        {food ? '为了这一口，骑了' : '百公里骑行共'} {list.length} 趟，合计{' '}
+        <b>{total.toFixed(2)} 公里</b>。
       </p>
       <Routes items={list} />
-      <div>
-        <div className="yr-big">
-          {km(list).toFixed(2)} <i>km</i>
-        </div>
-        <p>
-          {food ? '名字里带「肉夹馍」的骑行有' : '百公里骑行共'} {list.length}{' '}
-          次，平均每次 {number(km(list) / list.length)} 公里。
-        </p>
-      </div>
+      {food && (
+        <table className="yr-ride-log" aria-label="肉夹馍骑行记录">
+          <tbody>
+            {list.map((ride) => (
+              <tr key={ride.run_id}>
+                <td>
+                  <time dateTime={ride.start_date_local.slice(0, 10)}>
+                    {date(ride)}
+                  </time>
+                </td>
+                <td>{ride.name}</td>
+                <td>
+                  <b>{(ride.distance / 1000).toFixed(2)} km</b>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <p>
-        {target && hit ? (
+        {food && shortest.name.includes('休闲') ? (
           <>
-            {hit === last && consecutive
-              ? '第二天这趟'
-              : '「' + hit.name + '」这趟'}
-            ，刚好骑过了今年的第 <b>{fmt(target)} 公里</b>。
+            最短的那趟也骑了 <b>{(shortest.distance / 1000).toFixed(2)} 公里</b>
+            。
+            <br />
+            我还真好意思管它叫「{shortest.name}」。
           </>
         ) : (
-          <>
-            其中最远的一趟，骑了{' '}
-            {number(Math.max(...list.map((i) => i.distance)) / 1000)} 公里。
-          </>
+          <>平均每趟骑 {number(total / list.length)} 公里。</>
         )}
       </p>
     </>
@@ -775,26 +756,48 @@ export function Puncture({ r }: Props) {
   const { punctureRide: ride, puncture: back } = r;
   if (!ride) return null;
   const legs = back ? [ride, back] : [ride];
+  const huolala =
+    back?.name.includes('妙峰山') &&
+    ride.start_date_local.startsWith('2026-04-18');
   return (
     <>
       <h2>爆胎那天</h2>
       <p>
         {monthDay(ride)}，
-        {back?.name.includes('妙峰山') ? '骑车去妙峰山。' : ride.name + '。'}
-        {back && (
+        {huolala ? (
           <>
+            骑到妙峰山，爆胎了。
             <br />
-            出门时两个轮子，回来时四个。
+            我和自行车一起坐<b>货拉拉</b>回了比赛终点。
           </>
+        ) : (
+          ride.name + '。'
         )}
       </p>
-      <Routes items={legs} puncture />
+      <Routes
+        items={legs}
+        puncture={
+          huolala
+            ? {
+                label: '蓝色实线是骑行，橙色虚线是坐货拉拉回比赛终点的路线',
+                start: '起点 / 比赛终点',
+                end: '换乘货拉拉',
+              }
+            : {
+                label: back
+                  ? '爆胎当天的骑行和汽车回程轨迹'
+                  : '爆胎当天的骑行轨迹',
+                start: '出发',
+                end: '骑行终点',
+              }
+        }
+      />
       <div className="yr-legs">
         {legs.map((leg, i) => (
           <div key={leg.run_id}>
             <small style={{ color: i ? orange : blue }}>
               {leg.start_date_local.slice(11, 16)} ·
-              {i ? '坐车回程' : '骑行出发'}
+              {i ? (huolala ? '货拉拉回程' : '坐车回程') : '骑行出发'}
             </small>
             <b>{number(leg.distance / 1000)} km</b>
             <p>{leg.name}</p>
