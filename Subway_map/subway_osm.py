@@ -53,6 +53,7 @@ def export(
     names,
     *,
     fallback_colors=None,
+    color_overrides=None,
     extra_stops=None,
     rings=(),
     branches=(),
@@ -77,7 +78,7 @@ def export(
     for name, ids in by_line.items():
         ways = [way for rid in ids for way in routes[rid][0]]
         stops = [stop for rid in ids for stop in routes[rid][1]]
-        color = routes[ids[0]][2]
+        color = (color_overrides or {}).get(name, routes[ids[0]][2])
         segments = MultiLineString([tracks[i] for i in dict.fromkeys(ways)])
         line = line_merge(segments)
         if (

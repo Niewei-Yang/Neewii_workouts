@@ -36,6 +36,7 @@ ROUTES = {
     13625142: "17号线",
     20010805: "18号线",
     13625325: "19号线",
+    23161100: "22号线",
     2111424: "昌平线",
     10136948: "大兴机场线",
     1721084: "房山线",
@@ -66,10 +67,11 @@ if __name__ == "__main__":
         Path(__file__).with_name("beijing-subway.geojson"),
         ROUTES,
         fallback_colors=FALLBACK_COLORS,
+        # The December extract duplicates Line 14's color. Approximate Pantone 1767 C.
+        color_overrides={"22号线": "#FFB0C0"},
         extra_stops=EXTRA_STOPS,
         rings={"2号线", "10号线"},
         branches={"首都机场线"},
-        excluded_stops={"红庙"},
         station_buildings=STATION_BUILDINGS,
         supplement_station=changping_details,
         station_names={

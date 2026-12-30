@@ -2,11 +2,13 @@
 
 此目录导出线路、出入口和车站结构的资源地址，由上级目录的 `index.ts` 统一注册。开启地铁图层后，地图根据缩放级别加载数据。
 
-`beijing-subway.geojson` 包含 27 条线路和 411 个站点。线路使用 LineString 或 MultiLineString，站点使用 Point。两者都有 `name` 和 `color`，线路另有 `osm_relation`，站点另有换乘标记 `transfer`。坐标为 WGS84，经度在前。
+`beijing-subway.geojson` 包含 28 条线路和 428 个站点。线路使用 LineString 或 MultiLineString，站点使用 Point。两者都有 `name` 和 `color`，线路另有 `osm_relation`，站点另有换乘标记 `transfer`。坐标为 WGS84，经度在前。
+
+[2026 年 12 月 26 日开通的 22 号线](https://www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202612/t20261225_5016693.html)（红庙至平谷）全线 20 站，含河北段 5 站。红庙换乘 14 号线，管庄换乘 1 号线八通线，运河商务区（原通州北关）和北运河东换乘 6 号线。换乘站只计一次。当前 OSM 关系与 14 号线同色，图层采用 [Pantone 1767 C 的近似色](https://www.pmscolorguide.com/coated/pms-1767-c) `#FFB0C0`。
 
 ## 出入口和车站结构
 
-放大至 14 级时加载 `entrances.geojson`。通过 OSM 站区关系匹配到 275 个站的 1,110 个出入口。900 个有编号，其余只显示圆点。编号取自原始 `ref` 或名称，不表示实时开放状态。
+放大至 14 级时加载 `entrances.geojson`。通过 OSM 站区关系匹配到 279 个站的 1,121 个出入口。908 个有编号，其余只显示圆点。编号取自原始 `ref` 或名称，不表示实时开放状态。
 
 另有 [沙河](https://ditie.mapbar.com/beijing/station_6oP6op7hP/) 和 [沙河高教园](https://ditie.mapbar.com/beijing/station_6oP6op9hO6LP5Rj7hP/) 各 4 个估绘点。从北到南，西侧依次为 A2、A1，东侧依次为 B1、B2。编号在 14 级起独立显示。坐标取顶棚端边中点，标有 `approximate: true`。更新时优先使用同站同编号的 OSM 节点。
 
@@ -14,7 +16,7 @@
 
 | 类型 | 数量 | 含义 |
 | --- | ---: | --- |
-| station | 169 个面 | 157 站的外轮廓，可能包括地面建筑，不能据此确定站厅边界 |
+| station | 170 个面 | 157 站的外轮廓，可能包括地面建筑，不能据此确定站厅边界 |
 | platform | 52 个面、426 条线 | 含沙河、沙河高教园的示意面，原始边线保留 |
 | canopy | 4 个面 | 沙河、沙河高教园两侧连廊及出入口顶棚示意 |
 | passage | 188 条线 | 32 个站的地下步行通道，线宽仅用于显示 |
@@ -33,6 +35,6 @@
 uv run Subway_map/Beijing/update.py beijing-latest.osm.pbf
 ```
 
-脚本会覆盖同目录的 GeoJSON。更新前请核对脚本中的线路关系、补充站点和暂未开放的站点。当前快照取自 2026-12-12 的北京数据。
+脚本会覆盖同目录的 GeoJSON。更新前请核对脚本中的线路关系、补充站点和暂未开放的站点。当前快照取自 2026-12-29 的北京数据。
 
 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 许可提供。
