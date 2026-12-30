@@ -29742,12 +29742,12 @@
 "average_heartrate": 132.1,
 "average_speed": 2.653,
 "elevation_gain": 5.4,
+"source": "strava",
 "temperature_min": 0.5,
 "temperature_max": 1.8,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "best_efforts": [
 {
 "name": "400m",
