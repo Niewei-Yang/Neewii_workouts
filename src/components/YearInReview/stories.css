@@ -112,9 +112,9 @@
     article
     > :is(
       .yr-hero,
-      .yr-stats,
-      .yr-calendar,
-      .yr-ring,
+      .yr-distance-wheel,
+      .yr-calendar-panel,
+      .yr-time-summary,
       .yr-collection,
       .yr-plot,
       .yr-map,
@@ -140,8 +140,8 @@
   .yr article > .yr-hero figcaption {
     width: 74%;
   }
-  .yr article > .yr-ring {
-    height: 51cqh;
+  .yr .yr-time-summary .yr-ring {
+    height: 43cqh;
   }
   .yr article > .yr-plot,
   .yr article > .yr-map {
@@ -282,25 +282,10 @@
     width: 88%;
     font-size: 0.95em;
   }
-  .yr .yr-total strong {
-    font-size: min(23cqw, 12cqh);
-  }
-  .yr .yr-stats {
-    gap: 1.5cqh 4cqw;
-  }
-  .yr .yr-stats div {
-    padding: 1.7cqh 0;
-  }
-  .yr .yr-stats b {
-    font-size: 9cqw;
-  }
   .yr .yr-calendar {
-    gap: 1.25cqh 4cqw;
+    --day-size: min(2.9cqw, 1.2cqh);
+    gap: 0.65cqh 4cqw;
     line-height: 1.14;
-  }
-  .yr .yr-calendar i {
-    height: min(2.9cqw, 1.35cqh);
-    border-radius: 2px;
   }
   .yr .yr-calendar div div {
     gap: 2px;
@@ -343,12 +328,6 @@
   }
 }
 @container (aspect-ratio > .54) and (aspect-ratio < 1.13) {
-  .yr .yr-calendar {
-    gap: 0.6cqh 5cqw;
-  }
-  .yr .yr-calendar i {
-    height: 1.1cqh;
-  }
   .yr .yr-calendar div div {
     gap: 1.5px;
   }
@@ -383,6 +362,10 @@
   width: 100%;
   height: auto;
   max-height: 13cqh;
+}
+.yr .yr-calendar-panel {
+  display: grid;
+  gap: 1.6cqh;
 }
 .yr .yr-key {
   display: flex;
@@ -464,9 +447,6 @@
     margin-top: 2px;
     gap: 2px;
   }
-  .yr .yr-calendar i {
-    height: min(1.35cqw, 1.82cqh);
-  }
   .yr .yr-hero figcaption {
     margin-bottom: 1.5cqh;
   }
@@ -475,12 +455,6 @@
   }
 }
 @container (aspect-ratio < 1.13) {
-  .yr .yr-calendar {
-    gap: 0.65cqh 4cqw;
-  }
-  .yr .yr-calendar i {
-    height: min(2.9cqw, 1.2cqh);
-  }
   .yr .yr-key {
     font-size: 0.76em;
   }
@@ -572,15 +546,13 @@
     font-size: 12px;
   }
   .yr .yr-calendar {
+    --day-size: 1.65cqh;
     grid-template-columns: repeat(4, 1fr);
     gap: 1cqh 1cqw;
     line-height: 1;
   }
   .yr .yr-calendar div div {
     gap: 1px;
-  }
-  .yr .yr-calendar i {
-    height: 1.75cqh;
   }
   .yr .yr-title p {
     font-size: 12px;
@@ -768,5 +740,345 @@
   }
   .yr .yr-memory time {
     font-size: min(3.6cqw, 1.93cqh);
+  }
+}
+
+.yr .yr-time-summary {
+  display: grid;
+  gap: 2cqh;
+}
+.yr .yr-departures {
+  text-align: center;
+}
+.yr .yr-hours {
+  display: grid;
+  grid-template-columns: repeat(24, 1fr);
+  align-items: end;
+  height: 9cqh;
+  gap: 0.25em;
+  margin: 1.5cqh 0 0.5cqh;
+  border-bottom: 1px solid var(--line);
+}
+.yr .yr-hours i {
+  background: #888;
+  border-radius: 2px 2px 0 0;
+}
+.yr .yr-hours .peak {
+  background: var(--lime);
+}
+.yr .yr-hour-labels {
+  display: flex;
+  justify-content: space-between;
+  font: 0.78em var(--mono);
+  color: #bbb;
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-time-summary .yr-ring {
+    height: 17cqh;
+  }
+  .yr .yr-ring b {
+    font-size: 2.2em;
+  }
+  .yr .yr-hours {
+    height: 6cqh;
+    margin-top: 0.8cqh;
+  }
+}
+
+.yr .yr-starts {
+  display: grid;
+  gap: 1.2cqh;
+  line-height: 1.4;
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-starts {
+    font-size: 0.91em;
+    gap: 1.4cqh;
+  }
+}
+@container (aspect-ratio >= 1.13) and (height < 540px) {
+  .yr .yr-starts {
+    font-size: 0.88em;
+    gap: 0.6cqh;
+  }
+}
+
+.yr .yr-start-meta {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.4em;
+  margin-top: 0.4cqh;
+  color: #bbb;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.yr [data-page='BREAKDOWN'] article {
+  gap: 1.5cqh;
+}
+.yr [data-page='BREAKDOWN'] .yr-row {
+  padding: 0.6cqh 0;
+}
+@container (aspect-ratio < 1.13) {
+  .yr [data-page='BREAKDOWN'] article {
+    gap: 0;
+  }
+  .yr [data-page='BREAKDOWN'] h2 {
+    font-size: min(8.4cqw, 4.5cqh);
+  }
+}
+
+.yr .yr-start-meta b {
+  color: var(--lime);
+}
+@container (aspect-ratio < 1.13) and (height < 650px) {
+  .yr [data-page='BREAKDOWN'] .yr-row {
+    padding: 0.35cqh 0;
+  }
+}
+
+.yr .yr-distance-wheel {
+  height: min(34cqh, 78cqw);
+  flex-shrink: 0;
+}
+.yr .yr-distance-wheel svg {
+  width: 100%;
+  height: 100%;
+}
+.yr .yr-distance-wheel .svg-color-bg {
+  display: none;
+}
+.yr .yr-distance-wheel svg text {
+  fill: var(--lime);
+}
+@container (aspect-ratio >= 1.13) {
+  .yr [data-page='OVERVIEW'] h2 {
+    font-size: min(4cqw, 7cqh);
+  }
+  .yr article > .yr-distance-wheel {
+    height: 100%;
+  }
+  .yr [data-page='OVERVIEW'] article {
+    gap: 0.7cqh;
+    font-size: min(1.6cqw, 3.4cqh, 18px);
+  }
+  .yr .yr-stats {
+    row-gap: 0.5cqh;
+    line-height: 1.35;
+  }
+  .yr .yr-stats b {
+    font-size: min(3.6cqw, 5cqh);
+  }
+}
+@container (aspect-ratio < 1.13) or (height < 680px) {
+  .yr .yr-stats {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0;
+    font-size: 0.8em;
+  }
+  .yr .yr-stats b {
+    font-size: min(5.3cqw, 3cqh);
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-total strong {
+    font-size: min(19cqw, 9cqh);
+  }
+  .yr .yr-year-grid {
+    max-height: 5.5cqh;
+  }
+}
+
+.yr [data-page='RUNNING'] article {
+  padding: 0;
+  justify-content: center;
+}
+.yr .yr-running {
+  display: grid;
+  grid-template-columns: 57% 37%;
+  gap: 6%;
+  align-items: center;
+}
+.yr .yr-run-year .yr-big {
+  font-size: min(9cqw, 13cqh);
+}
+.yr .yr-run-moment {
+  font-size: min(1.45cqw, 3cqh, 16px);
+}
+.yr .yr-run-moment h3 {
+  font-size: 1.85em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.yr .yr-run-caption {
+  margin: 1cqh 0 2cqh;
+}
+.yr .yr-run-hit .yr-map {
+  display: block;
+  width: 100%;
+  height: 26cqh;
+  background: radial-gradient(#ffffff19 0.8px, transparent 1px) 0 0/15px 15px;
+}
+.yr .yr-run-hit .yr-map path {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+  opacity: 1;
+}
+.yr .yr-run-story {
+  margin-top: 2cqh;
+  font-size: 0.95em;
+}
+.yr .yr-run-year {
+  display: grid;
+  gap: 1.5cqh;
+}
+.yr .yr-run-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.yr .yr-run-summary > div:last-child {
+  font-size: 0.9em;
+  text-align: right;
+}
+.yr .yr-run-year .yr-plot {
+  max-height: 38cqh;
+}
+.yr .yr-run-year > p {
+  font-size: 0.93em;
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-running {
+    grid-template-columns: 100%;
+    gap: 2cqh;
+  }
+  .yr .yr-run-caption {
+    margin: 1cqh 0;
+  }
+  .yr .yr-run-hit .yr-map {
+    height: 16cqh;
+  }
+  .yr .yr-run-story {
+    margin-top: 1cqh;
+    font-size: 0.91em;
+  }
+  .yr .yr-run-moment {
+    border-top: 1px solid var(--line);
+    padding-top: 2cqh;
+    font-size: 0.95em;
+  }
+  .yr .yr-run-moment h3 {
+    font-size: 1.5em;
+  }
+  .yr .yr-run-year {
+    gap: 1.3cqh;
+  }
+  .yr .yr-run-year .yr-plot {
+    max-height: 22cqh;
+  }
+  .yr .yr-run-year .yr-big {
+    font-size: min(16cqw, 8.5cqh);
+  }
+}
+
+.yr .yr-run-hit {
+  --arrival: 1.8s;
+}
+.yr .yr-run-hit > .yr-map path {
+  animation: none;
+  opacity: 0.45;
+}
+.yr .yr-run-replay {
+  position: relative;
+}
+.yr .yr-run-replay button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  font: 22px/1 Arial;
+  color: #aaa;
+}
+.yr .yr-run-before {
+  --duration: 1.6s;
+  --delay: 0.2s;
+}
+.yr .yr-run-after {
+  --duration: 2.4s;
+  --delay: calc(var(--arrival) + 1s);
+}
+.yr .yr-run-hit .yr-map .yr-run-line {
+  animation: yr-draw var(--duration) linear var(--delay) both;
+}
+.yr .yr-run-hit .yr-map .yr-run-tip {
+  stroke: white;
+  stroke-width: 8;
+  stroke-dasharray: 0 1.1;
+  opacity: 0;
+  animation: yr-run-travel var(--duration) linear var(--delay);
+}
+.yr .yr-run-wave {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  animation: yr-run-wave 1s ease-out var(--arrival);
+}
+.yr .yr-run-echo {
+  animation-delay: calc(var(--arrival) + 0.25s);
+}
+.yr .yr-run-pin {
+  animation: yr-run-pop 0.5s ease-out var(--arrival) backwards;
+}
+.yr .yr-run-story {
+  animation: yr-run-readout 0.42s ease-out var(--arrival) backwards;
+}
+@keyframes yr-run-travel {
+  from {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -1;
+    opacity: 1;
+  }
+}
+@keyframes yr-run-wave {
+  from {
+    transform: scale(0.7);
+    opacity: 1;
+  }
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+@keyframes yr-run-pop {
+  from {
+    transform: scale(0);
+  }
+  45% {
+    transform: scale(1.6);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes yr-run-readout {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .yr .yr-run-replay button {
+    display: none;
   }
 }

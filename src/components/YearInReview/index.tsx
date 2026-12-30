@@ -1,6 +1,16 @@
 import { TYPE_PALETTES } from '../Dashboard/utils/heatmap';
 import { activityTypeLabel } from '../Dashboard/utils/activityTypes';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { yearStats } from '@assets/index';
+import { loadSvgComponent } from '@/utils/svgUtils';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { REPORT_YEAR, REPORT_PATH } from './edition';
 import {
   Link,
@@ -10,7 +20,11 @@ import {
   useParams,
 } from 'react-router-dom';
 import { useActivityRecords } from '@/hooks/useActivityRecords';
-import { type Activity, isActivityExcludedFromTotals } from '@/utils/utils';
+import {
+  type Activity,
+  convertMovingTime2Sec,
+  isActivityExcludedFromTotals,
+} from '@/utils/utils';
 import { monthDay, review, date, fmt, km, type Report } from './review';
 import './review.css';
 import './stories.css';
@@ -99,25 +113,50 @@ function Cover({ r }: { r: Report }) {
   );
 }
 
+const DistanceWheel = lazy(() =>
+  loadSvgComponent(yearStats, `./year_${REPORT_YEAR}.svg`)
+);
+
 function Totals({ r }: { r: Report }) {
   const last = km(
     r.history.filter(
       (i) =>
         !isActivityExcludedFromTotals(i.type) &&
-        i.start_date_local.startsWith(r.year - 1 + '-') &&
-        i.start_date_local.slice(5, 10) <= r.end.slice(5)
+        i.start_date_local.startsWith(r.year - 1 + '-')
     )
   );
+  const openingPlace = r.items[0].location_country
+    ?.split(/[,，]/)
+    .map((part) => part.trim())
+    .find((part) => part.endsWith('镇'))
+    ?.replace(/镇$/, '');
   const delta = Math.round(r.km - last);
+  let meters = 0;
+  const crossing = r.items.findIndex((item) => {
+    meters += item.distance;
+    return meters > last * 1000;
+  });
+  const milestone = last > 0 ? r.items[crossing] : undefined;
   return (
     <>
-      <h2>{monthDay(r.items[0])}，开张</h2>
+      <h2>
+        {monthDay(r.items[0])}，{openingPlace && '在' + openingPlace}开张
+      </h2>
       <div className="yr-total">
         <p>累计运动距离</p>
         <strong>
           <Counter value={r.km} />
         </strong>{' '}
         km
+      </div>
+      <div
+        className="yr-distance-wheel"
+        role="img"
+        aria-label={r.year + ' 年每日运动距离，辐条越长，距离越远'}
+      >
+        <Suspense fallback={null}>
+          <DistanceWheel />
+        </Suspense>
       </div>
       <svg
         className="yr-year-grid"
@@ -157,20 +196,18 @@ function Totals({ r }: { r: Report }) {
       <p>
         {last > 0 && delta !== 0 && (
           <>
-            比上年同期{delta > 0 ? '多' : '少'}{' '}
-            <b>{fmt(Math.abs(delta))} 公里</b>。<br />
+            比上年{delta > 0 ? '多' : '少'} <b>{fmt(Math.abs(delta))} 公里</b>。
+            <br />
           </>
         )}
-        {r.items[0].distance > 0 ? (
+        {milestone && (
           <>
-            开年那次「{r.items[0].name}」，
-            {r.items[0].distance < 1000
-              ? Math.round(r.items[0].distance) + ' 米'
-              : (r.items[0].distance / 1000).toFixed(1) + ' 公里'}
-            。
+            {monthDay(milestone)}，今年第 {crossing + 1} 次运动。
+            <br />
+            {milestone.name === '晚上竹文化公园骑行'
+              ? '夜骑竹文化公园时，里程就超过了去年全年。'
+              : '这一次，累计里程超过了去年全年。'}
           </>
-        ) : (
-          <>开年第一项是「{r.items[0].name}」。</>
         )}
       </p>
     </>
@@ -178,87 +215,107 @@ function Totals({ r }: { r: Report }) {
 }
 
 function Calendar({ r }: { r: Report }) {
-  const next =
-    r.gap && r.items.find((i) => i.start_date_local.slice(0, 10) > r.gap!);
+  const gapIndex = r.gap ? r.dates.indexOf(r.gap) : -1;
+  const entry = (offset: number, name: string) =>
+    r.items.find(
+      (item) =>
+        item.start_date_local.slice(0, 10) === r.dates[gapIndex + offset] &&
+        item.name === name
+    );
+  const ride = entry(-r.longestRun, '午后长陵骑行');
+  const snow = entry(r.longestRun, '看雪');
+  const summerToSnow = r.gap === '2026-09-07' && ride && snow;
   return (
     <>
       <h2>{r.gap ? '空的那一格' : '运动日历'}</h2>
+      {summerToSnow && (
+        <p>
+          {monthDay(ride)} {ride.start_date_local.slice(11, 16)}「{ride.name}」
+          <br />
+          {monthDay(snow)} {snow.start_date_local.slice(11, 16)}「{snow.name}」
+        </p>
+      )}
       <p>
-        {r.gap ? (
+        {summerToSnow && r.gapTrip === '去吃淮阳府' ? (
           <>
-            连续运动了 <b>{r.longestRun} 天</b>，歇了一天。
+            从夏天到下雪，差一点就能连续运动 <b>{2 * r.longestRun + 1} 天</b>。
             <br />
-            再往后数，刚好又是 <b>{r.longestRun} 天</b>。
+            可惜，9 月 7 日去吃淮阳府，连胜就断了。
+          </>
+        ) : r.gap ? (
+          <>
+            <b>{2 * r.longestRun + 1} 天</b>里只空了一格。
+            <br />
+            {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))}{' '}
+            日，我歇了一天。
           </>
         ) : (
           <>最长连续记录 {r.longestRun} 天</>
         )}
       </p>
-      <div className="yr-key">
-        {Object.entries(TYPE_PALETTES)
-          .filter(([type]) =>
-            r.heatmap.some((day) => day.count && day.type === type)
-          )
-          .map(([type, colors]) => (
-            <span key={type}>
-              <span>
-                {colors.map((color) => (
-                  <i key={color} style={{ backgroundColor: color }} />
-                ))}
+      <div className="yr-calendar-panel">
+        <div className="yr-key">
+          {Object.entries(TYPE_PALETTES)
+            .filter(([type]) =>
+              r.heatmap.some((day) => day.count && day.type === type)
+            )
+            .map(([type, colors]) => (
+              <span key={type}>
+                <span>
+                  {colors.map((color) => (
+                    <i key={color} style={{ backgroundColor: color }} />
+                  ))}
+                </span>
+                {activityTypeLabel(type, 'zh')}
               </span>
-              {activityTypeLabel(type, 'zh')}
-            </span>
-          ))}
-      </div>
-      <div className="yr-calendar" aria-label={r.days.size + '天有运动记录'}>
-        {Array.from({ length: 12 }, (_, i) => {
-          const dates = r.heatmap.filter(
-            (day) => day.date.slice(5, 7) === pad(i + 1)
-          );
-          return (
-            <div key={i}>
-              <small>{pad(i + 1)} 月</small>
-              <div>
-                {dates.map(({ date, count, type, color, y }, j) => (
-                  <i
-                    key={date}
-                    title={
-                      date +
-                      (count
-                        ? ' · ' +
-                          activityTypeLabel(type, 'zh') +
-                          ' · ' +
-                          count +
-                          ' 次运动'
-                        : '')
-                    }
-                    className={date === r.gap ? 'gap' : count ? 'active' : ''}
-                    style={{
-                      backgroundColor: color,
-                      gridColumnStart: j ? undefined : y + 1,
-                      animationDelay: i * 45 + 'ms',
-                    }}
-                  />
-                ))}
+            ))}
+        </div>
+        <div className="yr-calendar" aria-label={r.days.size + '天有运动记录'}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const dates = r.heatmap.filter(
+              (day) => day.date.slice(5, 7) === pad(i + 1)
+            );
+            return (
+              <div key={i}>
+                <small>{pad(i + 1)} 月</small>
+                <div>
+                  {dates.map(({ date, count, type, color, y }, j) => (
+                    <i
+                      key={date}
+                      title={
+                        date +
+                        (count
+                          ? ' · ' +
+                            activityTypeLabel(type, 'zh') +
+                            ' · ' +
+                            count +
+                            ' 次运动'
+                          : '')
+                      }
+                      className={date === r.gap ? 'gap' : count ? 'active' : ''}
+                      style={{
+                        backgroundColor: color,
+                        gridColumnStart: j ? undefined : y + 1,
+                        animationDelay: i * 45 + 'ms',
+                      }}
+                    >
+                      {count > 1 && (
+                        <span className={count >= 10 ? 'compact' : undefined}>
+                          {count}
+                        </span>
+                      )}
+                    </i>
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
       <p>
         {r.gap ? (
           <>
-            {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))} 日
-            {r.gapTrip ? <>，坐车{r.gapTrip}。</> : '，日历上空了一格。'}
-            {next && (
-              <>
-                <br />
-                隔天的「{next.name}」
-                {next.distance > 0
-                  ? '，' + (next.distance / 1000).toFixed(1) + ' 公里。'
-                  : '。'}
-              </>
-            )}
+            那一格前后，刚好各有 <b>{r.longestRun} 天</b>。
           </>
         ) : (
           <>一年里，我运动了 {r.days.size} 天。</>
@@ -381,9 +438,18 @@ function startPlace(item: Activity) {
 function Finale({ r }: { r: Report }) {
   const last = r.longest || r.items[r.items.length - 1];
   const year = Number(r.first.start_date_local.slice(0, 4));
+  const extraMeters = Math.round(last.distance - r.first.distance * 1000);
+  const rideSeconds = convertMovingTime2Sec(last.moving_time);
+  const decade =
+    r.echo &&
+    extraMeters > 0 &&
+    r.first.location_country?.includes('宜宾市') &&
+    last.location_country?.includes('沙河校区');
   return (
     <>
-      <h2>{r.echo ? '又是 ' + Math.floor(r.first.distance) : '第一条记录'}</h2>
+      <h2>
+        {r.echo ? `从第 1 条到第 ${fmt(r.longestRideNumber)} 条` : '第一条记录'}
+      </h2>
       {[r.first, last].map(
         (i, j) =>
           i && (
@@ -398,7 +464,9 @@ function Finale({ r }: { r: Report }) {
                 </time>
                 <p className="yr-start-place">{startPlace(i)}</p>
                 <div>
-                  <b>{(i.distance / (j ? 1000 : 1)).toFixed(1)}</b>{' '}
+                  <b>
+                    {(i.distance / (j ? 1000 : 1)).toFixed(j && decade ? 3 : 1)}
+                  </b>{' '}
                   {j ? 'km' : 'm'}
                 </div>
                 <p>{i.name}</p>
@@ -407,7 +475,22 @@ function Finale({ r }: { r: Report }) {
           )
       )}
       <p>
-        {r.echo ? (
+        {decade ? (
+          <span className="yr-memory-story">
+            <span>
+              那天下午，我在宜宾跑了{' '}
+              {convertMovingTime2Sec(r.first.moving_time)} 秒。
+            </span>
+            <span>
+              十年后，我从沙河出发，骑了 {Math.floor(rideSeconds / 3600)} 小时{' '}
+              {Math.floor(rideSeconds / 60) % 60} 分钟。
+            </span>
+            <span>当年那段路，要跑多少遍才抵得上这趟骑行？</span>
+            <span>
+              跑完 <b>1,000 遍</b>，还差 <b>{extraMeters} 米</b>。
+            </span>
+          </span>
+        ) : r.echo ? (
           <>
             十年前那趟「{r.first.name}」，跑了 {r.first.distance.toFixed(1)}{' '}
             米。

@@ -21,13 +21,40 @@
   }
   & .yr-beijing {
     position: relative;
-    width: min(100cqw, 61cqh);
+    width: auto;
+    aspect-ratio: 1;
+    max-width: 100cqw;
     height: 56cqh;
     flex-shrink: 0;
     align-self: center;
     border-radius: 0;
     overflow: hidden;
-    background: #162536;
+    /* Feather the cropped viewport, including routes that leave the map. */
+    --fade: transparent, black 4%, black 96%, transparent;
+    mask-image:
+      linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
+    mask-composite: intersect;
+    & .yr-basemap {
+      position: absolute;
+      inset: 0;
+      --fade: transparent, black 14%, black 86%, transparent;
+      mask-image:
+        linear-gradient(to right, var(--fade)), linear-gradient(var(--fade));
+      mask-composite: intersect;
+    }
+    & img {
+      filter: grayscale(1) contrast(1.15) brightness(1.35);
+    }
+    & .yr-basemap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      backdrop-filter: blur(4px);
+      --blur-edge: black, transparent 13%, transparent 87%, black;
+      mask-image:
+        linear-gradient(to right, var(--blur-edge)),
+        linear-gradient(var(--blur-edge));
+    }
     & img,
     & canvas {
       position: absolute;
@@ -38,9 +65,15 @@
       width: auto;
       max-width: none;
     }
-    & .yr-paths[data-current='true'] canvas:first-child,
-    & .yr-paths[data-current='false'] canvas:last-child {
-      visibility: hidden;
+    & .yr-replay-date {
+      position: absolute;
+      top: 6%;
+      left: 6%;
+      padding: 0.25em 0.5em;
+      border-radius: 4px;
+      background: #171717db;
+      color: var(--lime);
+      font: 600 clamp(11px, 1.8cqh, 15px) var(--mono);
     }
   }
   & .yr-map-credit {

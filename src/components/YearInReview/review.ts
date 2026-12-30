@@ -154,6 +154,7 @@ export function review(records: Activity[], year: number) {
     );
   return {
     echo,
+    longestRideNumber: longest ? history.indexOf(longest) + 1 : 0,
     puncture,
     punctureRide,
     heatmap,

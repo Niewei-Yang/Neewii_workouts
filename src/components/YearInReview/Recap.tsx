@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { type Report, fmt, km, hours, trace, time, date } from './review';
 import { personalBests } from '../Dashboard/utils/personalBests';
 import { coverRoute } from './coverRoute';
+import { REPORT_URL } from './edition';
+import { encode } from 'uqr';
 
 const lime = '#ceff00',
   white = '#f5f5f5',
@@ -188,7 +190,7 @@ async function poster(r: Report) {
       value: r.longestRun + ' 天',
       color: lime,
     });
-  const top = 1049 + (active.length - 1) * lineHeight + 99;
+  const top = 1049 + (active.length - 1) * lineHeight + 80;
   text('这几天，记得最清楚', 70, top, 43);
   highlights
     .sort((a, b) => a.day.localeCompare(b.day))
@@ -197,26 +199,36 @@ async function poster(r: Report) {
         top +
         78 +
         i *
-          Math.min(116, (1715 - top - 78) / Math.max(1, highlights.length - 1));
-      rule(y - 52);
+          Math.min(116, (1660 - top - 78) / Math.max(1, highlights.length - 1));
+      rule(y - 43);
       text(day, 70, y, 33, gray, 500);
       text(label, 205, y, 36, white, 500, 490);
       right(value, y, 37, color, 1010, 290);
     });
-  rule(1782);
-  const note = r.snacks.length
-    ? '骑去吃肉夹馍 ' +
-      r.snacks.length +
-      ' 次，共 ' +
-      km(r.snacks).toFixed(2) +
-      ' 公里。'
-    : r.echo && r.longest
-      ? r.first.distance.toFixed(1) +
-        ' 米，十年后骑了 ' +
-        (r.longest.distance / 1000).toFixed(1) +
-        ' 公里。'
-      : '开年第一笔，' + date(r.items[0]) + '「' + r.items[0].name + '」。';
-  text(note, 70, 1857, 38, lime, 700, 940);
+  rule(1704);
+  text('扫码查看完整年报', 70, 1795, 40, lime);
+  text(REPORT_URL, 70, 1853, 29, white, 500, 738);
+
+  // Render whole pixels, including the four-module quiet zone.
+  const qr = encode(REPORT_URL, { ecc: 'M', border: 4 });
+  const cellSize = Math.floor(180 / qr.size);
+  const side = cellSize * qr.size;
+  const left = 1010 - side;
+  const topEdge = 1812 - Math.floor(side / 2);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(left, topEdge, side, side);
+  ctx.fillStyle = '#000';
+  qr.data.forEach((row, y) => {
+    row.forEach((dark, x) => {
+      if (dark)
+        ctx.fillRect(
+          left + x * cellSize,
+          topEdge + y * cellSize,
+          cellSize,
+          cellSize
+        );
+    });
+  });
   return new Promise<Blob>((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject()))
   );
