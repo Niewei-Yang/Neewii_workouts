@@ -410,6 +410,10 @@
     gap: 3px;
   }
   & .yr-wall button {
+    transition:
+      color 0.25s,
+      opacity 0.3s,
+      background-color 0.25s;
     display: flex;
     align-items: center;
     justify-content: space-evenly;
@@ -423,8 +427,11 @@
   }
   & .yr-wall path {
     stroke-width: 2.7;
+    animation-duration: 0.9s;
   }
   & .yr-wall span {
+    transition: color 0.25s;
+    transition-delay: inherit;
     font: 0.8em var(--mono);
     color: #bbb;
   }
@@ -436,8 +443,20 @@
     box-shadow: inset 0 0 0 1px var(--lime);
   }
   & .yr-wall [aria-pressed='true'],
-  & .yr-wall [aria-pressed='true'] span {
+  & .yr-wall [aria-pressed='true'] span,
+  & .yr-wall[data-highlight='true'] .yr-tuesday,
+  & .yr-wall[data-highlight='true'] .yr-tuesday span,
+  & .yr-ride-detail strong {
     color: var(--lime);
+  }
+  &
+    .yr-wall[data-highlight='true']
+    button:not(.yr-tuesday, :hover, :focus-visible) {
+    opacity: 0.38;
+  }
+  & .yr-ride-detail strong {
+    display: inline-block;
+    animation: yr-rise 0.3s both;
   }
   & [data-page='A DECADE'] {
     --first-start: 0.3s;

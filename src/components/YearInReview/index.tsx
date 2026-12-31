@@ -29,19 +29,13 @@ import { monthDay, review, date, fmt, km, type Report } from './review';
 import './review.css';
 import './stories.css';
 
+import { Weather } from './Weather';
+import { Best } from './Best';
+import { Elevation } from './Elevation';
 import { Track } from './Track';
 import { coverRoute } from './coverRoute';
 import { personalBests } from '../Dashboard/utils/personalBests';
-import {
-  Breakdown,
-  Elevation,
-  Transition,
-  Running,
-  Best,
-  Weather,
-  Snack,
-  Puncture,
-} from './stories';
+import { Breakdown, Transition, Running, Snack, Puncture } from './stories';
 import { Beijing, prepareBeijing } from './Beijing';
 import { Recap } from './Recap';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -327,10 +321,35 @@ function Calendar({ r }: { r: Report }) {
 
 function Rides({ r }: { r: Report }) {
   const [selectedId, select] = useState<number>();
+  const [phase, setPhase] = useState<'start' | 'highlight' | 'story' | 'done'>(
+    'start'
+  );
   const tracks = r.centuries.length
     ? r.centuries
     : [...r.rides].sort((a, b) => b.distance - a.distance).slice(0, 18);
   const selected = tracks.find((i) => i.run_id === selectedId) ?? tracks[0];
+  const tuesdays = r.centuries.filter((ride) =>
+    ride.name.includes('周二老北拉练')
+  );
+  const hasStory = tuesdays.length > 1;
+  const manual = selectedId !== undefined;
+  const story = phase === 'story';
+  const highlight = story || (!manual && phase === 'highlight');
+
+  useEffect(() => {
+    if (
+      !hasStory ||
+      manual ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const timers = [
+      window.setTimeout(() => setPhase('highlight'), 3000),
+      window.setTimeout(() => setPhase('story'), 4000),
+      window.setTimeout(() => setPhase('done'), 7000),
+    ];
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [hasStory, manual]);
   return (
     <>
       <h2>
@@ -389,32 +408,66 @@ function Rides({ r }: { r: Report }) {
         </table>
       )}
       <div className="yr-collection">
-        <div className="yr-wall">
-          {tracks.map((i) => (
-            <button
-              type="button"
-              key={i.run_id}
-              aria-pressed={selected === i}
-              onClick={() => select(i.run_id)}
-              title={i.name}
-              aria-label={
-                i.name + '，' + (i.distance / 1000).toFixed(1) + ' 公里'
-              }
-            >
-              <Track item={i} />
-              <span>{(i.distance / 1000).toFixed(1)}</span>
-            </button>
-          ))}
+        <div className="yr-wall" data-highlight={highlight}>
+          {tracks.map((i, index) => {
+            const order = tuesdays.indexOf(i);
+            const showTime = story && order >= 0;
+            const start = i.start_date_local.slice(11, 16);
+            return (
+              <button
+                type="button"
+                key={i.run_id}
+                className={order >= 0 ? 'yr-tuesday' : undefined}
+                style={{
+                  transitionDelay:
+                    !manual && highlight && order >= 0
+                      ? order * 200 + 'ms'
+                      : undefined,
+                }}
+                aria-pressed={selected === i && (!highlight || manual)}
+                onClick={() => {
+                  setPhase(
+                    hasStory &&
+                      order >= 0 &&
+                      !(story && selectedId === i.run_id)
+                      ? 'story'
+                      : 'done'
+                  );
+                  select(i.run_id);
+                }}
+                title={i.name}
+                aria-label={
+                  i.name +
+                  '，' +
+                  (i.distance / 1000).toFixed(1) +
+                  ' 公里' +
+                  (showTime ? '，' + start + ' 出发' : '')
+                }
+              >
+                <Track item={i} delay={index * 35} />
+                <span>{showTime ? start : (i.distance / 1000).toFixed(1)}</span>
+              </button>
+            );
+          })}
         </div>
         {selected && (
-          <div aria-live="polite">
-            <small>
-              {date(selected)} / {(selected.distance / 1000).toFixed(1)} KM
-            </small>
-            <p>
-              {selected.name} · {selected.moving_time.split('.')[0]}
-              {selected === r.longest ? ' · 全年最远' : ''}
-            </p>
+          <div aria-live="polite" className="yr-ride-detail">
+            {story ? (
+              <>
+                <strong>那段时间，每逢周二。</strong>
+                <p>下午五点半，骑向老北。</p>
+              </>
+            ) : (
+              <>
+                <small>
+                  {date(selected)} / {(selected.distance / 1000).toFixed(1)} KM
+                </small>
+                <p>
+                  {selected.name} · {selected.moving_time.split('.')[0]}
+                  {selected === r.longest ? ' · 全年最远' : ''}
+                </p>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -516,7 +569,7 @@ const pages = [
   { Page: Calendar, label: '运动日历', chapter: 'CONSISTENCY' },
   { Page: Breakdown, label: '时间分配', chapter: 'BREAKDOWN' },
   { Page: Rides, label: '骑行轨迹', chapter: 'CYCLING' },
-  { Page: Elevation, label: '骑行爬升', chapter: 'ELEVATION' },
+  { Page: Elevation, label: '一路向上', chapter: 'ELEVATION' },
   { Page: Transition, label: '骑行与跑步', chapter: 'TRANSITION' },
   { Page: Running, label: '路跑里程', chapter: 'RUNNING' },
   { Page: Best, label: '年度最佳', chapter: 'PERSONAL BEST' },
@@ -532,7 +585,7 @@ function chapters(r: Report) {
   const best = personalBests(r.runs);
   return pages.filter(({ Page }) => {
     if (Page === Rides) return r.rides.length > 0;
-    if (Page === Elevation) return !!r.mountain;
+    if (Page === Elevation) return r.climb > 0;
     if (Page === Transition) return r.rides.length && r.runs.length;
     if (Page === Running) return r.road.length > 0;
     if (Page === Best)

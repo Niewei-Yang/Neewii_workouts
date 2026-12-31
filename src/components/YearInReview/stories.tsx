@@ -1,4 +1,4 @@
-import { Track } from './Track';
+import { SnackReceipt } from './SnackReceipt';
 import { useState } from 'react';
 import polyline from '@mapbox/polyline';
 import type { Activity } from '@/utils/utils';
@@ -8,8 +8,16 @@ import {
   routePositionAtTime,
   type PaceRun,
 } from '../Dashboard/utils/paceTimeline';
-import { personalBests } from '../Dashboard/utils/personalBests';
-import { km, hours, fmt, date, monthDay, time, type Report } from './review';
+import {
+  routeProjection,
+  km,
+  hours,
+  fmt,
+  date,
+  monthDay,
+  time,
+  type Report,
+} from './review';
 
 type Props = { r: Report };
 const blue = '#74b3ff',
@@ -19,11 +27,6 @@ const blue = '#74b3ff',
 function number(n: number) {
   return n.toFixed(1);
 }
-function milestone(list: Activity[], target: number) {
-  let meters = 0;
-  return list.find((i) => (meters += i.distance) >= target * 1000);
-}
-
 export function Breakdown({ r }: Props) {
   const sets = [r.rides, r.runs, r.hikes];
   const values = sets.map(hours);
@@ -240,8 +243,9 @@ function Plot({
         const line = 'M' + points.map((p) => p.join(',')).join(' ');
         return (
           <g key={color}>
-            <polygon
-              points={'38,158 ' + line.slice(1) + ' 308,158'}
+            <path
+              className="yr-plot-fill"
+              d={line + ' L308,158 38,158 Z'}
               fill={'url(#yr-fill' + j + ')'}
             />
             <path
@@ -257,12 +261,16 @@ function Plot({
                   key={i}
                   cx={cx}
                   cy={cy}
-                  r={month === i ? 4 : 2.6}
+                  r={
+                    (month === i ? 4 : 2.6) +
+                    (j === 0 && series[1]?.data[i] === data[i] ? 1.8 : 0)
+                  }
                   stroke={month === i ? 'white' : '#202020'}
                   fill={color}
                 >
                   <title>
-                    {data[i].toFixed(1)} {unit}
+                    {unit === '天' || unit === '次' ? data[i] : number(data[i])}{' '}
+                    {unit}
                   </title>
                 </circle>
               ))}
@@ -296,133 +304,143 @@ function Plot({
   );
 }
 
-export function Elevation({ r }: Props) {
-  const ride = r.mountain;
-  const loop = r.rides.find(
-    (i) =>
-      i !== ride &&
-      i.name.includes('百里画廊') &&
-      i.name.includes('小圈') &&
-      i.start_date_local < ride.start_date_local
-  );
-  const pair = loop && ride?.name.includes('百里画廊');
-  const { data } = useActivityTimeline(ride?.run_id ?? 0);
-  const profile = (data?.elevation_bins ?? [])
-    .map((bin) => bin[2])
-    .filter((v): v is number => typeof v === 'number');
-  return (
-    <>
-      <h2>{pair ? '这也叫「小圈」？' : '爬得最多的一天'}</h2>
-      <div>
-        <p>全年累计爬升</p>
-        <div className="yr-big">
-          {fmt(r.climb)} <i>m</i>
-        </div>
-        {pair && loop && (
-          <p>
-            {monthDay(loop)}，我给 {number(loop.distance / 1000)}{' '}
-            公里的骑行取名「{loop.name}」。
-          </p>
-        )}
-      </div>
-      {ride && (
-        <>
-          <div>
-            <small>{date(ride)} / 骑行单次爬升最高</small>
-            <p>
-              {ride.name} · {number(ride.distance / 1000)} km
-            </p>
-          </div>
-          {profile.length > 1 && (
-            <Plot
-              series={[{ data: profile, color: blue }]}
-              unit="m"
-              labels={['出发', '海拔随时间变化', '结束']}
-            />
-          )}
-          <p>
-            {pair ? '再去百里画廊，光爬升就有' : '这次骑行累计爬升'}{' '}
-            <b>{fmt(ride.elevation_gain || 0)} 米</b>。
-            {profile.length > 1 && (
-              <>
-                {' '}
-                <br />
-                最高处海拔约 {fmt(Math.max(...profile))} 米。
-              </>
-            )}
-          </p>
-        </>
-      )}
-    </>
-  );
-}
 const months = Array.from({ length: 12 }, (_, i) => String(i + 1));
+const dimensions = [
+  { key: 'hours', label: '运动时长', unit: 'h', noun: '时长' },
+  { key: 'days', label: '运动天数', unit: '天', noun: '天数' },
+  { key: 'count', label: '运动次数', unit: '次', noun: '次数' },
+] as const;
+
+function monthMemory(r: Report, month: number) {
+  const { ride, run, km: roadKm } = r.months[month];
+  const rides = r.rides.filter(
+    (i) => Number(i.start_date_local.slice(5, 7)) === month + 1
+  );
+  const memories = [
+    ['一月，只跑了三次。', '从校园里的 3.9 公里，跑到了 10.1 公里。'],
+    ['两次校园跑，加起来才 6 公里。', '去了一趟洱海，一圈就骑了 127 公里。'],
+    [
+      '这个月只跑了一次，跑进了京西的山里。',
+      '三月的最后一天，周二，骑向老北。',
+    ],
+    [
+      '四月，骑了 ' + number(km(rides)) + ' 公里。',
+      '再骑 ' + number(1000 - km(rides)) + ' 公里，就凑满一千了。',
+    ],
+    [
+      '两趟百里画廊，骑了 ' +
+        fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
+        ' 公里。',
+      '跑步还差 ' + number(100 - roadKm) + ' 公里就破百了。',
+    ],
+    [
+      '骑车 ' + ride.days + ' 天，跑步 ' + run.days + ' 天。',
+      '只差一天，骑车却多花了近 15 个小时。',
+    ],
+    [
+      '七月，跑了 ' + run.days + ' 天，骑了 ' + ride.days + ' 天。',
+      '第一次，穿跑鞋的日子比骑车的多。',
+    ],
+    [
+      '八月又骑了 ' + ride.count + ' 次。',
+      '月底那趟「四永大棒骨」，骑了 155 公里。',
+    ],
+    [
+      '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
+      '光是松山那一趟，就骑了 248 公里。',
+    ],
+    ['骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。', '又是平局。'],
+    [
+      '30 天里，跑了 ' + run.days + ' 天。',
+      '抽空还骑了趟 172 公里的「大冻骨」。',
+    ],
+    [
+      '十二月，跑了 ' + fmt(roadKm) + ' 公里。',
+      '最后两个周日，都去清河绿道骑了车。',
+    ],
+  ];
+  return memories[month];
+}
+
 export function Transition({ r }: Props) {
-  const cross = r.months.findIndex((m) => m.run > m.ride);
-  const [month, set] = useState(cross < 0 ? 0 : cross);
+  const [dimension, setDimension] = useState<(typeof dimensions)[number]>(
+    dimensions[0]
+  );
+  const [picked, pick] = useState<number>();
+  const { key, unit, noun } = dimension;
+  const cross = r.months.findIndex((m) => m.run[key] > m.ride[key]);
+  const month = picked ?? Math.max(0, cross);
   const m = r.months[month];
-  const firstRide = r.rides.find(
-    (i) =>
-      Number(i.start_date_local.slice(5, 7)) === month + 1 &&
-      i.distance >= 100000
-  );
-  const race = r.runs.find(
-    (i) =>
-      Number(i.start_date_local.slice(5, 7)) === month + 1 &&
-      i.name.includes('万米') &&
-      i.distance >= 10000
-  );
+  const display = (value: number) =>
+    (key === 'hours' ? number(value) : value) + ' ' + unit;
+  const [first, second] = monthMemory(r, month);
   return (
     <>
-      <h2>{cross > 0 ? cross + 1 + ' 月，跑步反超' : '骑车和跑步'}</h2>
-      <p>
-        每月运动时长 · 小时
-        <br />
-        <span style={{ color: blue }}>● 骑行</span>{' '}
-        <span style={{ color: orange }}>● 跑步及越野</span>
-      </p>
+      <div className="yr-tuesday-intro">
+        <h2>后来，还是周二。</h2>
+        <p>
+          春天的周二，骑向老北。
+          <br />
+          十一月的四个周二，都换上了跑鞋。
+        </p>
+      </div>
+      <div className="yr-metrics">
+        <div className="yr-dimensions" role="group" aria-label="统计维度">
+          {dimensions.map((d) => (
+            <button
+              type="button"
+              key={d.key}
+              aria-pressed={key === d.key}
+              onClick={() => {
+                setDimension(d);
+                pick(undefined);
+              }}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+        <div className="yr-crossover" aria-live="polite">
+          {cross >= 0 && (
+            <>
+              <b>{cross + 1} 月</b>，跑步{noun}首次超过骑行。
+            </>
+          )}
+        </div>
+      </div>
       <Plot
         series={[
-          { data: r.months.map((m) => m.ride), color: blue },
-          { data: r.months.map((m) => m.run), color: orange },
+          { data: r.months.map((m) => m.ride[key]), color: blue },
+          { data: r.months.map((m) => m.run[key]), color: orange },
         ]}
-        unit="h"
+        unit={unit}
         labels={months}
         month={month}
-        onSelect={set}
+        onSelect={pick}
       />
-      <div>
+      <div className="yr-month-controls">
         <input
           type="range"
           aria-label="查看月份"
+          aria-valuetext={month + 1 + ' 月'}
           min="0"
           max="11"
           value={month}
-          onChange={(e) => set(Number(e.target.value))}
+          onChange={(e) => pick(Number(e.target.value))}
         />
         <div className="yr-row yr-month" aria-live="polite">
           <strong>{month + 1} 月</strong>
-          <span style={{ color: blue }}>骑行 {number(m.ride)} h</span>
-          <span style={{ color: orange }}>跑步 {number(m.run)} h</span>
+          <span style={{ color: blue }}>骑行 {display(m.ride[key])}</span>
+          <span style={{ color: orange }}>跑步 {display(m.run[key])}</span>
+        </div>
+        <div className="yr-month-note">
+          跑步含越野跑{key === 'days' && ' · 同一项目每天只计一次'}
         </div>
       </div>
-      <p>
-        {firstRide && race ? (
-          <>
-            {monthDay(race)}，跑万米测速。
-            <br />
-            {monthDay(firstRide)} 的「{firstRide.name}」，
-            {number(firstRide.distance / 1000)} 公里。
-          </>
-        ) : (
-          <>
-            {month + 1} 月，骑车和跑步合起来花了{' '}
-            <b>{number(m.ride + m.run)} 小时</b>。
-            {cross >= 0 &&
-              month === cross &&
-              '这是今年跑步时间第一次超过骑车。'}
-          </>
-        )}
+      <p className="yr-month-memory" key={month} aria-live="polite">
+        {first}
+        <br />
+        {second}
       </p>
     </>
   );
@@ -447,27 +465,6 @@ function milestoneSample(data: PaceRun, meters: number) {
     }
     remaining -= length;
   }
-}
-
-function routeProjection(points: number[][]) {
-  const xs = points.map((p) => p[1]),
-    ys = points.map((p) => p[0]);
-  const minX = Math.min(...xs),
-    maxX = Math.max(...xs),
-    minY = Math.min(...ys),
-    maxY = Math.max(...ys);
-  const ratio = Math.cos(((maxY + minY) * Math.PI) / 360);
-  const scale = Math.min(
-    284 / ((maxX - minX) * ratio || 1),
-    204 / (maxY - minY || 1)
-  );
-  return ([lat, lon]: number[]) =>
-    [
-      160 + (lon - (minX + maxX) / 2) * scale * ratio,
-      120 - (lat - (minY + maxY) / 2) * scale,
-    ]
-      .map((n) => n.toFixed(2))
-      .join(',');
 }
 
 // Split at the interpolated GPS fix so repeated laps stop on the right pass.
@@ -508,7 +505,7 @@ function RunReplay({
             strokeLinejoin="round"
           >
             <path className="yr-run-line" d={d} pathLength="1" />
-            <path className="yr-run-tip" d={d} pathLength="1" />
+            {i === 0 && <path className="yr-run-tip" d={d} pathLength="1" />}
           </g>
         );
       })}
@@ -548,7 +545,7 @@ function RunningMilestone({
   return (
     <>
       <p className="yr-run-caption">
-        {monthDay(item)}「{item.name}」· 跑到 <b>{offset.toFixed(2)} km</b>
+        {monthDay(item)}「{item.name}」
       </p>
       <div className="yr-run-hit">
         {data && sample ? (
@@ -568,16 +565,18 @@ function RunningMilestone({
         )}
         {sample && (
           <p className="yr-run-story" key={play}>
-            <b>{milestoneClock(item.start_date_local, sample.elapsed)}</b>
-            ，我跑完了今年的第 {fmt(target)} 公里。
-            <br />
-            那一刻，
+            <span>
+              <b>{milestoneClock(item.start_date_local, sample.elapsed)}</b>
+            </span>{' '}
+            <span>跑到 {offset.toFixed(2)} km 处</span>
             {sample.heart != null && (
-              <>
-                心率 <b>{Math.round(sample.heart)}</b> 次/分，
-              </>
+              <span>
+                心率 <b>{Math.round(sample.heart)}</b> 次/分
+              </span>
             )}
-            配速 <b>{time(Math.round(sample.pace))}</b> /km。
+            <span>
+              配速 <b>{time(Math.round(sample.pace))}</b> /km
+            </span>
           </p>
         )}
       </div>
@@ -585,14 +584,156 @@ function RunningMilestone({
   );
 }
 
-export function Running({ r }: Props) {
-  const total = km(r.road),
-    target = Math.floor(total / 1000) * 1000;
-  const hit = target ? milestone(r.road, target) : undefined;
-  const offset = hit ? target - km(r.road.slice(0, r.road.indexOf(hit))) : 0;
+const milestoneMemories = [
+  '第一个百公里，热身还没结束。',
+  '四公里的节奏跑，离终点还剩四百多米。',
+  '今晚要跑十五公里，第四公里就有了惊喜。',
+  '八月的最后一晚，刚好凑齐四百。',
+  '和黎哥一起，慢慢跑过第五百公里。',
+  '在操场跑到 2.22 公里，全年正好六百。',
+  '新鞋还没跑满一公里，今年已经跑了七百。',
+  '三组练习，这趟刚跑过一半就到了八百。',
+  '十二月第一天，离一千只差一百了。',
+  '凑巧，这也是今年第 150 次路跑。',
+];
+
+function roadProgress({ road, dates }: Report) {
+  const daily = Array<number>(dates.length).fill(0);
+  const dayOf = (item: Activity) =>
+    dates.indexOf(item.start_date_local.slice(0, 10));
+  const marks: {
+    item: Activity;
+    day: number;
+    target: number;
+    offset: number;
+  }[] = [];
+  let meters = 0;
+  for (const item of road) {
+    const day = dayOf(item);
+    daily[day] += item.distance;
+    const previous = meters;
+    meters += item.distance;
+    while (meters >= (marks.length + 1) * 100000) {
+      const target = (marks.length + 1) * 100;
+      marks.push({ item, day, target, offset: target - previous / 1000 });
+    }
+  }
   const cumulative = [0];
-  for (const m of r.months)
-    cumulative.push(cumulative[cumulative.length - 1] + m.km);
+  for (const distance of daily)
+    cumulative.push(cumulative[cumulative.length - 1] + distance / 1000);
+  return { cumulative, marks, first: dayOf(road[0]) };
+}
+
+function RoadChart({
+  progress,
+  selected,
+  select,
+}: {
+  progress: ReturnType<typeof roadProgress>;
+  selected: number;
+  select: (index: number) => void;
+}) {
+  const { cumulative, marks } = progress;
+  const top = Math.max(
+    100,
+    Math.ceil(cumulative[cumulative.length - 1] / 100) * 100
+  );
+  const x = (day: number) => 34 + (day * 308) / (cumulative.length - 1);
+  const y = (distance: number) => 134 - (120 * distance) / top;
+  const line = cumulative
+    .map((v, i) =>
+      i === 0 ? 'M34 134' : 'H' + x(i).toFixed(2) + 'V' + y(v).toFixed(2)
+    )
+    .join('');
+  const tick = top >= 1000 ? 500 : Math.ceil(top / 300) * 100;
+  const current = marks[selected];
+  return (
+    <svg
+      viewBox="0 0 354 158"
+      className="yr-road-chart"
+      role="img"
+      aria-label="全年路跑累计里程，单位公里"
+    >
+      <defs>
+        <linearGradient id="yr-road-fill" x1="0" x2="0" y1="0" y2="1">
+          <stop stopColor={orange} stopOpacity=".36" />
+          <stop offset="1" stopColor={orange} stopOpacity=".03" />
+        </linearGradient>
+      </defs>
+      {Array.from(
+        { length: Math.floor(top / tick) + 1 },
+        (_, i) => i * tick
+      ).map((v) => (
+        <g key={v}>
+          <line
+            x1="34"
+            x2="342"
+            y1={y(v)}
+            y2={y(v)}
+            stroke="#ffffff30"
+            strokeDasharray={v ? '3 4' : undefined}
+          />
+          <text x="28" y={y(v) + 3} textAnchor="end">
+            {fmt(v)}
+          </text>
+        </g>
+      ))}
+      {['年初', '3 月', '6 月', '9 月', '12 月'].map((label, i) => (
+        <text key={label} x={34 + 77 * i} y="152" textAnchor="middle">
+          {label}
+        </text>
+      ))}
+      <path
+        d={line + 'V134Z'}
+        className="yr-plot-fill"
+        fill="url(#yr-road-fill)"
+      />
+      <path
+        d={line}
+        stroke={orange}
+        fill="none"
+        strokeLinejoin="round"
+        pathLength="1"
+      />
+      {current && (
+        <line
+          x1={x(current.day + 1)}
+          x2={x(current.day + 1)}
+          y1={y(current.target)}
+          y2="134"
+          stroke={orange}
+          strokeDasharray="2 3"
+        />
+      )}
+      {marks.map(({ day, target }, i) => (
+        <g
+          key={target}
+          transform={'translate(' + x(day + 1) + ' ' + y(target) + ')'}
+          onClick={() => select(i)}
+          cursor="pointer"
+        >
+          {selected === i && <circle r="9" fill={orange} opacity=".28" />}
+          <circle
+            r={selected === i ? 4.5 : 2.8}
+            stroke={selected === i ? 'white' : orange}
+            fill={selected === i ? orange : '#222'}
+            strokeWidth="1.5"
+          />
+          <circle r="8" fill="transparent">
+            <title>{fmt(target)} 公里</title>
+          </circle>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function Running({ r }: Props) {
+  const total = km(r.road);
+  const progress = roadProgress(r);
+  const { marks, first } = progress;
+  const [selected, select] = useState(marks.length - 1);
+  const hit = marks[selected];
   return (
     <div className="yr-running">
       <div className="yr-run-year">
@@ -610,22 +751,48 @@ export function Running({ r }: Props) {
             </p>
           </div>
         </div>
-        <Plot
-          series={[{ data: cumulative, color: orange }]}
-          unit="km"
-          labels={['年初', '3 月', '6 月', '9 月', '12 月']}
-        />
-        {cumulative[9] > 0 && cumulative[9] < total && (
-          <p>
-            前九个月跑了 {fmt(cumulative[9])} 公里，最后三个月跑了{' '}
-            <b>{fmt(total - cumulative[9])} 公里</b>。
-          </p>
+        <RoadChart progress={progress} selected={selected} select={select} />
+        {marks[9] && (
+          <div className="yr-halves">
+            <div>
+              前 500 公里 <b>{marks[4].day - first} 天</b>
+              <small>
+                {date(r.road[0])} — {date(marks[4].item)}
+              </small>
+            </div>
+            <div>
+              后 500 公里 <b>{marks[9].day - marks[4].day} 天</b>
+              <small>
+                {date(marks[4].item)} — {date(marks[9].item)}
+              </small>
+            </div>
+          </div>
         )}
       </div>
       {hit ? (
         <div className="yr-run-moment">
-          <h3>第 {fmt(target)} 公里</h3>
-          <RunningMilestone item={hit} offset={offset} target={target} />
+          <div
+            className="yr-run-steps"
+            role="group"
+            aria-label="选择百公里回放"
+          >
+            {marks.map(({ target }, i) => (
+              <button
+                type="button"
+                key={target}
+                aria-label={'第 ' + target + ' 公里'}
+                aria-pressed={selected === i}
+                onClick={() => select(i)}
+              >
+                {target}
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            <h3>第 {fmt(hit.target)} 公里</h3>
+            <p className="yr-run-memory">{milestoneMemories[selected]}</p>
+          </div>
+          <RunningMilestone key={hit.target} {...hit} />
         </div>
       ) : (
         <div className="yr-run-moment">
@@ -636,191 +803,6 @@ export function Running({ r }: Props) {
         </div>
       )}
     </div>
-  );
-}
-
-export function Best({ r }: Props) {
-  const best = personalBests(r.runs).filter(
-    (b) => b.activity && (b.key === '5K' || b.key === '10K')
-  );
-  const close = best.find((b) => b.time % 60 === 59);
-  return (
-    <>
-      <h2>{close ? '一秒的事' : '今年跑得最快时'}</h2>
-      {best.map(({ key, activity, time: seconds }) => {
-        if (!activity) return null;
-        const pace = Math.round(seconds / parseInt(key));
-        const previous = personalBests(
-          r.history.filter(
-            (run) => run.start_date_local < activity.start_date_local
-          )
-        ).find((b) => b.key === key);
-        const gain = previous ? previous.time - seconds : 0;
-        return (
-          <div className="yr-result" key={key}>
-            <div className="yr-best-effort">
-              <div>
-                <small>{key} / 年度最佳分段</small>
-                <div className="yr-big yr-clock" data-long={seconds >= 3600}>
-                  {time(seconds)}
-                </div>
-              </div>
-              {activity.summary_polyline && <Track item={activity} />}
-            </div>
-            <p>
-              {date(activity)} · {activity.name}
-            </p>
-            <p>
-              平均配速 <b>{time(pace)} / km</b>
-              {previous && gain > 0 ? (
-                <>
-                  <br />
-                  比原 PB {time(previous.time)} 快{' '}
-                  <b>
-                    {gain >= 60 && Math.floor(gain / 60) + ' 分 '}
-                    {gain % 60 !== 0 && (gain % 60) + ' 秒'}
-                  </b>
-                </>
-              ) : null}
-            </p>
-          </div>
-        );
-      })}
-      <p>
-        {close ? (
-          <>
-            {close.key} 跑了 {time(close.time)}。<br />
-            再慢一秒，就得写 {time(close.time + 1)} 了。
-          </>
-        ) : (
-          <>
-            今年第一趟跑了 {number(r.runs[0].distance / 1000)} 公里，叫「
-            {r.runs[0].name}」。
-          </>
-        )}
-      </p>
-    </>
-  );
-}
-
-function Temperatures({ r }: Props) {
-  const ranges = months.map((_, index) => {
-    const items = r.items.filter(
-      (i) => Number(i.start_date_local.slice(5, 7)) === index + 1
-    );
-    const min = Math.min(...items.map((i) => i.temperature_min ?? Infinity));
-    const max = Math.max(...items.map((i) => i.temperature_max ?? -Infinity));
-    return { min, max };
-  });
-  const min = Math.min(0, ...ranges.map((d) => d.min));
-  const max = Math.max(1, ...ranges.map((d) => d.max));
-  const y = (n: number) => 8 + ((max - n) / (max - min)) * 59;
-  return (
-    <figure className="yr-temperatures">
-      <figcaption>各月运动气温范围 · ℃</figcaption>
-      <svg viewBox="0 0 330 88" role="img" aria-label="每月运动最低至最高气温">
-        <defs>
-          <linearGradient
-            id="yr-temperature"
-            x1="0"
-            x2="0"
-            y1="8"
-            y2="67"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor={orange} />
-            <stop offset=".48" stopColor="#ffcc91" />
-            <stop offset="1" stopColor={blue} />
-          </linearGradient>
-        </defs>
-        <line
-          x1="0"
-          x2="330"
-          y1={y(0)}
-          y2={y(0)}
-          stroke="#777"
-          strokeDasharray="2 3"
-        />
-        {ranges.map((d, i) => (
-          <g key={i} transform={'translate(' + (13 + i * 27.6) + ' 0)'}>
-            {Number.isFinite(d.min + d.max) && (
-              <rect
-                x="-3.5"
-                y={y(d.max)}
-                width="7"
-                height={Math.max(2, y(d.min) - y(d.max))}
-                rx="3.5"
-                fill="url(#yr-temperature)"
-              >
-                <title>
-                  {i + 1} 月 · {d.min} 至 {d.max} ℃
-                </title>
-              </rect>
-            )}
-            <text y="84" fill="#bbb" textAnchor="middle" fontSize="10">
-              {i + 1}
-            </text>
-          </g>
-        ))}
-      </svg>
-    </figure>
-  );
-}
-export function Weather({ r }: Props) {
-  const high = r.hot[0]?.temperature_max,
-    low = r.cold[0]?.temperature_min;
-  if (high == null || low == null) return null;
-  const namedRide = r.hot.find((i) => i.name.includes('热傻了'));
-  return (
-    <>
-      <h2>冷暖之间</h2>
-      {[r.hot, r.cold].map((list, j) => (
-        <div
-          className="yr-weather"
-          key={j}
-          style={{ color: j ? blue : orange }}
-        >
-          <small>
-            {j ? '最低气温' : '最高气温'} · TOP {list.length}
-          </small>
-          <ol>
-            {list.map((item, i) => (
-              <li key={item.run_id}>
-                <span className="yr-rank">{i + 1}</span>
-                <div>
-                  <strong>{item.name}</strong>
-                  <div className="yr-weather-meta">
-                    {date(item)} {item.start_date_local.slice(11, 16)} ·{' '}
-                    {number(item.distance / 1000)} km
-                  </div>
-                </div>
-                <b>
-                  {j ? item.temperature_min : item.temperature_max}
-                  <i>℃</i>
-                </b>
-              </li>
-            ))}
-          </ol>
-        </div>
-      ))}
-      <Temperatures r={r} />
-      <p>
-        {namedRide ? (
-          <>
-            「热傻了」排第{['一', '二', '三'][r.hot.indexOf(namedRide)]}。
-            {r.hot.length === 3 &&
-              r.hot.every((i) => date(i) === date(namedRide)) && (
-                <>前三名都在 {monthDay(namedRide)}。</>
-              )}
-          </>
-        ) : (
-          <>
-            从 {monthDay(r.cold[0])} 的最低温到 {monthDay(r.hot[0])}{' '}
-            的最高温，差了 <b>{number(high - low)}℃</b>。
-          </>
-        )}
-      </p>
-    </>
   );
 }
 
@@ -915,53 +897,20 @@ function Routes({
   );
 }
 export function Snack({ r }: Props) {
-  const food = r.snacks.length > 0;
-  const list = food ? r.snacks : r.centuries;
-  const shortest = list.reduce((a, b) => (a.distance < b.distance ? a : b));
-  const total = km(list);
+  if (r.snacks.length) return <SnackReceipt r={r} />;
+  const total = km(r.centuries);
   return (
     <>
-      <h2>{food ? '吃个肉夹馍' : '长途骑行'}</h2>
+      <h2>长途骑行</h2>
       <p>
-        {food ? '为了这一口，骑了' : '百公里骑行共'} {list.length} 趟，合计{' '}
+        百公里骑行共 {r.centuries.length} 趟，合计{' '}
         <b>{total.toFixed(2)} 公里</b>。
       </p>
-      <Routes items={list} />
-      {food && (
-        <table className="yr-ride-log" aria-label="肉夹馍骑行记录">
-          <tbody>
-            {list.map((ride) => (
-              <tr key={ride.run_id}>
-                <td>
-                  <time dateTime={ride.start_date_local.slice(0, 10)}>
-                    {date(ride)}
-                  </time>
-                </td>
-                <td>{ride.name}</td>
-                <td>
-                  <b>{(ride.distance / 1000).toFixed(2)} km</b>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <p>
-        {food && shortest.name.includes('休闲') ? (
-          <>
-            最短的那趟也骑了 <b>{(shortest.distance / 1000).toFixed(2)} 公里</b>
-            。
-            <br />
-            我还真好意思管它叫「{shortest.name}」。
-          </>
-        ) : (
-          <>平均每趟骑 {number(total / list.length)} 公里。</>
-        )}
-      </p>
+      <Routes items={r.centuries} />
+      <p>平均每趟骑 {number(total / r.centuries.length)} 公里。</p>
     </>
   );
 }
-
 export function Puncture({ r }: Props) {
   const { punctureRide: ride, puncture: back } = r;
   if (!ride) return null;

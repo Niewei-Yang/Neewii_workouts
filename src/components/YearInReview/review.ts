@@ -14,6 +14,8 @@ import {
 
 export const km = (list: Activity[]) =>
   list.reduce((v, i) => v + i.distance, 0) / 1000;
+export const climb = (list: Activity[]) =>
+  list.reduce((total, activity) => total + (activity.elevation_gain || 0), 0);
 export const hours = (list: Activity[]) =>
   list.reduce((v, i) => v + convertMovingTime2Sec(i.moving_time), 0) / 3600;
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -104,12 +106,17 @@ export function review(records: Activity[], year: number) {
   const runs = items.filter((i) => isRunning(i.type));
   const road = runs.filter((i) => !isTrailRunning(i.type));
   const hikes = items.filter((i) => isHiking(i.type));
+  const monthlyStats = (list: Activity[]) => ({
+    hours: hours(list),
+    days: new Set(list.map((i) => i.start_date_local.slice(0, 10))).size,
+    count: list.length,
+  });
   const months = Array.from({ length: 12 }, (_, m) => {
     const inMonth = (i: Activity) =>
       Number(i.start_date_local.slice(5, 7)) === m + 1;
     return {
-      ride: hours(rides.filter(inMonth)),
-      run: hours(runs.filter(inMonth)),
+      ride: monthlyStats(rides.filter(inMonth)),
+      run: monthlyStats(runs.filter(inMonth)),
       km: km(road.filter(inMonth)),
     };
   });
@@ -190,8 +197,28 @@ export function review(records: Activity[], year: number) {
     km: km(items),
     count: items.length,
     hours: hours(items),
-    climb: items.reduce((n, i) => n + (i.elevation_gain || 0), 0),
+    climb: climb(items),
     end: items[items.length - 1].start_date_local.slice(0, 10),
   };
 }
 export type Report = NonNullable<ReturnType<typeof review>>;
+export function routeProjection(points: number[][]) {
+  const xs = points.map((p) => p[1]),
+    ys = points.map((p) => p[0]);
+  const minX = Math.min(...xs),
+    maxX = Math.max(...xs),
+    minY = Math.min(...ys),
+    maxY = Math.max(...ys);
+  const ratio = Math.cos(((maxY + minY) * Math.PI) / 360);
+  const scale = Math.min(
+    284 / ((maxX - minX) * ratio || 1),
+    204 / (maxY - minY || 1)
+  );
+  return ([lat, lon]: number[]) =>
+    [
+      160 + (lon - (minX + maxX) / 2) * scale * ratio,
+      120 - (lat - (minY + maxY) / 2) * scale,
+    ]
+      .map((n) => n.toFixed(2))
+      .join(',');
+}

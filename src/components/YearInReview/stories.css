@@ -23,14 +23,6 @@
     font: 600 0.35em var(--mono);
     letter-spacing: 0;
   }
-  & .yr-result {
-    border-top: 1px solid #444;
-    padding-top: 3cqh;
-  }
-  & .yr-clock {
-    font-family: var(--mono);
-    font-size: min(9cqw, 13cqh);
-  }
   & .yr-ring {
     position: relative;
     display: grid;
@@ -64,9 +56,6 @@
     accent-color: var(--lime);
     touch-action: pan-x;
     cursor: pointer;
-  }
-  & .yr-weather small {
-    color: inherit;
   }
   & .yr-map {
     height: 31cqh;
@@ -186,27 +175,14 @@
     border-radius: 7px;
     padding: 10px;
   }
-  .yr
-    :is(
-      [data-page='WEATHER'],
-      [data-page='PERSONAL BEST'],
-      [data-page='A DECADE']
-    )
-    article {
+  .yr [data-page='A DECADE'] article {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 0;
     align-content: center;
     gap: 7cqh 5cqw;
   }
-  .yr
-    :is(
-      [data-page='WEATHER'],
-      [data-page='PERSONAL BEST'],
-      [data-page='A DECADE']
-    )
-    article
-    > :is(p, h2) {
+  .yr [data-page='A DECADE'] article > :is(p, h2) {
     grid-column: 1/-1;
   }
 }
@@ -389,56 +365,6 @@
   height: 0.83em;
   border-radius: 2px;
 }
-.yr .yr-weather {
-  border-top: 2px solid currentColor;
-  padding-top: 1cqh;
-  min-width: 0;
-}
-.yr .yr-weather ol {
-  list-style: none;
-}
-.yr .yr-weather li {
-  display: grid;
-  grid-template-columns: 1.4em minmax(0, 1fr) auto;
-  gap: 0.5em;
-  align-items: center;
-  padding: 0.8cqh 0;
-  line-height: 1.35;
-}
-.yr .yr-weather li + li {
-  border-top: 1px solid #ffffff17;
-}
-.yr .yr-weather strong {
-  display: block;
-  font-size: 0.93em;
-  font-weight: 600;
-  color: #f1f1f1;
-  overflow-wrap: anywhere;
-}
-.yr .yr-weather-meta {
-  color: #aaa;
-  font: 0.78em var(--mono);
-  margin-top: 0.2em;
-}
-.yr .yr-weather b {
-  font: 700 1.55em var(--mono);
-  letter-spacing: -0.05em;
-}
-.yr .yr-weather i {
-  font: 500 0.55em var(--system-font-sans);
-  margin-left: 0.2em;
-}
-.yr .yr-rank {
-  font: 700 0.86em var(--mono);
-  text-align: center;
-  color: #aaa;
-}
-.yr .yr-weather li:first-child .yr-rank {
-  border-radius: 4px;
-  color: #181818;
-  background: #eee;
-  padding: 0.16em 0;
-}
 @container (aspect-ratio >= 1.13) {
   .yr .yr-calendar {
     gap: 0.9cqh 2.5cqw;
@@ -588,66 +514,6 @@
   font-size: 0.85em;
   background: #242424;
 }
-.yr .yr-temperatures {
-  grid-column: 1/-1;
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  gap: 1cqh;
-}
-.yr .yr-temperatures figcaption {
-  font-size: 0.8em;
-  color: #bbb;
-}
-.yr .yr-temperatures svg {
-  width: 100%;
-  height: min(22cqw, 15cqh);
-}
-
-.yr [data-page='WEATHER'] article {
-  row-gap: 1cqh;
-}
-@container (aspect-ratio >= 1.13) {
-  .yr [data-page='WEATHER'] article {
-    row-gap: 2.4cqh;
-  }
-  .yr [data-page='WEATHER'] article > p {
-    text-align: center;
-  }
-  .yr [data-page='WEATHER'] .yr-temperatures svg {
-    height: 14cqh;
-  }
-  .yr .yr-weather li {
-    padding: 1.12cqh 0;
-  }
-  .yr .yr-weather b {
-    font-size: 1.85em;
-  }
-}
-@container (aspect-ratio < 1.13) {
-  .yr .yr-weather {
-    font-size: clamp(13px, 3.9cqw, 2.5cqh);
-    padding-top: 0.6cqh;
-  }
-  .yr .yr-weather li {
-    padding: 0.64cqh 0;
-  }
-  .yr .yr-temperatures svg {
-    height: 11cqh;
-  }
-}
-@container (height < 530px) and (aspect-ratio >= 1.13), (height < 645px) and (aspect-ratio < 1.13) {
-  .yr [data-page='WEATHER'] .yr-temperatures {
-    display: none;
-  }
-  .yr .yr-weather li {
-    padding: 0.55cqh 0;
-  }
-  .yr .yr-weather b {
-    font-size: 1.48em;
-  }
-}
-
 .yr button.yr-poster {
   aspect-ratio: 9/16;
   cursor: zoom-in;
@@ -687,15 +553,6 @@
     height: 52cqh;
   }
 }
-@container (height < 400px) and (aspect-ratio >= 1.13) {
-  .yr [data-page='ELEVATION'] article {
-    gap: 1.8cqh;
-  }
-  .yr [data-page='PERSONAL BEST'] article {
-    row-gap: 5cqh;
-  }
-}
-
 .yr .yr-memory time {
   display: block;
   font: 600 min(0.85em, 2.5cqh) var(--mono);
@@ -706,38 +563,7 @@
   color: #eee;
   margin: 0.5cqh 0 1cqh;
 }
-.yr .yr-best-effort {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2%;
-  margin-bottom: 1.4cqh;
-}
-.yr .yr-best-effort svg {
-  flex: 0 0 32%;
-  width: 32%;
-  height: min(13.5cqh, 12cqw);
-  color: var(--accent);
-}
-.yr .yr-best-effort svg path {
-  stroke-width: 2.5;
-}
-.yr .yr-best-effort .yr-clock {
-  font-size: min(8.8cqw, 11.6cqh);
-}
-.yr .yr-best-effort .yr-clock[data-long='true'] {
-  font-size: min(5.5cqw, 7.5cqh);
-}
 @container (aspect-ratio < 1.13) {
-  .yr .yr-best-effort svg {
-    height: min(28cqw, 13cqh);
-  }
-  .yr .yr-best-effort .yr-clock {
-    font-size: min(19cqw, 10cqh);
-  }
-  .yr .yr-best-effort .yr-clock[data-long='true'] {
-    font-size: min(12cqw, 6.5cqh);
-  }
   .yr .yr-memory time {
     font-size: min(3.6cqw, 1.93cqh);
   }
@@ -896,7 +722,7 @@
 }
 .yr .yr-running {
   display: grid;
-  grid-template-columns: 57% 37%;
+  grid-template-columns: 53% 41%;
   gap: 6%;
   align-items: center;
 }
@@ -911,9 +737,7 @@
   font-weight: 800;
   line-height: 1.2;
 }
-.yr .yr-run-caption {
-  margin: 1cqh 0 2cqh;
-}
+
 .yr .yr-run-hit .yr-map {
   display: block;
   width: 100%;
@@ -926,6 +750,8 @@
   opacity: 1;
 }
 .yr .yr-run-story {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
   margin-top: 2cqh;
   font-size: 0.95em;
 }
@@ -942,46 +768,123 @@
   font-size: 0.9em;
   text-align: right;
 }
-.yr .yr-run-year .yr-plot {
-  max-height: 38cqh;
+.yr .yr-road-chart {
+  width: 100%;
+  height: 33cqh;
+  overflow: visible;
+  font: 10px var(--mono);
+  fill: #bbb;
 }
-.yr .yr-run-year > p {
-  font-size: 0.93em;
+.yr .yr-halves {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  font-size: 0.92em;
+  border-top: 1px solid #444;
+  padding-top: 1.6cqh;
+}
+.yr .yr-halves > div + div {
+  border-left: 1px solid #444;
+  padding-left: 3cqw;
+}
+.yr .yr-halves b {
+  color: var(--accent);
+  margin-left: 0.4em;
+  font-size: 1.22em;
+}
+.yr .yr-halves small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84em;
+}
+.yr .yr-run-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin-bottom: 2.1cqh;
+}
+.yr .yr-run-steps button {
+  background: #303030;
+  padding: 0.95cqh 0;
+  color: #ddd;
+  border-radius: 7px;
+  font: 600 0.9em/1.35 var(--mono);
+}
+.yr .yr-run-steps button:hover {
+  color: var(--accent);
+}
+.yr .yr-run-steps button[aria-pressed='true'] {
+  background: var(--accent);
+  color: #181818;
+}
+.yr .yr-run-memory {
+  margin-top: 0.5cqh;
+}
+.yr .yr-run-caption {
+  font-size: 0.85em;
+  color: var(--muted);
+  margin: 0.25cqh 0 1.2cqh;
+}
+.yr .yr-run-hit {
+  min-height: 34cqh;
 }
 @container (aspect-ratio < 1.13) {
   .yr .yr-running {
     grid-template-columns: 100%;
-    gap: 2cqh;
-  }
-  .yr .yr-run-caption {
-    margin: 1cqh 0;
+    gap: 1cqh;
   }
   .yr .yr-run-hit .yr-map {
-    height: 16cqh;
+    height: 14.5cqh;
+  }
+  .yr .yr-run-hit {
+    display: grid;
+    grid-template-columns: 55% 40%;
+    gap: 5%;
+    align-items: center;
+    min-height: 14.5cqh;
   }
   .yr .yr-run-story {
-    margin-top: 1cqh;
+    grid-template-columns: 1fr;
+    margin-top: 0;
     font-size: 0.91em;
   }
   .yr .yr-run-moment {
-    border-top: 1px solid var(--line);
-    padding-top: 2cqh;
-    font-size: 0.95em;
+    font-size: 0.93em;
+  }
+  .yr .yr-run-steps {
+    margin-bottom: 1.3cqh;
   }
   .yr .yr-run-moment h3 {
-    font-size: 1.5em;
+    font-size: 1.4em;
   }
   .yr .yr-run-year {
-    gap: 1.3cqh;
+    gap: 0.65cqh;
   }
-  .yr .yr-run-year .yr-plot {
-    max-height: 22cqh;
+  .yr .yr-road-chart {
+    height: 17cqh;
+    font-size: 12px;
   }
   .yr .yr-run-year .yr-big {
-    font-size: min(16cqw, 8.5cqh);
+    font-size: min(15cqw, 7.8cqh);
+  }
+  .yr .yr-halves {
+    padding-top: 0.9cqh;
+    font-size: 0.84em;
   }
 }
-
+@container (height < 500px) and (aspect-ratio >= 1.13) {
+  .yr .yr-run-hit .yr-map {
+    height: 21cqh;
+  }
+  .yr .yr-run-moment h3 {
+    font-size: 1.4em;
+  }
+  .yr .yr-run-year {
+    font-size: 3cqh;
+  }
+  .yr .yr-run-hit {
+    min-height: 33cqh;
+  }
+}
 .yr .yr-run-hit {
   --arrival: 1.8s;
 }
@@ -1005,9 +908,9 @@
   --duration: 1.6s;
   --delay: 0.2s;
 }
-.yr .yr-run-after {
-  --duration: 2.4s;
-  --delay: calc(var(--arrival) + 1s);
+.yr .yr-run-hit .yr-map .yr-run-after path {
+  animation: none;
+  opacity: 0.2;
 }
 .yr .yr-run-hit .yr-map .yr-run-line {
   animation: yr-draw var(--duration) linear var(--delay) both;
@@ -1080,5 +983,80 @@
 @media (prefers-reduced-motion: reduce) {
   .yr .yr-run-replay button {
     display: none;
+  }
+}
+
+.yr svg .yr-plot-fill {
+  animation: none;
+}
+.yr [data-page='TRANSITION'] {
+  & .yr-plot path {
+    transition: d 0.4s ease;
+  }
+  & .yr-plot circle {
+    transition: cy 0.4s ease;
+  }
+  & .yr-tuesday-intro p {
+    margin-top: 2cqh;
+  }
+  & .yr-dimensions {
+    display: flex;
+    background: #292929;
+    padding: 4px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+  & .yr-dimensions button {
+    flex: 1;
+    border-radius: 7px;
+    font-size: 0.89em;
+    padding: 1.1cqh 0;
+    color: #c7c7c7;
+  }
+  & .yr-dimensions button[aria-pressed='false']:hover {
+    color: white;
+  }
+  & .yr-dimensions [aria-pressed='true'] {
+    background: var(--lime);
+    color: #151515;
+    font-weight: 700;
+  }
+  & .yr-crossover {
+    margin-top: 1.5cqh;
+  }
+  & .yr-crossover b {
+    color: var(--lime);
+  }
+  & .yr-month {
+    padding: 1cqh 0 0.3cqh;
+  }
+  & .yr-month-note {
+    color: var(--muted);
+    font-size: 0.76em;
+  }
+  & .yr-month-memory {
+    font-size: 0.93em;
+    animation: yr-month-fade 0.22s ease-out both;
+    min-height: 3.44em;
+  }
+}
+@keyframes yr-month-fade {
+  from {
+    opacity: 0;
+  }
+}
+@container (aspect-ratio >= 1.13) {
+  .yr [data-page='TRANSITION'] article {
+    gap: 3.6cqh;
+    font-size: min(1.6cqw, 2.85cqh);
+  }
+  .yr [data-page='TRANSITION'] h2 {
+    font-size: min(4.35cqw, 7cqh);
+  }
+}
+@container (height < 510px) and (aspect-ratio >= 1.13) {
+  .yr [data-page='TRANSITION'] article {
+    gap: 1.8cqh;
+    font-size: min(1.65cqw, 3.45cqh);
   }
 }

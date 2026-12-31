@@ -1,0 +1,212 @@
+.yr [data-page='PERSONAL BEST'] {
+  & article {
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: space-between;
+    column-gap: 5cqw;
+    row-gap: 1cqh;
+    font-size: min(1.5cqw, 2.65cqh);
+  }
+  & .yr-pb-title,
+  & .yr-pb-heading,
+  & .yr-pb-stats,
+  & .yr-pb-run {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  & .yr-pb-title,
+  & .yr-pb-quote {
+    grid-column: 1/-1;
+  }
+  & .yr-pb-title button {
+    font-size: 0.88em;
+    color: #ccc;
+    border: 1px solid #494949;
+    padding: 0.4em 1em;
+    border-radius: 2em;
+  }
+  & .yr-pb-title button:hover {
+    color: var(--lime);
+    border-color: currentColor;
+  }
+  & .yr-pb {
+    border-top: 1px solid #444;
+    padding-top: 1.8cqh;
+  }
+  & .yr-pb-heading svg {
+    width: 28%;
+    height: 12cqh;
+    color: var(--accent);
+  }
+  & .yr-pb-heading path {
+    animation: none;
+    stroke-width: 2.6;
+  }
+  & .yr-pb-time {
+    font: 700 min(7cqw, 10.8cqh)/1.12 var(--mono);
+    letter-spacing: -0.07em;
+    animation: yr-rise 0.25s ease-out;
+  }
+  & .yr-pb-stats {
+    color: #c7c7c7;
+    font-size: 0.9em;
+    margin: 1cqh 0 1.8cqh;
+  }
+  & .yr-pb-stats b {
+    color: white;
+    font-family: var(--mono);
+  }
+  & .yr-stairs {
+    position: relative;
+    display: flex;
+    height: 19cqh;
+    margin-bottom: 4.8cqh;
+    font: 600 min(1.15cqw, 2.1cqh) var(--mono);
+  }
+  & .yr-stairs svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  & .yr-stairs path {
+    animation: none;
+    stroke: #505050;
+    transition: stroke 0.28s;
+  }
+  & .yr-stairs path[data-active='true'] {
+    stroke: var(--accent);
+  }
+  & .yr-stairs button {
+    position: relative;
+    flex: 1;
+    color: #c9c9c9;
+  }
+  & .yr-stairs button[data-future='true']:not(:hover) {
+    color: #999;
+    & .yr-pb-dot::after {
+      border-color: #777;
+    }
+  }
+  & .yr-stairs button:hover,
+  & .yr-stairs button[aria-pressed='true'] {
+    color: var(--lime);
+  }
+  & .yr-pb-dot,
+  & .yr-pb-date {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  & .yr-pb-dot {
+    line-height: 1;
+    transform: translate(-50%, calc(-100% - 0.8em));
+  }
+  & .yr-pb-dot::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.8em);
+    transform: translate(-50%, -50%);
+    width: 0.74em;
+    height: 0.74em;
+    border: 2px solid var(--accent);
+    background: #1e1e1e;
+    border-radius: 50%;
+  }
+  & [aria-pressed='true'] .yr-pb-dot::after,
+  & button:hover .yr-pb-dot::after {
+    background: var(--lime);
+    border-color: var(--lime);
+    box-shadow: 0 0 0 0.36em #ceff0026;
+  }
+  & .yr-pb-date {
+    top: 100%;
+    font-weight: 400;
+  }
+  & .yr-pb-run {
+    color: #ccc;
+    font-size: 0.85em;
+    gap: 0.6em;
+    border-top: 1px solid #393939;
+    padding-top: 1.4cqh;
+  }
+  & .yr-pb-run b {
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  & .yr-pb-quote {
+    display: grid;
+    align-items: center;
+    text-align: center;
+    min-height: 3.44em;
+  }
+  & .yr-pb-quote p {
+    font-weight: 600;
+    color: #eee;
+    animation: yr-rise 0.32s both;
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr [data-page='PERSONAL BEST'] {
+    & article {
+      grid-template-columns: minmax(0, 1fr);
+      font-size: min(3.85cqw, 2.1cqh);
+      row-gap: 0.45cqh;
+    }
+    & .yr-pb {
+      padding-top: 0.65cqh;
+    }
+    & .yr-pb-heading svg {
+      height: 8cqh;
+    }
+    & .yr-pb-time {
+      font-size: min(13cqw, 6.3cqh);
+    }
+    & .yr-pb-stats {
+      margin: 0.4cqh 0 0.9cqh;
+    }
+    & .yr-stairs {
+      height: 10cqh;
+      margin-bottom: 2.8cqh;
+      font-size: min(2.85cqw, 1.5cqh);
+    }
+    & .yr-pb-run {
+      padding-top: 0.7cqh;
+      font-size: 0.79em;
+    }
+    & .yr-pb-heading small {
+      font-size: 0.82em;
+      display: block;
+      line-height: 1.2;
+    }
+    & .yr-pb-title button {
+      font-size: 0.76em;
+    }
+    & h2 {
+      font-size: min(8cqw, 4.5cqh);
+    }
+  }
+}
+@container (height < 500px) and (aspect-ratio >= 1.13) {
+  .yr [data-page='PERSONAL BEST'] {
+    & .yr-pb-heading small {
+      font-size: 1em;
+    }
+    & .yr-pb-time {
+      font-size: 9cqh;
+    }
+    & .yr-stairs {
+      height: 15cqh;
+      font-size: 2.35cqh;
+    }
+    & h2 {
+      font-size: 6cqh;
+    }
+  }
+}

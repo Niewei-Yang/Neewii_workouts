@@ -1,0 +1,178 @@
+.yr [data-page='ELEVATION'] article {
+  padding: 0;
+  justify-content: space-between;
+  gap: 0;
+  --accent: var(--lime);
+}
+.yr-ascent,
+.yr-peak,
+.yr-range-caption,
+.yr-ascent-summary > div,
+.yr-section-profile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.yr .yr-ascent h2 {
+  font-size: min(3.45cqw, 5.6cqh);
+}
+.yr .yr-ascent .yr-big {
+  font-size: min(7cqw, 10.6cqh);
+}
+.yr .yr-ascent p,
+.yr-range-caption,
+.yr-section-profile div {
+  font-size: 0.78em;
+  color: #bcbcbc;
+}
+.yr-ascent-summary {
+  width: 34%;
+  font-size: 0.92em;
+}
+.yr-ascent-summary > div {
+  padding: 0.64cqh 0;
+  border-bottom: 1px solid #353535;
+}
+.yr-ascent-summary b {
+  font: 600 1em var(--mono);
+}
+.yr-ascent-summary i {
+  display: inline-block;
+  width: 0.54em;
+  height: 0.54em;
+  border-radius: 50%;
+  margin-right: 0.7em;
+}
+.yr-ridges {
+  display: flex;
+  margin-top: 0.5cqh;
+}
+.yr-ridges button {
+  flex: 1;
+  min-width: 0;
+  color: var(--ridge);
+  opacity: 0.69;
+  transition: opacity 0.24s;
+}
+.yr-ridges svg {
+  width: 100%;
+  height: 22cqh;
+  display: block;
+  transform-origin: bottom;
+  animation: yr-peak-in 0.68s ease-out var(--delay) backwards;
+}
+.yr-ridges span {
+  display: block;
+  font: 0.8em var(--mono);
+  color: #bbb;
+  border-top: 1px solid #666;
+  padding-top: 0.7cqh;
+}
+.yr .yr-ridges :is(button:hover, [aria-pressed='true'], button:focus-visible) {
+  opacity: 1;
+  color: var(--ridge);
+}
+.yr-ridges :is(button:hover, [aria-pressed='true']) span {
+  color: var(--ridge);
+  border-color: currentColor;
+  box-shadow: inset 0 1px currentColor;
+}
+.yr-ridges [aria-pressed='true'] svg {
+  filter: drop-shadow(
+    0 -3px 6px color-mix(in srgb, var(--ridge) 32%, transparent)
+  );
+}
+.yr-peak {
+  border-bottom: 1px solid #393939;
+  padding-bottom: 1.65cqh;
+}
+.yr-peak h3 {
+  font-size: 1.16em;
+  font-weight: 700;
+}
+.yr .yr-peak p {
+  font-size: 0.85em;
+}
+.yr-section-profile {
+  width: 48%;
+  gap: 1em;
+  text-align: right;
+  white-space: nowrap;
+}
+.yr-section-profile svg {
+  height: 9.5cqh;
+  min-width: 0;
+  flex: 1;
+  color: var(--accent);
+  animation: yr-rise 0.4s ease-out both;
+}
+.yr .yr-ascent-line {
+  text-align: center;
+  font-size: 0.9em;
+  letter-spacing: 0.04em;
+}
+.yr-ascent-line br {
+  display: none;
+}
+@keyframes yr-peak-in {
+  from {
+    transform: scaleY(0.02);
+    opacity: 0;
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-ascent h2 {
+    font-size: min(8cqw, 4.3cqh);
+  }
+  .yr .yr-ascent .yr-big {
+    font-size: min(11.3cqw, 6.1cqh);
+    margin-top: 0.8cqh;
+  }
+  .yr-ascent-summary {
+    width: 42%;
+    font-size: 0.84em;
+  }
+  .yr-ascent-summary i {
+    margin-right: 0.4em;
+  }
+  .yr-range-caption {
+    font-size: 0.72em;
+  }
+  .yr-ridges svg {
+    height: 18cqh;
+  }
+  .yr-peak {
+    display: block;
+  }
+  .yr-section-profile {
+    width: 100%;
+    margin-top: 1.4cqh;
+  }
+  .yr-ascent-line br {
+    display: block;
+  }
+}
+@container (height < 480px) and (aspect-ratio >= 1.13) {
+  .yr .yr-ascent-summary > div {
+    padding: 0.25cqh 0;
+  }
+  .yr .yr-ascent .yr-big {
+    font-size: 9cqh;
+  }
+  .yr .yr-ascent h2 {
+    font-size: 5cqh;
+  }
+  .yr-peak {
+    padding-bottom: 0.4cqh;
+  }
+  .yr [data-page='ELEVATION'] article {
+    font-size: 3.6cqh;
+    gap: 0;
+  }
+  .yr .yr-peak small {
+    font-size: 0.78em;
+  }
+  .yr-ridges svg {
+    height: 13.5cqh;
+  }
+}
