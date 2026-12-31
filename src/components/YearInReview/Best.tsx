@@ -8,7 +8,7 @@ import './best.css';
 type RecordPoint = { item: Activity; seconds: number; step: number };
 const distances = ['5K', '10K'] as const;
 
-function progression(r: Report) {
+export function progression(r: Report) {
   const series: Record<string, RecordPoint[]> = { '5K': [], '10K': [] };
   const events: Activity[] = [];
   function add(activities: Activity[], baseline: boolean) {
@@ -51,7 +51,7 @@ function RecordStairs({
   const first = points[0];
   if (!first) return null;
   const range = Math.max(1, first.seconds - points[points.length - 1].seconds);
-  const y = (p: RecordPoint) => 24 + (60 * (first.seconds - p.seconds)) / range;
+  const y = (p: RecordPoint) => 82 - (54 * (first.seconds - p.seconds)) / range;
   const previous = points[index - 1];
   const lastGain = previous && previous.seconds - current.seconds;
   return (
@@ -128,8 +128,17 @@ function RecordStairs({
             data-future={p.step > step}
             onClick={() => select(p.step)}
           >
-            <span className="yr-pb-dot" style={{ top: y(p) + '%' }}>
+            <span
+              className="yr-pb-dot"
+              data-medal={i === points.length - 1 && p.step <= step}
+              style={{ top: y(p) + '%' }}
+            >
               {time(p.seconds)}
+              {i === points.length - 1 && p.step <= step && (
+                <span className="yr-pb-medal" aria-hidden="true">
+                  🥇
+                </span>
+              )}
             </span>
             <span className="yr-pb-date">{p.step ? date(p.item) : '年初'}</span>
           </button>

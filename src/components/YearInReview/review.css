@@ -216,6 +216,33 @@
   }
   & .yr-title {
     z-index: 1;
+    & .yr-cover-author {
+      display: flex;
+      align-items: center;
+      gap: 0.55em;
+      margin-bottom: 2.5cqh;
+      font: 700 min(2cqw, 3.6cqh) Arial, sans-serif;
+      color: #f5f5f5;
+      & img {
+        width: 1.9em;
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+    }
+    @container (aspect-ratio < 1.13) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      & h1,
+      & p {
+        grid-column: 1 / -1;
+      }
+      & .yr-cover-author {
+        grid-area: 2 / 2;
+        margin: 0;
+        font-size: min(4.4cqw, 2.45cqh);
+      }
+    }
     & h1 {
       font: 900 16cqw/0.96 Arial;
       letter-spacing: -0.085em;

@@ -87,16 +87,149 @@
     }
   }
 
-  /* Reserve the taller caption so switching years cannot shift the map. */
-  & .yr-counts {
-    font-size: inherit;
-    display: grid;
+  & .yr-city-title,
+  & .yr-city-years {
+    display: flex;
     align-items: center;
-    & > span {
-      grid-area: 1/1;
+    justify-content: space-between;
+    gap: 0.55em;
+  }
+  & .yr-city-title button,
+  & .yr-city-info button {
+    border: 1px solid #555;
+    border-radius: 2em;
+    font-size: 0.8em;
+    padding: 0.4em 0.9em;
+    white-space: nowrap;
+  }
+  & .yr-city-years {
+    justify-content: flex-start;
+  }
+  & .yr-city-years button[aria-pressed='true'] {
+    color: var(--lime);
+    border-color: var(--lime);
+  }
+  & .yr-city-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.45cqh;
+    align-items: flex-start;
+    min-height: 20cqh;
+  }
+  & .yr-city-info strong {
+    font-size: 1.42em;
+    line-height: 1.42;
+  }
+  & .yr-city-info small,
+  & .yr-pin-hint {
+    color: #bbb;
+    font-size: 0.78em;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+  & .yr-city-info b {
+    color: var(--lime);
+  }
+  & .yr-city-info em {
+    color: #ff9b59;
+    font-style: normal;
+  }
+  & .yr-city-pin {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: #e9e9e9;
+  }
+  & .yr-city-pin svg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+  }
+  & .yr-city-pin button {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+    white-space: nowrap;
+    font-size: 0.76em;
+    font-weight: 600;
+    padding: 0.3em 0.65em;
+    border-radius: 5px;
+    background: #171717ed;
+    color: inherit;
+    border: 1px solid #ffffff42;
+  }
+  & .yr-city-pin[data-active='true'] {
+    color: var(--lime);
+  }
+  & .yr-city-pin[data-active='true'] button,
+  & .yr-city-pin button:hover {
+    background: var(--lime);
+    color: #151515;
+  }
+  & .yr-beijing[data-view='heat'] .yr-basemap,
+  & .yr-beijing[data-view='grid'] .yr-basemap {
+    opacity: 0.55;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .yr-beijing:is([data-view='grid'], [data-view='heat']) .yr-paths canvas,
+    & .yr-city-pin {
+      animation: yr-month-fade 0.45s ease-in-out both;
     }
-    & > [aria-hidden='true'] {
-      visibility: hidden;
+  }
+  & .yr-replay-date {
+    max-width: 86%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@container (aspect-ratio >= 1.13) {
+  .yr [data-page='BEIJING'] article {
+    gap: 3cqh;
+    & h2 {
+      font-size: min(3.9cqw, 6.2cqh);
+    }
+    & .yr-beijing {
+      width: min(51%, 67cqh);
+      height: auto;
+      aspect-ratio: 1;
+    }
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr [data-page='BEIJING'] article {
+    gap: 1cqh;
+    & h2 {
+      font-size: min(7.8cqw, 4.1cqh);
+    }
+    & .yr-beijing {
+      width: min(88cqw, 44cqh);
+      height: auto;
+      aspect-ratio: 1;
+    }
+    & .yr-city-info {
+      min-height: 13cqh;
+      gap: 0.6cqh;
+      font-size: 0.91em;
+    }
+    & .yr-city-info strong {
+      font-size: 1.24em;
+    }
+    & .yr-switch button {
+      font-size: 0.9em;
+      padding: 0.68cqh 0;
+    }
+    & .yr-map-credit {
+      font-size: min(2.55cqw, 1.5cqh);
+    }
+  }
+}
+@container (height < 490px) and (aspect-ratio >= 1.13) {
+  .yr [data-page='BEIJING'] article {
+    gap: 2cqh;
+    font-size: 3.25cqh;
+    & .yr-city-info {
+      min-height: 23cqh;
     }
   }
 }

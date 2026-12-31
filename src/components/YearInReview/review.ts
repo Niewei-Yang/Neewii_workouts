@@ -160,6 +160,7 @@ export function review(records: Activity[], year: number) {
         i.name.includes('爆胎')
     );
   return {
+    decade: [history[0], history[635], history[799], history[999]],
     echo,
     longestRideNumber: longest ? history.indexOf(longest) + 1 : 0,
     puncture,

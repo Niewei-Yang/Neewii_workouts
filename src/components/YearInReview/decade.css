@@ -1,0 +1,187 @@
+.yr [data-page='A DECADE'] article:has(.yr-ten) {
+  display: block;
+  padding: 0;
+}
+.yr .yr-ten {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 4cqh;
+  --accent: var(--lime);
+  & .yr-ten-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  & h2 {
+    font-size: min(4.1cqw, 6.7cqh);
+  }
+  & .yr-ten-top button {
+    padding: 0.45em 0.9em;
+    border: 1px solid #ffffff42;
+    border-radius: 2em;
+    font-size: 0.8em;
+  }
+  & .yr-ten-line {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: linear-gradient(#ffffff32, #ffffff32) center / 75% 1px no-repeat;
+  }
+  & .yr-ten-line button {
+    display: grid;
+    gap: 1.9cqh;
+    position: relative;
+    color: #ababab;
+    font: 600 min(1.35cqw, 2.4cqh)/1.3 var(--mono);
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 0.65em;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 0 4px #1e1e1e;
+    }
+    &:hover,
+    &[aria-pressed='true'] {
+      color: var(--lime);
+    }
+    &[aria-pressed='true']::after {
+      box-shadow:
+        0 0 0 3px #1e1e1e,
+        0 0 0 4px currentColor;
+    }
+  }
+  & .yr-ten-scene {
+    display: grid;
+    grid-template-columns: 43% 57%;
+    align-items: center;
+    min-height: 0;
+    animation: yr-month-fade 0.4s both;
+  }
+  & .yr-ten-routes {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    background: radial-gradient(#ffffff18 1px, transparent 1px) center/17px 17px;
+    color: var(--lime);
+  }
+  & figure {
+    position: relative;
+    flex: 1;
+    margin: 0;
+    text-align: center;
+    min-width: 0;
+  }
+  & svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(100% - 2em);
+  }
+  & path {
+    /* Route drives the line and marker together. Disable the shared yr-draw animation. */
+    animation: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 0.85;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  & figcaption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    font-size: 0.84em;
+    font-weight: 600;
+  }
+  & [data-last='true'] figure:first-child {
+    color: #afc7df;
+  }
+  & [data-last='true'] figure:last-child figcaption {
+    animation: yr-month-fade 0.6s 3.1s both;
+  }
+  & [data-last='true'] figcaption span {
+    display: block;
+    font: 600 0.95em var(--mono);
+    margin-top: 0.25em;
+  }
+  & [data-last='true'] svg {
+    height: calc(100% - 3.5em);
+  }
+  & .yr-ten-place {
+    font: 600 0.86em var(--mono);
+    color: #afc7df;
+  }
+  & .yr-ten-distance {
+    font-size: min(7cqw, 11cqh);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 1.4;
+    color: var(--lime);
+    font-variant-numeric: tabular-nums;
+  }
+  & .yr-ten-distance span {
+    font-size: 0.38em;
+    display: inline-block;
+    animation: yr-rise 0.4s both;
+  }
+  & p {
+    margin-top: 1.6cqh;
+    font-size: min(2cqw, 3.5cqh);
+  }
+  & strong {
+    display: block;
+    font-size: min(3.55cqw, 6cqh);
+    line-height: 1.5;
+    margin-top: 2cqh;
+    letter-spacing: -0.04em;
+  }
+  & strong span {
+    display: inline-block;
+    color: var(--lime);
+    animation: yr-rise 0.7s 3.1s both;
+  }
+  & .yr-ten-extra {
+    animation: yr-month-fade 0.5s 3.45s both;
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr .yr-ten {
+    gap: 3cqh;
+    & h2 {
+      font-size: min(7cqw, 4.5cqh);
+    }
+    & .yr-ten-line button {
+      font-size: min(3.1cqw, 1.9cqh);
+    }
+    & .yr-ten-scene {
+      grid-template-columns: 100%;
+      grid-template-rows: 1fr 23cqh;
+      gap: 3cqh;
+    }
+    & .yr-ten-routes {
+      grid-column: 1;
+    }
+    & .yr-ten-copy {
+      text-align: center;
+      align-self: start;
+    }
+    & .yr-ten-distance {
+      font-size: min(13cqw, 6.8cqh);
+    }
+    & p {
+      font-size: min(4.55cqw, 2.25cqh);
+      margin-top: 0.45cqh;
+      line-height: 1.55;
+    }
+    & strong {
+      font-size: min(8.2cqw, 4.6cqh);
+    }
+  }
+}

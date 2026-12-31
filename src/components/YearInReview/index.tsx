@@ -34,10 +34,12 @@ import { Best } from './Best';
 import { Elevation } from './Elevation';
 import { Track } from './Track';
 import { coverRoute } from './coverRoute';
+import avatar from './neewii.jpg';
 import { personalBests } from '../Dashboard/utils/personalBests';
 import { Breakdown, Transition, Running, Snack, Puncture } from './stories';
 import { Beijing, prepareBeijing } from './Beijing';
 import { Recap } from './Recap';
+import { Decade, hasDecade } from './Decade';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function Counter({ value }: { value: number }) {
@@ -64,6 +66,10 @@ function Cover({ r }: { r: Report }) {
   return (
     <>
       <div className="yr-title">
+        <div className="yr-cover-author">
+          <img src={avatar} alt="" />
+          Neewii
+        </div>
         <h1>{r.year}</h1>
         <h2>{r.echo ? '十年后' : '我的运动日历'}</h2>
         <p>
@@ -489,6 +495,7 @@ function startPlace(item: Activity) {
 }
 
 function Finale({ r }: { r: Report }) {
+  if (hasDecade(r)) return <Decade r={r} />;
   const last = r.longest || r.items[r.items.length - 1];
   const year = Number(r.first.start_date_local.slice(0, 4));
   const extraMeters = Math.round(last.distance - r.first.distance * 1000);
@@ -577,7 +584,7 @@ const pages = [
   { Page: Snack, label: '骑行的动力', chapter: 'SIDE TRIPS' },
   { Page: Puncture, label: '爆胎那天', chapter: 'TRAVEL' },
   { Page: Beijing, label: '探索更多的北京', chapter: 'BEIJING' },
-  { Page: Finale, label: '回到起点', chapter: 'A DECADE' },
+  { Page: Finale, label: '后来，又是一个午后。', chapter: 'A DECADE' },
   { Page: Recap, label: '年度海报', chapter: 'RECAP' },
 ];
 
@@ -662,6 +669,7 @@ function Reader({ r }: { r: Report }) {
   useEffect(() => {
     const step = (n: number) => go(index + n);
     function wheel(e: WheelEvent) {
+      if ((e.target as Element)?.closest?.('.yr-scroll-poster')) return;
       if (menu.current?.open || e.ctrlKey || Math.abs(e.deltaY) < 8) return;
       const wall = (e.target as Element)?.closest?.('.yr-wall');
       if (
@@ -678,6 +686,11 @@ function Reader({ r }: { r: Report }) {
       }
     }
     function key(e: KeyboardEvent) {
+      if (
+        (e.target as Element)?.closest?.('.yr-scroll-poster') &&
+        !['ArrowLeft', 'ArrowRight'].includes(e.key)
+      )
+        return;
       if (menu.current?.open || e.target instanceof HTMLInputElement) return;
       if (e.key === 'Home') go(0);
       if (e.key === 'End') go(pages.length - 1);
@@ -760,7 +773,7 @@ function Reader({ r }: { r: Report }) {
           start.current = e.touches[0].clientY;
         }}
         onTouchEnd={(e) => {
-          if ((e.target as Element).closest('input')) return;
+          if ((e.target as Element).closest('input, .yr-scroll-poster')) return;
           const dy = start.current - e.changedTouches[0].clientY;
           const wall = (e.target as Element).closest('.yr-wall');
           if (wall && wall.scrollHeight > wall.clientHeight + 1) return;

@@ -55,6 +55,14 @@ const visits: Record<number, { yuan?: number; memory: string }> = {
     memory: '山顶有小雪。11:44，账单里又多了一笔熟悉的 16 元。',
   },
 };
+export function isSnackRide(item: Activity) {
+  return item.name.includes('肉夹馍') || visits[item.run_id]?.yuan != null;
+}
+
+export function snackTotal(rides: Activity[]) {
+  return rides.reduce((sum, i) => sum + (visits[i.run_id]?.yuan ?? 0), 0);
+}
+
 const stop = [40.2954, 116.24725];
 
 function SnackRoutes({
@@ -130,11 +138,9 @@ function SnackRoutes({
 
 export function SnackReceipt({ r }: { r: Report }) {
   const paid = r.rides.filter((i) => visits[i.run_id]?.yuan != null);
-  const all = r.rides.filter(
-    (i) => visits[i.run_id]?.yuan != null || r.snacks.includes(i)
-  );
+  const all = r.rides.filter(isSnackRide);
   const [selected, pick] = useState<Activity>();
-  const total = paid.reduce((sum, i) => sum + (visits[i.run_id].yuan ?? 0), 0);
+  const total = snackTotal(paid);
   return (
     <div className="yr-snack">
       <div className="yr-snack-title">

@@ -1,20 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { type Report, fmt, km, hours, trace, time, date } from './review';
+import { type Report, fmt, km, hours, time, date } from './review';
 import { personalBests } from '../Dashboard/utils/personalBests';
 import { coverRoute } from './coverRoute';
 import { REPORT_URL } from './edition';
+import { longPoster } from './longPoster';
+import wheelSvg from '../../../assets/year_2026.svg?raw';
+import avatar from './neewii.jpg';
+import './recap.css';
 import { encode } from 'uqr';
 
 const lime = '#ceff00',
   white = '#f5f5f5',
   gray = '#bababa';
-async function poster(r: Report) {
+async function poster(r: Report, full: boolean) {
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1920;
+  canvas.height = full ? 6240 : 1920;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#1c1c1c';
-  ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillRect(0, 0, 1080, canvas.height);
   function text(
     s: string,
     x: number,
@@ -49,35 +53,27 @@ async function poster(r: Report) {
     green = '#69da9a';
   const route = coverRoute(r);
   text(r.year + ' 运动年报', 66, 122, 69);
-  right('NEEWII.PAGE', 112, 39, lime);
+  const cat = new Image();
+  cat.src = avatar;
+  await cat.decode();
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(815, 97, 46, 0, 2 * Math.PI);
+  ctx.clip();
+  ctx.drawImage(cat, 769, 51, 92, 92);
+  ctx.restore();
+  right('Neewii', 113, 43, lime);
   rule(171);
   text('全年运动距离  /  KM', 71, 258, 36, gray, 500);
   text(fmt(r.km), 58, 431, 180, lime, 900, 585);
   text('01.01  —  ' + r.end.slice(5).replace('-', '.'), 74, 502, 35, gray, 500);
-
-  const tracks = (r.centuries.length >= 6 ? r.centuries : r.items)
-    .filter((i) => i.summary_polyline)
-    .sort((a, b) => b.distance - a.distance)
-    .slice(0, 12);
-  const columns = tracks.length > 6 ? 4 : 3;
-  const rows = Math.ceil(tracks.length / columns);
-  const cell = Math.min(360 / columns, 300 / Math.max(1, rows));
-  tracks.forEach((item, j) => {
-    ctx.save();
-    const col = j % columns,
-      row = Math.floor(j / columns);
-    const count = Math.min(columns, tracks.length - row * columns);
-    ctx.translate(
-      835 + (col - count / 2 + 0.08) * cell,
-      355 + (row - rows / 2 + 0.08) * cell
-    );
-    ctx.scale(cell * 0.0084, cell * 0.0084);
-    ctx.strokeStyle = item === route?.item ? lime : blue;
-    ctx.lineWidth = 3.5;
-    ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(trace(item)));
-    ctx.restore();
-  });
+  const wheel = new Image();
+  const svg = wheelSvg
+    .replaceAll('fill="#1a1a1a"', 'fill="none"')
+    .replaceAll('fill="#e1ed5e"', 'fill="' + lime + '"');
+  wheel.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  await wheel.decode();
+  ctx.drawImage(wheel, 650, 176, 370, 370);
   rule(552);
   const stats = [
     [r.days.size, '运动天数'],
@@ -106,105 +102,113 @@ async function poster(r: Report) {
     ['其他训练', r.items.filter((i) => !main.has(i)), '#ed95c8'],
   ] as const;
   const active = sports.filter(([, list]) => list.length);
-  const lineHeight = Math.min(90, 350 / active.length);
-  text('运动明细', 70, 976, 43);
-  right('次数', 976, 30, gray, 495);
-  right('距离 / km', 976, 30, gray, 768);
-  right('时长 / h', 976, 30, gray);
-  active.forEach(([label, list, color], i) => {
-    const y = 1049 + i * lineHeight;
-    rule(y - 49);
-    ctx.fillStyle = color;
-    ctx.fillRect(70, y - 30, 10, 32);
-    text(label, 104, y, 37, white, 500);
-    right(fmt(list.length), y, 37, white, 495);
-    right(
-      km(list) > 0
-        ? km(list).toLocaleString('en-US', {
-            minimumFractionDigits: 1,
-            maximumFractionDigits: 1,
-          })
-        : '—',
-      y,
-      37,
-      white,
-      768
-    );
-    right(hours(list).toFixed(1), y, 37);
-  });
-  const highlights: {
-    day: string;
-    label: string;
-    value: string;
-    color: string;
-  }[] = [];
-  if (r.mountain)
-    highlights.push({
-      day: date(r.mountain),
-      label: r.mountain.name,
-      value: '爬升 ' + fmt(r.mountain.elevation_gain || 0) + ' m',
-      color: blue,
+  if (full) {
+    await longPoster(ctx, r, active);
+    ctx.translate(0, canvas.height - 1920);
+  } else {
+    const lineHeight = Math.min(90, 350 / active.length);
+    text('运动明细', 70, 976, 43);
+    right('次数', 976, 30, gray, 495);
+    right('距离 / km', 976, 30, gray, 768);
+    right('时长 / h', 976, 30, gray);
+    active.forEach(([label, list, color], i) => {
+      const y = 1049 + i * lineHeight;
+      rule(y - 49);
+      ctx.fillStyle = color;
+      ctx.fillRect(70, y - 30, 10, 32);
+      text(label, 104, y, 37, white, 500);
+      right(fmt(list.length), y, 37, white, 495);
+      right(
+        km(list) > 0
+          ? km(list).toLocaleString('en-US', {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            })
+          : '—',
+        y,
+        37,
+        white,
+        768
+      );
+      right(hours(list).toFixed(1), y, 37);
     });
-  if (route && route.item !== r.mountain)
-    highlights.push({
-      day: date(route.item),
-      label: route.item.name,
-      value: (route.item.distance / 1000).toFixed(1) + ' km',
-      color: blue,
-    });
-  for (const best of personalBests(r.runs)) {
-    if (best.activity && ['5K', '10K'].includes(best.key)) {
+    const highlights: {
+      day: string;
+      label: string;
+      value: string;
+      color: string;
+    }[] = [];
+    if (r.mountain)
       highlights.push({
-        day: date(best.activity),
-        label: best.activity.name,
-        value: best.key + '   ' + time(best.time),
+        day: date(r.mountain),
+        label: r.mountain.name,
+        value: '爬升 ' + fmt(r.mountain.elevation_gain || 0) + ' m',
+        color: blue,
+      });
+    if (route && route.item !== r.mountain)
+      highlights.push({
+        day: date(route.item),
+        label: route.item.name,
+        value: (route.item.distance / 1000).toFixed(1) + ' km',
+        color: blue,
+      });
+    for (const best of personalBests(r.runs)) {
+      if (best.activity && ['5K', '10K'].includes(best.key)) {
+        highlights.push({
+          day: date(best.activity),
+          label: best.activity.name,
+          value: best.key + '   ' + time(best.time),
+          color: orange,
+        });
+      }
+    }
+    if (highlights.length < 4 && r.centuries.length)
+      highlights.push({
+        day: '全年',
+        label: '百公里骑行',
+        value: r.centuries.length + ' 次',
+        color: blue,
+      });
+    if (highlights.length < 4 && r.hot[0])
+      highlights.push({
+        day: date(r.hot[0]),
+        label: r.hot[0].name,
+        value: r.hot[0].temperature_max + ' ℃',
         color: orange,
       });
-    }
+    if (highlights.length < 4 && r.cold[0])
+      highlights.push({
+        day: date(r.cold[0]),
+        label: r.cold[0].name,
+        value: r.cold[0].temperature_min + ' ℃',
+        color: blue,
+      });
+    if (highlights.length < 4)
+      highlights.push({
+        day: '全年',
+        label: '最长连续运动',
+        value: r.longestRun + ' 天',
+        color: lime,
+      });
+    const top = 1049 + (active.length - 1) * lineHeight + 80;
+    text('这几天，记得最清楚', 70, top, 43);
+    highlights
+      .sort((a, b) => a.day.localeCompare(b.day))
+      .forEach(({ day, label, value, color }, i) => {
+        const y =
+          top +
+          78 +
+          i *
+            Math.min(
+              116,
+              (1660 - top - 78) / Math.max(1, highlights.length - 1)
+            );
+        rule(y - 43);
+        text(day, 70, y, 33, gray, 500);
+        text(label, 205, y, 36, white, 500, 490);
+        right(value, y, 37, color, 1010, 290);
+      });
   }
-  if (highlights.length < 4 && r.centuries.length)
-    highlights.push({
-      day: '全年',
-      label: '百公里骑行',
-      value: r.centuries.length + ' 次',
-      color: blue,
-    });
-  if (highlights.length < 4 && r.hot[0])
-    highlights.push({
-      day: date(r.hot[0]),
-      label: r.hot[0].name,
-      value: r.hot[0].temperature_max + ' ℃',
-      color: orange,
-    });
-  if (highlights.length < 4 && r.cold[0])
-    highlights.push({
-      day: date(r.cold[0]),
-      label: r.cold[0].name,
-      value: r.cold[0].temperature_min + ' ℃',
-      color: blue,
-    });
-  if (highlights.length < 4)
-    highlights.push({
-      day: '全年',
-      label: '最长连续运动',
-      value: r.longestRun + ' 天',
-      color: lime,
-    });
-  const top = 1049 + (active.length - 1) * lineHeight + 80;
-  text('这几天，记得最清楚', 70, top, 43);
-  highlights
-    .sort((a, b) => a.day.localeCompare(b.day))
-    .forEach(({ day, label, value, color }, i) => {
-      const y =
-        top +
-        78 +
-        i *
-          Math.min(116, (1660 - top - 78) / Math.max(1, highlights.length - 1));
-      rule(y - 43);
-      text(day, 70, y, 33, gray, 500);
-      text(label, 205, y, 36, white, 500, 490);
-      right(value, y, 37, color, 1010, 290);
-    });
   rule(1704);
   text('扫码查看完整年报', 70, 1795, 40, lime);
   text(REPORT_URL, 70, 1853, 29, white, 500, 738);
@@ -236,78 +240,127 @@ async function poster(r: Report) {
 
 export function Recap({ r }: { r: Report }) {
   const preview = useRef<HTMLDialogElement>(null);
-  const [image, setImage] = useState('');
-
-  const [failed, setFailed] = useState(false);
+  const [full, setFull] = useState(true);
+  const [images, setImages] = useState<string[]>([]);
   useEffect(() => {
-    let active = true,
-      url = '';
-    setImage('');
-    setFailed(false);
-    poster(r)
-      .then((blob) => {
-        if (active) {
-          url = URL.createObjectURL(blob);
-          setImage(url);
-        }
-      })
-      .catch(() => {
-        if (active) setFailed(true);
-      });
+    let active = true;
+    const urls: string[] = [];
+    for (const [i, large] of [true, false].entries()) {
+      poster(r, large)
+        .then((blob) => {
+          if (!active) return;
+          urls[i] = URL.createObjectURL(blob);
+          setImages([...urls]);
+        })
+        .catch(() => {
+          if (active) {
+            urls[i] = '';
+            setImages([...urls]);
+          }
+        });
+    }
     return () => {
       active = false;
-      if (url) URL.revokeObjectURL(url);
+      urls.forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
     };
   }, [r]);
+  const image = images[full ? 0 : 1];
+  const title = full ? '完整长图' : '精简版';
+  const save = image && (
+    <a
+      className="yr-recap-save"
+      href={image}
+      download={'Neewii-' + r.year + (full ? '-full' : '-tracks') + '.png'}
+    >
+      保存{title} ↓
+    </a>
+  );
+  const alt =
+    r.year + ' 运动年报，全年 ' + fmt(r.km) + ' 公里，运动 ' + r.count + ' 次';
   return (
-    <>
-      <h2>我的 {r.year}</h2>
-      {image ? (
-        <>
+    <div className="yr-recap">
+      <div className="yr-recap-controls">
+        <h2>我的 {r.year}</h2>
+        <div className="yr-recap-stats">
+          <b>{fmt(r.km)}</b> km
+          <p>
+            {r.days.size} 天 / {fmt(r.count)} 次运动
+          </p>
+          <p className="yr-recap-note">
+            从「{r.items[0].name}」出发，
+            <br />
+            在「{r.items.at(-1)?.name}」收尾。
+          </p>
+        </div>
+        <div role="group" aria-label="海报版本">
+          {[true, false].map((v) => (
+            <button
+              type="button"
+              key={String(v)}
+              aria-pressed={full === v}
+              onClick={() => setFull(v)}
+            >
+              {v ? '完整长图' : '精简版'}
+            </button>
+          ))}
+        </div>
+        <p>{full ? '上下滚动阅读，点击放大。' : '点击放大海报。'}</p>
+        {save}
+      </div>
+      <div
+        key={title}
+        className="yr-scroll-poster"
+        tabIndex={0}
+        aria-label={title}
+      >
+        {image ? (
           <button
             type="button"
-            className="yr-poster"
             aria-label="放大海报"
-            onClick={() => preview.current?.showModal()}
+            onClick={(e) => {
+              const modal = preview.current!,
+                box = e.currentTarget.parentElement!;
+              const offset = box.scrollTop / box.scrollHeight;
+              modal.showModal();
+              const view = modal.querySelector('.yr-scroll-poster')!;
+              view.scrollTop = offset * view.scrollHeight;
+            }}
           >
-            <img
-              src={image}
-              alt={r.year + ' 年运动海报，累计 ' + fmt(r.km) + ' 公里'}
-            />
+            <img src={image} alt={alt} />
           </button>
-          <dialog
-            className="yr-preview"
-            aria-label="海报预览"
-            ref={preview}
-            onKeyDown={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            onWheel={(e) => e.stopPropagation()}
+        ) : (
+          <p role="status">
+            {image === '' ? '生成失败，请重新打开这一页。' : '正在绘制海报…'}
+          </p>
+        )}
+      </div>
+      <dialog
+        className="yr-recap-lightbox"
+        aria-label="海报预览"
+        ref={preview}
+        onKeyDown={(e) => e.stopPropagation()}
+        onWheel={(e) => e.stopPropagation()}
+        onTouchEnd={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) preview.current?.close();
+        }}
+      >
+        <div>
+          {save}
+          <button
+            type="button"
+            aria-label="关闭预览"
             onClick={() => preview.current?.close()}
           >
-            <img src={image} alt={r.year + ' 年运动海报'} />
-            <button type="button" aria-label="关闭预览">
-              ×
-            </button>
-          </dialog>
-        </>
-      ) : (
-        <p className="yr-poster yr-loading" role="status">
-          {failed ? '海报生成失败，请重新打开这一页。' : '正在绘制海报…'}
-        </p>
-      )}
-      {image ? (
-        <a
-          className="yr-save"
-          href={image}
-          download={'Neewii-' + r.year + '-tracks.png'}
-        >
-          保存海报 ↓
-        </a>
-      ) : (
-        <span className="yr-save" style={{ visibility: 'hidden' }}>
-          保存海报 ↓
-        </span>
-      )}
-    </>
+            ×
+          </button>
+        </div>
+        <div className="yr-scroll-poster" tabIndex={0}>
+          {image && <img src={image} alt={alt} />}
+        </div>
+      </dialog>
+    </div>
   );
 }

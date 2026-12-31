@@ -34,7 +34,7 @@ function loadIndex() {
   return indexPromise;
 }
 
-async function loadActivity(id: number): Promise<PaceRun | null> {
+export async function loadActivity(id: number): Promise<PaceRun | null> {
   const index = await loadIndex();
   const entry = index.activities[String(id)];
   if (!entry || entry.state !== 'ready') return null;

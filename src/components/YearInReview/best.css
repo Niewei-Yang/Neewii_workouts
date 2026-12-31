@@ -119,6 +119,20 @@
     background: #1e1e1e;
     border-radius: 50%;
   }
+  & .yr-pb-dot[data-medal='true']::after {
+    display: none;
+  }
+  & .yr-pb-medal {
+    position: absolute;
+    left: 50%;
+    top: 180%;
+    transform: translate(-50%, -50%);
+    font:
+      1.65em/1 'Apple Color Emoji',
+      'Segoe UI Emoji',
+      'Noto Color Emoji',
+      sans-serif;
+  }
   & [aria-pressed='true'] .yr-pb-dot::after,
   & button:hover .yr-pb-dot::after {
     background: var(--lime);

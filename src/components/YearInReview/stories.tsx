@@ -1,3 +1,4 @@
+import { FlatTire } from './FlatTire';
 import { SnackReceipt } from './SnackReceipt';
 import { useState } from 'react';
 import polyline from '@mapbox/polyline';
@@ -595,6 +596,7 @@ const milestoneMemories = [
   '三组练习，这趟刚跑过一半就到了八百。',
   '十二月第一天，离一千只差一百了。',
   '凑巧，这也是今年第 150 次路跑。',
+  '年终最后一跑，又凑齐了一个百公里。',
 ];
 
 function roadProgress({ road, dates }: Report) {
@@ -915,48 +917,28 @@ export function Puncture({ r }: Props) {
   const { punctureRide: ride, puncture: back } = r;
   if (!ride) return null;
   const legs = back ? [ride, back] : [ride];
-  const huolala =
-    back?.name.includes('妙峰山') &&
-    ride.start_date_local.startsWith('2026-04-18');
+  if (back && ride.run_id === 18152926352)
+    return <FlatTire ride={ride} back={back} r={r} />;
   return (
     <>
       <h2>爆胎那天</h2>
       <p>
-        {monthDay(ride)}，
-        {huolala ? (
-          <>
-            骑到妙峰山，爆胎了。
-            <br />
-            我和自行车一起坐<b>货拉拉</b>回了比赛终点。
-          </>
-        ) : (
-          ride.name + '。'
-        )}
+        {monthDay(ride)}，{ride.name}。
       </p>
       <Routes
         items={legs}
-        puncture={
-          huolala
-            ? {
-                label: '蓝色实线是骑行，橙色虚线是坐货拉拉回比赛终点的路线',
-                start: '起点 / 比赛终点',
-                end: '换乘货拉拉',
-              }
-            : {
-                label: back
-                  ? '爆胎当天的骑行和汽车回程轨迹'
-                  : '爆胎当天的骑行轨迹',
-                start: '出发',
-                end: '骑行终点',
-              }
-        }
+        puncture={{
+          label: back ? '爆胎当天的骑行和汽车回程轨迹' : '爆胎当天的骑行轨迹',
+          start: '出发',
+          end: '骑行终点',
+        }}
       />
       <div className="yr-legs">
         {legs.map((leg, i) => (
           <div key={leg.run_id}>
             <small style={{ color: i ? orange : blue }}>
               {leg.start_date_local.slice(11, 16)} ·
-              {i ? (huolala ? '货拉拉回程' : '坐车回程') : '骑行出发'}
+              {i ? '坐车回程' : '骑行出发'}
             </small>
             <b>{number(leg.distance / 1000)} km</b>
             <p>{leg.name}</p>
