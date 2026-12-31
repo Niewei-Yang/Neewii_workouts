@@ -221,7 +221,9 @@
       align-items: center;
       gap: 0.55em;
       margin-bottom: 2.5cqh;
-      font: 700 min(2cqw, 3.6cqh) Arial, sans-serif;
+      font:
+        700 min(2cqw, 3.6cqh) Arial,
+        sans-serif;
       color: #f5f5f5;
       & img {
         width: 1.9em;

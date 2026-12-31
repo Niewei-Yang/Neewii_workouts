@@ -117,6 +117,20 @@ const DistanceWheel = lazy(() =>
   loadSvgComponent(yearStats, `./year_${REPORT_YEAR}.svg`)
 );
 
+function openingTitle(r: Report) {
+  const openingPlace = r.items[0].location_country
+    ?.split(/[,，]/)
+    .map((part) => part.trim())
+    .find((part) => part.endsWith('镇'))
+    ?.replace(/镇$/, '');
+  return (
+    monthDay(r.items[0]) +
+    '，' +
+    (openingPlace ? '在' + openingPlace : '') +
+    '开张'
+  );
+}
+
 function Totals({ r }: { r: Report }) {
   const last = km(
     r.history.filter(
@@ -125,11 +139,6 @@ function Totals({ r }: { r: Report }) {
         i.start_date_local.startsWith(r.year - 1 + '-')
     )
   );
-  const openingPlace = r.items[0].location_country
-    ?.split(/[,，]/)
-    .map((part) => part.trim())
-    .find((part) => part.endsWith('镇'))
-    ?.replace(/镇$/, '');
   const delta = Math.round(r.km - last);
   let meters = 0;
   const crossing = r.items.findIndex((item) => {
@@ -139,9 +148,7 @@ function Totals({ r }: { r: Report }) {
   const milestone = last > 0 ? r.items[crossing] : undefined;
   return (
     <>
-      <h2>
-        {monthDay(r.items[0])}，{openingPlace && '在' + openingPlace}开张
-      </h2>
+      <h2>{openingTitle(r)}</h2>
       <div className="yr-total">
         <p>累计运动距离</p>
         <strong>
@@ -358,13 +365,7 @@ function Rides({ r }: { r: Report }) {
   }, [hasStory, manual]);
   return (
     <>
-      <h2>
-        {r.centuries[0]?.name.includes('洱海')
-          ? '从洱海开始'
-          : r.centuries.length
-            ? '百公里骑行'
-            : '最远的一骑'}
-      </h2>
+      <h2>{rideTitle(r)}</h2>
       <p>
         全年骑行 <b>{fmt(r.rideKm)} 公里</b>，共 {r.rides.length} 次。
         <br />
@@ -570,25 +571,45 @@ function Finale({ r }: { r: Report }) {
     </>
   );
 }
-const pages = [
-  { Page: Cover, label: '封面', chapter: 'YEAR IN MOTION' },
-  { Page: Totals, label: '这一年', chapter: 'OVERVIEW' },
-  { Page: Calendar, label: '运动日历', chapter: 'CONSISTENCY' },
-  { Page: Breakdown, label: '时间分配', chapter: 'BREAKDOWN' },
-  { Page: Rides, label: '骑行轨迹', chapter: 'CYCLING' },
-  { Page: Elevation, label: '一路向上', chapter: 'ELEVATION' },
-  { Page: Transition, label: '骑行与跑步', chapter: 'TRANSITION' },
-  { Page: Running, label: '路跑里程', chapter: 'RUNNING' },
-  { Page: Best, label: '年度最佳', chapter: 'PERSONAL BEST' },
-  { Page: Weather, label: '冷暖之间', chapter: 'WEATHER' },
-  { Page: Snack, label: '骑行的动力', chapter: 'SIDE TRIPS' },
-  { Page: Puncture, label: '爆胎那天', chapter: 'TRAVEL' },
-  { Page: Beijing, label: '探索更多的北京', chapter: 'BEIJING' },
-  { Page: Finale, label: '后来，又是一个午后。', chapter: 'A DECADE' },
-  { Page: Recap, label: '年度海报', chapter: 'RECAP' },
-];
+function rideTitle(r: Report) {
+  return r.centuries[0]?.name.includes('洱海')
+    ? '从洱海开始'
+    : r.centuries.length
+      ? '百公里骑行'
+      : '最远的一骑';
+}
 
 function chapters(r: Report) {
+  const pages = [
+    {
+      Page: Cover,
+      label: r.echo ? '十年后' : '我的运动日历',
+      chapter: 'YEAR IN MOTION',
+    },
+    { Page: Totals, label: openingTitle(r), chapter: 'OVERVIEW' },
+    {
+      Page: Calendar,
+      label: r.gap ? '空的那一格' : '运动日历',
+      chapter: 'CONSISTENCY',
+    },
+    { Page: Breakdown, label: '从时间上来说', chapter: 'BREAKDOWN' },
+    { Page: Rides, label: rideTitle(r), chapter: 'CYCLING' },
+    { Page: Elevation, label: '一路向上', chapter: 'ELEVATION' },
+    { Page: Transition, label: '后来，还是周二。', chapter: 'TRANSITION' },
+    { Page: Running, label: '这一年，跑了多远？', chapter: 'RUNNING' },
+    { Page: Best, label: '一秒的事', chapter: 'PERSONAL BEST' },
+    { Page: Weather, label: '冷暖之间', chapter: 'WEATHER' },
+    {
+      Page: Snack,
+      label: r.snacks.length ? '吃个肉夹馍' : '长途骑行',
+      chapter: 'SIDE TRIPS',
+    },
+    { Page: Puncture, label: '爆胎那天', chapter: 'TRAVEL' },
+    { Page: Beijing, label: '北京，常走的路', chapter: 'BEIJING' },
+    { Page: Finale, label: '后来，又是一个午后。', chapter: 'A DECADE' },
+    { Page: Recap, label: '我的 ' + r.year, chapter: 'RECAP' },
+  ];
+
   const best = personalBests(r.runs);
   return pages.filter(({ Page }) => {
     if (Page === Rides) return r.rides.length > 0;

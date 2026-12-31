@@ -368,16 +368,27 @@
 @container (aspect-ratio >= 1.13) {
   .yr .yr-calendar {
     gap: 0.9cqh 2.5cqw;
+    line-height: 1.12;
+  }
+  .yr .yr-calendar small {
+    display: block;
   }
   .yr .yr-calendar div div {
     margin-top: 2px;
-    gap: 2px;
+    gap: min(2px, 0.32cqh);
   }
   .yr .yr-hero figcaption {
     margin-bottom: 1.5cqh;
   }
   .yr .yr-title h1 {
     font-size: min(15.5cqw, 24cqh);
+  }
+}
+@container (aspect-ratio >= 1.5) {
+  .yr .yr-calendar {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2cqh 1cqw;
+    --day-size: min(1.25cqw, 2.05cqh);
   }
 }
 @container (aspect-ratio < 1.13) {

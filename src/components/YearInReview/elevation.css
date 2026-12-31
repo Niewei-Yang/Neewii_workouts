@@ -152,7 +152,7 @@
     display: block;
   }
 }
-@container (height < 480px) and (aspect-ratio >= 1.13) {
+@container (height < 500px) and (aspect-ratio >= 1.13) {
   .yr .yr-ascent-summary > div {
     padding: 0.25cqh 0;
   }

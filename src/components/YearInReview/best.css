@@ -187,8 +187,12 @@
     }
     & .yr-stairs {
       height: 10cqh;
-      margin-bottom: 2.8cqh;
-      font-size: min(2.85cqw, 1.5cqh);
+      margin-bottom: 3cqh;
+      font-size: min(3.55cqw, 2.05cqh);
+      letter-spacing: -0.035em;
+    }
+    & .yr-pb-medal {
+      font-size: 1.35em;
     }
     & .yr-pb-run {
       padding-top: 0.7cqh;
@@ -217,7 +221,10 @@
     }
     & .yr-stairs {
       height: 15cqh;
-      font-size: 2.35cqh;
+      font-size: min(1.55cqw, 3.1cqh);
+    }
+    & .yr-pb-medal {
+      font-size: 1.35em;
     }
     & h2 {
       font-size: 6cqh;

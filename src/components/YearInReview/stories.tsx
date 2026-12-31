@@ -757,13 +757,13 @@ export function Running({ r }: Props) {
         {marks[9] && (
           <div className="yr-halves">
             <div>
-              前 500 公里 <b>{marks[4].day - first} 天</b>
+              0–500 km <b>{marks[4].day - first} 天</b>
               <small>
                 {date(r.road[0])} — {date(marks[4].item)}
               </small>
             </div>
             <div>
-              后 500 公里 <b>{marks[9].day - marks[4].day} 天</b>
+              500–1,000 km <b>{marks[9].day - marks[4].day} 天</b>
               <small>
                 {date(marks[4].item)} — {date(marks[9].item)}
               </small>

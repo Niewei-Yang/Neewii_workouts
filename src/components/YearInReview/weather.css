@@ -234,8 +234,8 @@
   .yr [data-page='WEATHER'] {
     & article {
       grid-template-columns: minmax(0, 1fr);
-      font-size: min(3.8cqw, 2.05cqh);
-      row-gap: 0.85cqh;
+      font-size: min(3.8cqw, 2cqh);
+      row-gap: 0.7cqh;
     }
     & h2 {
       font-size: min(7.6cqw, 4cqh);
@@ -244,7 +244,7 @@
       font-size: 0.8em;
     }
     & .yr-thermometer {
-      padding-bottom: 2.25cqh;
+      padding-bottom: 2cqh;
     }
     & .yr-thermometer button {
       font-size: min(6.9cqw, 3.65cqh);
@@ -276,7 +276,7 @@
       font-size: 0.81em;
     }
     & .yr-heat-day .yr-weather-row {
-      padding: 0.8cqh 0;
+      padding: 0.65cqh 0;
     }
     & .yr-weather-pair svg {
       height: 7cqh;

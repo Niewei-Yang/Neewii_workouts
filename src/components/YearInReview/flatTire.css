@@ -184,17 +184,17 @@
   .yr .yr-trip {
     grid-template-columns: 100%;
     grid-template-rows: auto auto auto 1fr;
-    gap: 1.35cqh;
-    font-size: min(3.82cqw, 2.15cqh);
+    gap: 1cqh;
+    font-size: min(3.82cqw, 2.05cqh);
     & .yr-trip-visual {
       grid-area: auto;
       gap: 0.85cqh;
     }
     & .yr-trip-map {
-      height: 21cqh;
+      height: 19cqh;
     }
     & .yr-trip-height svg {
-      height: 6.7cqh;
+      height: 6.2cqh;
     }
     & .yr-trip-key {
       font-size: 0.78em;
@@ -207,8 +207,8 @@
       margin: 1cqh 0;
     }
     & .yr-trip-bill {
-      padding: 1cqh 0.8em;
-      margin: 1cqh 0;
+      padding: 0.8cqh 0.8em;
+      margin: 0.8cqh 0;
       font-size: 0.85em;
     }
     & .yr-trip-bill div {
