@@ -1,6 +1,7 @@
+import { useReviewText } from './language';
 import { useState, type CSSProperties } from 'react';
 import { isTrailRunning } from '../Dashboard/utils/activityTypes';
-import { climb, date, fmt, type Report } from './review';
+import { climb, type Report } from './review';
 import peaks from './peaks.json';
 import './elevation.css';
 
@@ -17,13 +18,14 @@ function outline(profile: number[], height: number) {
 }
 
 export function Elevation({ r }: { r: Report }) {
+  const { fixed, t, fr, date, fmt } = useReviewText();
   const [choice, choose] = useState<number>();
   const groups = [
-    { name: '骑行', color: '#74b3ff', items: r.rides },
-    { name: '徒步', color: '#66e9b7', items: r.hikes },
-    { name: '跑步', color: '#ff9857', items: r.road },
+    { name: t('骑行'), color: '#74b3ff', items: r.rides },
+    { name: t('徒步'), color: '#66e9b7', items: r.hikes },
+    { name: t('跑步'), color: '#ff9857', items: r.road },
     {
-      name: '越野跑',
+      name: t('越野跑'),
       color: '#c09aff',
       items: r.runs.filter((i) => isTrailRunning(i.type)),
     },
@@ -45,15 +47,15 @@ export function Elevation({ r }: { r: Report }) {
     <>
       <div className="yr-ascent">
         <div>
-          <h2>一路向上</h2>
+          <h2>{t('一路向上')}</h2>
           <div className="yr-big">
             {fmt(r.climb)} <i>m</i>
           </div>
-          <p>全年累计爬升</p>
+          <p>{t('全年累计爬升')}</p>
         </div>
         <div className="yr-ascent-summary">
           {groups.map(({ name, color, items }) => (
-            <div key={name}>
+            <div key={t(name)}>
               <span>
                 <i style={{ background: color }} />
                 {name}
@@ -67,8 +69,8 @@ export function Elevation({ r }: { r: Report }) {
         <>
           <div className="yr-range">
             <div className="yr-range-caption">
-              <span>每月一座山 · 峰高代表单次爬升</span>
-              <span>点选山峰查看海拔</span>
+              <span>{t('每月一座山 · 峰高代表单次爬升')}</span>
+              <span>{t('点选山峰查看海拔')}</span>
             </div>
             <div className="yr-ridges">
               {outings.map(({ item, profile, group, gain }, index) => {
@@ -84,10 +86,10 @@ export function Elevation({ r }: { r: Report }) {
                     aria-label={
                       date(item) +
                       ' ' +
-                      item.name +
-                      '，爬升 ' +
+                      t(item.name) +
+                      (fr ? ', D+ ' : '，爬升 ') +
                       fmt(gain) +
-                      ' 米'
+                      (fr ? ' m' : ' 米')
                     }
                     onClick={() => choose(item.run_id)}
                     style={
@@ -137,12 +139,12 @@ export function Elevation({ r }: { r: Report }) {
           >
             <div>
               <small>
-                {date(selected.item)} / {selected.group.name}
+                {date(selected.item)} / {t(selected.group.name)}
               </small>
-              <h3>{selected.item.name}</h3>
+              <h3>{t(selected.item.name)}</h3>
               <p>
-                {(selected.item.distance / 1000).toFixed(1)} km&emsp;累计爬升{' '}
-                <b>{fmt(selected.gain)} m</b>
+                {fixed(selected.item.distance / 1000)} km&emsp;
+                {t('累计爬升')} <b>{fmt(selected.gain)} m</b>
               </p>
             </div>
             <div className="yr-section-profile">
@@ -166,7 +168,7 @@ export function Elevation({ r }: { r: Report }) {
                 />
               </svg>
               <div>
-                海拔
+                {t('海拔')}
                 <br />
                 {fmt(Math.min(...selected.profile))} –{' '}
                 {fmt(Math.max(...selected.profile))} m
@@ -176,11 +178,11 @@ export function Elevation({ r }: { r: Report }) {
         </>
       )}
       <p className="yr-ascent-line">
-        有些山，骑上去。
+        {t('有些山，骑上去。')}
         <br />
-        有些山，跑上去。
+        {t('有些山，跑上去。')}
         <br />
-        还有一些，慢慢走上去。
+        {t('还有一些，慢慢走上去。')}
       </p>
     </>
   );

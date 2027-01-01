@@ -1,6 +1,7 @@
+import { useReviewText, monthName } from './language';
 import { useState } from 'react';
 import type { Activity } from '@/utils/utils';
-import { date, type Report } from './review';
+import { type Report } from './review';
 import { Track } from './Track';
 import './weather.css';
 
@@ -20,9 +21,15 @@ const memories = [
 ];
 const labels = ['最热的五分钟', '又是九点四十一', '热傻了与大冻骨'];
 const clock = (i: Activity) => i.start_date_local.slice(11, 16);
-const distance = (i: Activity) => (i.distance / 1000).toFixed(1) + ' km';
-const degrees = (n: number) => n.toFixed(1).replace('-', '−') + '℃';
 const monthOf = (i: Activity) => Number(i.start_date_local.slice(5, 7)) - 1;
+
+function useWeatherText() {
+  const language = useReviewText();
+  return {
+    ...language,
+    degrees: (n: number) => language.fixed(n).replace('-', '−') + '℃',
+  };
+}
 
 function monthlyRange(items: Activity[], month: number) {
   const records = items.filter(
@@ -54,6 +61,7 @@ function MonthWeather({
   low: number;
   high: number;
 }) {
+  const { fixed, t, fr, date, degrees } = useWeatherText();
   const ranges = memories.map((_, i) => monthlyRange(r.items, i));
   const current = ranges[month];
   const position = (value: number) =>
@@ -61,13 +69,13 @@ function MonthWeather({
   return (
     <div className="yr-climate">
       <div className="yr-climate-label">
-        <strong>每月运动气温</strong>
-        <span>点选月份 · ℃</span>
+        <strong>{t('每月运动气温')}</strong>
+        <span>{t('点选月份 · ℃')}</span>
       </div>
       <div
         className="yr-weather-bars"
         role="group"
-        aria-label="查看各月运动气温"
+        aria-label={t('查看各月运动气温')}
       >
         <div className="yr-zero" style={{ bottom: position(0) + '%' }}>
           0°
@@ -80,12 +88,17 @@ function MonthWeather({
             onClick={() => select(i)}
             aria-pressed={i === month}
             aria-label={
-              i +
-              1 +
-              ' 月' +
-              (range
-                ? '，' + degrees(range.low) + ' 至 ' + degrees(range.high)
-                : '，无数据')
+              fr
+                ? monthName(i) +
+                  (range
+                    ? ', ' + degrees(range.low) + ' à ' + degrees(range.high)
+                    : ', aucune donnée')
+                : i +
+                  1 +
+                  ' 月' +
+                  (range
+                    ? '，' + degrees(range.low) + ' 至 ' + degrees(range.high)
+                    : '，无数据')
             }
           >
             {range && (
@@ -109,14 +122,14 @@ function MonthWeather({
           {[current.cold, current.hot].map((item, i) => (
             <div className="yr-weather-row" key={i}>
               <time>{date(item)}</time>
-              <span>{item.name}</span>
-              <small>{distance(item)}</small>
+              <span>{t(item.name)}</span>
+              <small>{fixed(item.distance / 1000) + ' km'}</small>
               <b className={i ? 'yr-hot' : 'yr-cold'}>
                 {degrees(i ? current.high : current.low)}
               </b>
             </div>
           ))}
-          <p key={month}>{memories[month]}</p>
+          <p key={month}>{t(memories[month])}</p>
         </div>
       )}
     </div>
@@ -132,6 +145,7 @@ function WeatherStories({
   story: number;
   choose: (index: number) => void;
 }) {
+  const { fixed, t, fr, date, degrees } = useWeatherText();
   const summer = r.rides.find((i) => i.name.includes('热傻了'));
   const winter = r.rides.find((i) => i.name.includes('大冻骨'));
   const snow = r.hikes.find((i) => i.name.includes('雪中香山'));
@@ -141,15 +155,15 @@ function WeatherStories({
   );
   return (
     <div className="yr-weather-stories">
-      <div className="yr-weather-tabs" role="group" aria-label="冷暖故事">
+      <div className="yr-weather-tabs" role="group" aria-label={t('冷暖故事')}>
         {labels.map((label, i) => (
           <button
             type="button"
-            key={label}
+            key={t(label)}
             aria-pressed={story === i}
             onClick={() => choose(i)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -164,8 +178,8 @@ function WeatherStories({
                   style={{ animationDelay: i * 0.28 + 's' }}
                 >
                   <time>{clock(item)}</time>
-                  <span>{item.name}</span>
-                  <small>{distance(item)}</small>
+                  <span>{t(item.name)}</span>
+                  <small>{fixed(item.distance / 1000) + ' km'}</small>
                   <b className={item === r.hot[0] ? 'yr-hot' : ''}>
                     {degrees(item.temperature_max!)}
                   </b>
@@ -173,11 +187,19 @@ function WeatherStories({
               ))}
             </div>
             <p>
-              6 月 27 日，全年高温前三都在这一天。
+              {t('6 月 27 日，全年高温前三都在这一天。')}
               <br />
-              骑了 134 公里的「热傻了」，只排第三。
+              {t('骑了 134 公里的「热傻了」，只排第三。')}
               <br />
-              第一名，是去地铁站的<b>五分钟</b>。
+              {fr ? (
+                <>
+                  En tête, <b>cinq minutes</b> jusqu’au métro.
+                </>
+              ) : (
+                <>
+                  第一名，是去地铁站的<b>五分钟</b>。
+                </>
+              )}
             </p>
           </>
         ) : (
@@ -197,9 +219,9 @@ function WeatherStories({
                           : clock(item)}
                       </div>
                       <Track item={item} />
-                      <strong>{item.name}</strong>
+                      <strong>{t(item.name)}</strong>
                       <div>
-                        {distance(item)} ·{' '}
+                        {fixed(item.distance / 1000) + ' km'} ·{' '}
                         {degrees(
                           story === 2 && !i
                             ? item.temperature_max!
@@ -212,15 +234,31 @@ function WeatherStories({
             </div>
             {story === 1 ? (
               <p>
-                一月走进香山的雪里，十二月又进了山。
+                {t('一月走进香山的雪里，十二月又进了山。')}
                 <br />
-                两个周六，出发时刻只差<b> 32 秒</b>。
+                {fr ? (
+                  <>
+                    Deux samedis, à <b>32 secondes</b> près.
+                  </>
+                ) : (
+                  <>
+                    两个周六，出发时刻只差<b> 32 秒</b>。
+                  </>
+                )}
               </p>
             ) : (
               <p>
-                六月「热傻了」，十一月「大冻骨」。
+                {t('六月「热傻了」，十一月「大冻骨」。')}
                 <br />
-                出发时间只差七分钟，冷的那趟多骑了<b> 38 公里</b>。
+                {fr ? (
+                  <>
+                    Départs à 7 min près. <b>38 km</b> de plus dans le froid.
+                  </>
+                ) : (
+                  <>
+                    出发时间只差七分钟，冷的那趟多骑了<b> 38 公里</b>。
+                  </>
+                )}
               </p>
             )}
           </>
@@ -231,6 +269,7 @@ function WeatherStories({
 }
 
 export function Weather({ r }: { r: Report }) {
+  const { t, fr, date, degrees } = useWeatherText();
   const hot = r.hot[0],
     cold = r.cold[0];
   const high = hot.temperature_max!,
@@ -245,9 +284,17 @@ export function Weather({ r }: { r: Report }) {
   return (
     <>
       <div className="yr-weather-title">
-        <h2>冷暖之间</h2>
+        <h2>{t('冷暖之间')}</h2>
         <p>
-          两个星期六，相隔 <b>{weeks} 个星期</b>。
+          {fr ? (
+            <>
+              Deux samedis à <b>{weeks} semaines</b> d’écart.
+            </>
+          ) : (
+            <>
+              两个星期六，相隔 <b>{weeks} 个星期</b>。
+            </>
+          )}
         </p>
       </div>
       <div
@@ -265,11 +312,13 @@ export function Weather({ r }: { r: Report }) {
           }}
         >
           {degrees(low)}
-          <span>{date(cold)} · 最低温</span>
+          <span>
+            {date(cold)} · {fr ? 'Min.' : '最低温'}
+          </span>
         </button>
         <div>
           <strong>{degrees(high - low)}</strong>
-          <span>全年运动温差</span>
+          <span>{t('全年运动温差')}</span>
         </div>
         <button
           type="button"
@@ -280,7 +329,9 @@ export function Weather({ r }: { r: Report }) {
           }}
         >
           {degrees(high)}
-          <span>{date(hot)} · 最高温</span>
+          <span>
+            {date(hot)} · {fr ? 'Max.' : '最高温'}
+          </span>
         </button>
       </div>
       <MonthWeather r={r} month={month} select={select} low={low} high={high} />

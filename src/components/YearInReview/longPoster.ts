@@ -1,16 +1,8 @@
+import { reviewText } from './language';
 import polyline from '@mapbox/polyline';
 import { isActivityExcludedFromTotals, type Activity } from '@/utils/utils';
 import { loadActivity } from '../Dashboard/hooks/useActivityTimeline';
-import {
-  date,
-  fmt,
-  hours,
-  km,
-  routeProjection,
-  time,
-  trace,
-  type Report,
-} from './review';
+import { hours, km, routeProjection, time, trace, type Report } from './review';
 import { prepareBeijing, storyPins } from './Beijing';
 import relief from './beijing.webp';
 import { progression } from './Best';
@@ -22,16 +14,18 @@ const lime = '#ceff00',
   orange = '#ff903e',
   white = '#f5f5f5',
   muted = '#bcbcbc';
-const decimal = (n: number) =>
-  n.toLocaleString('en-US', {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
 export async function longPoster(
   c: CanvasRenderingContext2D,
   r: Report,
-  sports: readonly (readonly [string, Activity[], string])[]
+  sports: readonly (readonly [string, Activity[], string])[],
+  fr: boolean
 ) {
+  const { fixed, t, fmt, date } = reviewText(fr);
+  const decimal = (n: number) =>
+    n.toLocaleString(fr ? 'fr-FR' : 'en-US', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
   const bg = new Image();
   bg.src = relief;
   const [layers, profile, base] = await Promise.all([
@@ -55,7 +49,7 @@ export async function longPoster(
     c.font = weight + ' ' + size + 'px Arial,"Microsoft YaHei",sans-serif';
     c.textAlign = align;
     c.fillStyle = color;
-    c.fillText(String(s), x, y, max);
+    c.fillText(t(String(s)), x, y, max);
     c.textAlign = 'left';
   }
   function line(coords: number[][], color: string, width = 3) {
@@ -95,23 +89,31 @@ export async function longPoster(
       '#484848',
       2
     );
-    label(title, 70, y, 48);
+    label(title, 70, y, 48, white, 'left', fr ? 590 : 940);
     label(tag, 1010, y - 3, 29, lime, 'right');
   }
   c.lineCap = 'round';
   c.lineJoin = 'round';
   label(
-    r.dates.length + ' 天里，有 ' + r.days.size + ' 天在路上。',
+    fr
+      ? r.days.size + ' jours actifs sur ' + r.dates.length
+      : r.dates.length + ' 天里，有 ' + r.days.size + ' 天在路上。',
     70,
     947,
     41
   );
   label(
-    '最长连续 ' +
-      r.longestRun +
-      ' 天   /   休息 ' +
-      (r.dates.length - r.days.size) +
-      ' 天',
+    fr
+      ? 'Série de ' +
+          r.longestRun +
+          ' j / Repos ' +
+          (r.dates.length - r.days.size) +
+          ' j'
+      : '最长连续 ' +
+          r.longestRun +
+          ' 天   /   休息 ' +
+          (r.dates.length - r.days.size) +
+          ' 天',
     1010,
     945,
     29,
@@ -163,7 +165,7 @@ export async function longPoster(
       list.length,
       km(list) ? decimal(km(list)) : '—',
       decimal(hours(list)),
-      ((100 * hours(list)) / r.hours).toFixed(1) + '%',
+      fixed((100 * hours(list)) / r.hours) + (fr ? ' %' : '%'),
     ].forEach((s, j) =>
       label(
         s,
@@ -213,7 +215,10 @@ export async function longPoster(
   label(decimal(r.rideKm) + ' km', 70, 2410, 60, blue);
   label(decimal(km(r.road)) + ' km', 565, 2410, 60, orange);
   label(
-    r.rides.length + ' 次骑行   ·   ' + r.centuries.length + ' 趟百公里',
+    r.rides.length +
+      (fr ? ' sorties · ' : ' 次骑行   ·   ') +
+      r.centuries.length +
+      (fr ? ' ≥ 100 km' : ' 趟百公里'),
     70,
     2465,
     30,
@@ -221,9 +226,9 @@ export async function longPoster(
   );
   label(
     r.road.length +
-      ' 次路跑   ·   ' +
+      (fr ? ' courses · ' : ' 次路跑   ·   ') +
       r.road.filter((item) => item.distance >= 10000).length +
-      ' 次 10KM+',
+      (fr ? ' ≥ 10 km' : ' 次 10KM+'),
     565,
     2465,
     30,
@@ -233,7 +238,7 @@ export async function longPoster(
   route(ride, 72, 2490, 224, blue);
   label(date(ride), 315, 2550, 29, muted);
   label(ride.name, 315, 2604, 31, white, 'left', 213);
-  label((ride.distance / 1000).toFixed(3) + ' km', 315, 2660, 33, blue);
+  label(fixed(ride.distance / 1000, 3) + ' km', 315, 2660, 33, blue);
   const pbBaseline = (row: number) => 2540 + row * 228 + 166;
   const elevationBase = pbBaseline(1);
   const samples = (profile?.elevation_bins ?? []).flatMap(([t, , h]) =>
@@ -258,7 +263,7 @@ export async function longPoster(
     if (!best) return;
     const baseline = pbBaseline(i);
     const y = baseline - 166;
-    label(key + ' PB', 565, y, 33, orange);
+    label(key + (fr ? ' · Record' : ' PB'), 565, y, 33, orange);
     label(time(best.seconds), 1010, y, 46, white, 'right');
     let prev = baseline;
     const step = 416 / Math.max(1, pts.length - 1);
@@ -314,9 +319,15 @@ export async function longPoster(
   const highest = r.items.reduce((best, item) =>
     (item.elevation_gain ?? 0) > (best.elevation_gain ?? 0) ? item : best
   );
-  label('累计爬升  ' + fmt(r.climb) + ' m', 70, 3005, 33, muted);
   label(
-    '单次活动最高  ' +
+    (fr ? 'D+ total  ' : '累计爬升  ') + fmt(r.climb) + ' m',
+    70,
+    3005,
+    33,
+    muted
+  );
+  label(
+    (fr ? 'D+ max  ' : '单次活动最高  ') +
       fmt(highest.elevation_gain ?? 0) +
       ' m  ·  ' +
       date(highest),
@@ -331,7 +342,10 @@ export async function longPoster(
   const snacks = r.rides.filter(isSnackRide);
   label('吃个肉夹馍', 70, 3282, 42, orange);
   label(
-    snacks.length + ' 趟骑行  ·  ' + km(snacks).toFixed(2) + ' km',
+    snacks.length +
+      (fr ? ' sorties · ' : ' 趟骑行  ·  ') +
+      fixed(km(snacks), 2) +
+      ' km',
     70,
     3355,
     34
@@ -339,13 +353,13 @@ export async function longPoster(
   label('配送费 0 元，就是自提有点远。', 70, 3420, 30, muted);
   c.fillStyle = '#292929';
   c.fillRect(610, 3192, 400, 304);
-  label('昌顺马记', 641, 3250, 36);
+  label('昌顺马记', 641, 3250, fr ? 26 : 36, white, 'left', fr ? 165 : 940);
   label('微信支付', 978, 3248, 26, muted, 'right');
   const paid = snacks.filter((a) => snackTotal([a]) > 0);
   for (const [i, [key, n]] of [
-    ['付款', paid.length + ' 笔'],
-    ['朋友请客', snacks.length - paid.length + ' 趟'],
-    ['实付', '¥ ' + snackTotal(snacks).toFixed(2)],
+    ['付款', paid.length + (fr ? '' : ' 笔')],
+    ['朋友请客', snacks.length - paid.length + (fr ? '' : ' 趟')],
+    ['实付', '¥ ' + fixed(snackTotal(snacks), 2)],
   ].entries()) {
     const y = 3314 + i * 70;
     if (i === 2) {
@@ -385,7 +399,7 @@ export async function longPoster(
     expenses.forEach(({ name, cents }, i) => {
       label(name, 70, 3700 + i * 48, 29, muted);
       label(
-        '¥ ' + (cents / 100).toFixed(2),
+        '¥ ' + fixed(cents / 100, 2),
         581,
         3700 + i * 48,
         29,
@@ -399,12 +413,12 @@ export async function longPoster(
   }
   const low = r.cold[0].temperature_min!,
     highTemp = r.hot[0].temperature_max!;
-  label('冷暖之间', 70, 3920, 40);
-  label(low.toFixed(1) + '℃', 342, 3920, 42, blue);
+  label('冷暖之间', 70, 3920, fr ? 32 : 40, white, 'left', 250);
+  label(fixed(low) + '℃', 342, 3920, 42, blue);
   label('—', 514, 3920, 34, muted);
-  label(highTemp.toFixed(1) + '℃', 582, 3920, 42, orange);
+  label(fixed(highTemp) + '℃', 582, 3920, 42, orange);
   label(
-    '温差 ' + (highTemp - low).toFixed(1) + '℃',
+    (fr ? 'Écart ' : '温差 ') + fixed(highTemp - low) + '℃',
     1010,
     3920,
     33,
@@ -414,7 +428,7 @@ export async function longPoster(
   const cold = r.cold[0],
     hot = r.hot[0];
   label(
-    '最冷  ' + date(cold) + '  ' + cold.name,
+    (fr ? 'Min.  ' : '最冷  ') + date(cold) + '  ' + t(cold.name),
     70,
     3985,
     28,
@@ -423,7 +437,7 @@ export async function longPoster(
     515
   );
   label(
-    '最热  ' + date(hot) + '  ' + hot.name,
+    (fr ? 'Max.  ' : '最热  ') + date(hot) + '  ' + t(hot.name),
     1010,
     3985,
     28,
@@ -466,7 +480,7 @@ export async function longPoster(
     const w = title.length * 26 + 16;
     c.fillStyle = '#1c1c1ceb';
     c.fillRect(tx - w / 2, ty - 21, w, 42);
-    label(title, tx, ty + 9, 26, color, 'center');
+    label(title, tx, ty + 9, fr ? 21 : 26, color, 'center', w - 6);
   }
   c.restore();
   [
@@ -475,7 +489,7 @@ export async function longPoster(
     grid.busiest[1].size,
   ].forEach((v, i) => {
     label(
-      fmt(v) + (i === 2 ? ' 天' : ' 格'),
+      fmt(v) + (fr ? (i === 2 ? ' j' : '') : i === 2 ? ' 天' : ' 格'),
       70,
       4270 + 140 * i,
       56,
@@ -507,14 +521,30 @@ export async function longPoster(
   const before = records.length - r.count;
   const tied = r.items[before - 1];
   label(
-    '过去十年记了 ' + fmt(before) + ' 次。今年 ' + date(tied) + ' 就追平了。',
+    fr
+      ? fmt(before) + ' séances en dix ans. Total égalé le ' + date(tied) + '.'
+      : '过去十年记了 ' +
+          fmt(before) +
+          ' 次。今年 ' +
+          date(tied) +
+          ' 就追平了。',
     70,
     5063,
     36
   );
   const day = r.dates.indexOf(tied.start_date_local.slice(0, 10)) + 1;
   label(
-    '只用了 ' + day + ' 天。后来，又记了 ' + fmt(r.count - before) + ' 次。',
+    fr
+      ? 'En ' +
+          day +
+          ' jours. Puis ' +
+          fmt(r.count - before) +
+          ' séances de plus.'
+      : '只用了 ' +
+          day +
+          ' 天。后来，又记了 ' +
+          fmt(r.count - before) +
+          ' 次。',
     70,
     5118,
     36,
@@ -536,7 +566,9 @@ export async function longPoster(
       color = i === 3 ? lime : blue;
     route(a, x - 84, 5470, 168, color);
     label(
-      a.start_date_local.slice(0, 10).replaceAll('-', '.'),
+      fr
+        ? a.start_date_local.slice(0, 10).split('-').reverse().join('/')
+        : a.start_date_local.slice(0, 10).replaceAll('-', '.'),
       x,
       5702,
       28,
@@ -544,7 +576,9 @@ export async function longPoster(
       'center'
     );
     label(
-      '第 ' + fmt([1, 636, 800, 1000][i]) + ' 条',
+      fr
+        ? 'N° ' + fmt([1, 636, 800, 1000][i])
+        : '第 ' + fmt([1, 636, 800, 1000][i]) + ' 条',
       x,
       5750,
       32,

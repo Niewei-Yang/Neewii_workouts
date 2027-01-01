@@ -1,3 +1,4 @@
+import { useReviewText } from './language';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { trace, type Report } from './review';
 import type { Activity } from '@/utils/utils';
@@ -23,6 +24,7 @@ function Route({
   animate: boolean;
   compare?: boolean;
 }) {
+  const { fixed, t, fr } = useReviewText();
   const path = useMemo(() => trace(item), [item]);
   const line = useRef<SVGPathElement>(null);
   const dot = useRef<SVGCircleElement>(null);
@@ -45,7 +47,11 @@ function Route({
   }, [path, animate]);
   return (
     <figure>
-      <svg viewBox="0 0 100 100" role="img" aria-label={item.name + '轨迹'}>
+      <svg
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={t(item.name) + t('轨迹')}
+      >
         <path d={path} opacity=".14" />
         <path
           d={path}
@@ -63,12 +69,20 @@ function Route({
         />
       </svg>
       <figcaption>
-        第 {number} 条 · {item.name}
+        {fr ? (
+          <>
+            N° {number.replace(',', ' ')} · {t(item.name)}
+          </>
+        ) : (
+          <>
+            第 {number} 条 · {t(item.name)}
+          </>
+        )}
         {compare && (
           <span>
             {item.distance < 1000
-              ? item.distance + ' m'
-              : (item.distance / 1000).toFixed(3) + ' km'}
+              ? fixed(item.distance) + ' m'
+              : fixed(item.distance / 1000, 3) + ' km'}
           </span>
         )}
       </figcaption>
@@ -85,6 +99,7 @@ function Distance({
   index: number;
   reduced: boolean;
 }) {
+  const { fixed, t } = useReviewText();
   const [phase, setPhase] = useState(reduced ? 2 : 0);
   const [meters, setMeters] = useState(0);
   const extra = item.distance - 247500;
@@ -110,23 +125,24 @@ function Distance({
   }, [index, extra, reduced]);
   const value =
     index === 0
-      ? item.distance
+      ? fixed(item.distance)
       : index === 2
         ? phase < 2
-          ? '247.5'
-          : ((247500 + (reduced ? extra : meters)) / 1000).toFixed(3)
-        : (item.distance / 1000).toFixed(2);
+          ? fixed(247.5)
+          : fixed((247500 + (reduced ? extra : meters)) / 1000, 3)
+        : fixed(item.distance / 1000, 2);
   return (
     <div className="yr-ten-distance">
       {value}{' '}
       <span key={phase === 0 ? 'm' : 'km'}>
-        {index === 0 || (index === 2 && !phase) ? '米' : '公里'}
+        {index === 0 || (index === 2 && !phase) ? t('米') : t('公里')}
       </span>
     </div>
   );
 }
 
 export function Decade({ r }: { r: Report }) {
+  const { t, fr } = useReviewText();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [index, setIndex] = useState(reduced ? 3 : 0);
   const [playing, setPlaying] = useState(!reduced);
@@ -148,17 +164,17 @@ export function Decade({ r }: { r: Report }) {
   return (
     <div className="yr-ten">
       <div className="yr-ten-top">
-        <h2>后来，又是一个午后。</h2>
+        <h2>{t('后来，又是一个午后。')}</h2>
         {!reduced && (
           <button
             type="button"
             onClick={() => (playing ? setPlaying(false) : select(0, true))}
           >
-            {playing ? '停止连播' : '↻ 重播'}
+            {playing ? t('停止连播') : t('↻ 重播')}
           </button>
         )}
       </div>
-      <div className="yr-ten-line" role="group" aria-label="十年时间轴">
+      <div className="yr-ten-line" role="group" aria-label={t('十年时间轴')}>
         {r.decade.map((a, i) => (
           <button
             type="button"
@@ -166,8 +182,16 @@ export function Decade({ r }: { r: Report }) {
             aria-pressed={index === i}
             onClick={() => select(i)}
           >
-            <time>{a.start_date_local.slice(0, 10).replaceAll('-', '.')}</time>
-            <span>第 {numbers[i]} 条</span>
+            <time>
+              {fr
+                ? a.start_date_local.slice(0, 10).split('-').reverse().join('/')
+                : a.start_date_local.slice(0, 10).replaceAll('-', '.')}
+            </time>
+            <span>
+              {fr
+                ? 'N° ' + numbers[i].replace(',', ' ')
+                : '第 ' + numbers[i] + ' 条'}
+            </span>
           </button>
         ))}
       </div>
@@ -189,7 +213,7 @@ export function Decade({ r }: { r: Report }) {
         </div>
         <div className="yr-ten-copy">
           <div className="yr-ten-place">
-            {index === 0 ? '四川 · 宜宾' : '北京 · 沙河'}&emsp;
+            {index === 0 ? t('四川 · 宜宾') : t('北京 · 沙河')}&emsp;
             {item.start_date_local.slice(11, 19)}
           </div>
           {index !== 3 && (
@@ -197,29 +221,63 @@ export function Decade({ r }: { r: Report }) {
           )}
           {index === 0 && (
             <p>
-              那天下午，我只跑了 <b>100 秒</b>。<br />
-              还不知道，这件事会记上十年。
+              {fr ? (
+                <>
+                  Cet après-midi-là, j’ai couru <b>100 secondes</b>.<br />
+                </>
+              ) : (
+                <>
+                  那天下午，我只跑了 <b>100 秒</b>。<br />
+                </>
+              )}
+              {t('还不知道，这件事会记上十年。')}
             </p>
           )}
           {index === 1 && (
             <p>
-              整整十年后的同一天。
+              {t('整整十年后的同一天。')}
               <br />
-              比当年早出门了 <b>16 分钟</b>。<br />
-              这一次，骑向长陵。
+              {fr ? (
+                <>
+                  Départ <b>16 minutes</b> plus tôt.
+                  <br />
+                </>
+              ) : (
+                <>
+                  比当年早出门了 <b>16 分钟</b>。<br />
+                </>
+              )}
+              {t('这一次，骑向长陵。')}
             </p>
           )}
           {index === 2 && (
             <p>
-              当年那段路，跑上 <b>1,000 遍</b>。<br />
-              离这一次的终点，还差 <b className="yr-ten-extra">97 米</b>。
+              {fr ? (
+                <>
+                  Même en répétant ce trajet <b>1 000 fois</b>,<br />
+                </>
+              ) : (
+                <>
+                  当年那段路，跑上 <b>1,000 遍</b>。<br />
+                </>
+              )}
+              {fr ? (
+                <>
+                  il manque encore <b className="yr-ten-extra">97 m</b> pour
+                  arriver.
+                </>
+              ) : (
+                <>
+                  离这一次的终点，还差 <b className="yr-ten-extra">97 米</b>。
+                </>
+              )}
             </p>
           )}
           {index === 3 && (
             <strong>
-              第一条，午后跑步。
+              {t('第一条，午后跑步。')}
               <br />
-              <span>第一千条，也是。</span>
+              <span>{t('第一千条，也是。')}</span>
             </strong>
           )}
         </div>

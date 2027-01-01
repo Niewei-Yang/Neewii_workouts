@@ -678,15 +678,9 @@
   height: min(34cqh, 78cqw);
   flex-shrink: 0;
 }
-.yr .yr-distance-wheel svg {
+.yr .yr-distance-wheel img {
   width: 100%;
   height: 100%;
-}
-.yr .yr-distance-wheel .svg-color-bg {
-  display: none;
-}
-.yr .yr-distance-wheel svg text {
-  fill: var(--lime);
 }
 @container (aspect-ratio >= 1.13) {
   .yr [data-page='OVERVIEW'] h2 {
@@ -1069,5 +1063,85 @@
   .yr [data-page='TRANSITION'] article {
     gap: 1.8cqh;
     font-size: min(1.65cqw, 3.45cqh);
+  }
+}
+
+.yr .yr-bar .yr-language {
+  color: var(--lime);
+  font-weight: 600;
+}
+@media (max-width: 420px) {
+  .yr .yr-bar {
+    gap: 10px;
+  }
+  .yr .yr-bar button {
+    font-size: 13px;
+  }
+}
+@container (aspect-ratio < 1.13) {
+  .yr:lang(fr) section article {
+    inset: 9% 5% 11%;
+    line-height: 1.3;
+  }
+  .yr:lang(fr) section article h2 {
+    font-size: min(6.9cqw, 3.8cqh);
+  }
+  .yr:lang(fr) section .yr-title h2 {
+    font-size: min(10cqw, 5cqh);
+  }
+  .yr:lang(fr) section .yr-wall {
+    grid-auto-rows: 4.25cqh;
+  }
+  .yr:lang(fr) section .yr-ride-log td {
+    height: 3.5cqh;
+  }
+  .yr:lang(fr) section .yr-calendar {
+    row-gap: 1cqh;
+  }
+  .yr:lang(fr) section .yr-weather-bars {
+    height: 8cqh;
+  }
+  .yr:lang(fr) section .yr-weather-story {
+    min-height: 0;
+  }
+  .yr:lang(fr) section .yr-weather-row {
+    padding: 0.35cqh 0;
+  }
+  .yr:lang(fr) section .yr-weather-story p,
+  .yr:lang(fr) section .yr-weather-readout p {
+    line-height: 1.3;
+  }
+  .yr:lang(fr) section .yr-stairs {
+    height: 9cqh;
+  }
+}
+@container (aspect-ratio >= 1.13) {
+  .yr:lang(fr) section article {
+    line-height: 1.4;
+  }
+  .yr:lang(fr) section .yr-title h2 {
+    font-size: min(5.1cqw, 8cqh);
+  }
+  .yr:lang(fr) [data-page='RUNNING'] article h2 {
+    font-size: min(3.4cqw, 5.5cqh);
+  }
+}
+
+@container (aspect-ratio < 1.13) {
+  .yr:lang(fr) .yr-ten strong {
+    font-size: min(7cqw, 4cqh);
+    line-height: 1.35;
+  }
+  .yr:lang(fr) .yr-ten p {
+    line-height: 1.3;
+  }
+  .yr:lang(fr) section .yr-weather-pair svg {
+    height: 5.5cqh;
+  }
+  .yr:lang(fr) section .yr-weather-title h2 {
+    font-size: min(5.7cqw, 3.1cqh);
+  }
+  .yr:lang(fr) section .yr-weather-pair strong {
+    font-size: 0.9em;
   }
 }

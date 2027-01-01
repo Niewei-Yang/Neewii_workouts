@@ -1,16 +1,8 @@
+import { useReviewText, monthName, frenchDay } from './language';
 import { TYPE_PALETTES } from '../Dashboard/utils/heatmap';
 import { activityTypeLabel } from '../Dashboard/utils/activityTypes';
-import { yearStats } from '@assets/index';
-import { loadSvgComponent } from '@/utils/svgUtils';
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { distanceWheel } from './distanceWheel';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { REPORT_YEAR, REPORT_PATH } from './edition';
 import {
   Link,
@@ -25,7 +17,7 @@ import {
   convertMovingTime2Sec,
   isActivityExcludedFromTotals,
 } from '@/utils/utils';
-import { monthDay, review, date, fmt, km, type Report } from './review';
+import { monthDay, review, km, type Report } from './review';
 import './review.css';
 import './stories.css';
 
@@ -43,6 +35,7 @@ import { Decade, hasDecade } from './Decade';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function Counter({ value }: { value: number }) {
+  const { fmt } = useReviewText();
   const [n, set] = useState(() =>
     matchMedia('(prefers-reduced-motion: reduce)').matches ? value : 0
   );
@@ -62,6 +55,7 @@ function Counter({ value }: { value: number }) {
 }
 
 function Cover({ r }: { r: Report }) {
+  const { fixed, t, date, fr } = useReviewText();
   const route = useMemo(() => coverRoute(r), [r]);
   return (
     <>
@@ -71,10 +65,12 @@ function Cover({ r }: { r: Report }) {
           Neewii
         </div>
         <h1>{r.year}</h1>
-        <h2>{r.echo ? '十年后' : '我的运动日历'}</h2>
+        <h2>{r.echo ? t('十年后') : t('我的运动日历')}</h2>
         <p>
-          年度运动报告 <span> / </span> 01.01 —{' '}
-          {r.end.slice(5).replace('-', '.')}
+          {t('年度运动报告')} <span> / </span> 01.01 —{' '}
+          {fr
+            ? r.end.slice(5).split('-').reverse().join('.')
+            : r.end.slice(5).replace('-', '.')}
         </p>
       </div>
       {route && (
@@ -82,7 +78,7 @@ function Cover({ r }: { r: Report }) {
           <svg
             viewBox="0 0 100 100"
             role="img"
-            aria-label={route.item.name + '的轨迹'}
+            aria-label={t(route.item.name) + t('的轨迹')}
           >
             {route.relief && (
               <image href={route.relief} width="100" height="100" />
@@ -102,10 +98,10 @@ function Cover({ r }: { r: Report }) {
           <figcaption>
             <small>
               {date(route.item)} ·{' '}
-              {route.item === r.longest ? '最长骑行' : '年度轨迹'}
+              {route.item === r.longest ? t('最长骑行') : t('年度轨迹')}
             </small>
-            <strong>{route.item.name}</strong>
-            <span>{(route.item.distance / 1000).toFixed(1)} km</span>
+            <strong>{t(route.item.name)}</strong>
+            <span>{fixed(route.item.distance / 1000)} km</span>
           </figcaption>
         </figure>
       )}
@@ -113,16 +109,18 @@ function Cover({ r }: { r: Report }) {
   );
 }
 
-const DistanceWheel = lazy(() =>
-  loadSvgComponent(yearStats, `./year_${REPORT_YEAR}.svg`)
-);
-
-function openingTitle(r: Report) {
+function openingTitle(r: Report, fr: boolean) {
   const openingPlace = r.items[0].location_country
     ?.split(/[,，]/)
     .map((part) => part.trim())
     .find((part) => part.endsWith('镇'))
     ?.replace(/镇$/, '');
+  if (fr)
+    return (
+      'Départ le ' +
+      frenchDay(r.items[0]) +
+      (openingPlace === '窦店' ? ' à Doudian' : '')
+    );
   return (
     monthDay(r.items[0]) +
     '，' +
@@ -132,6 +130,7 @@ function openingTitle(r: Report) {
 }
 
 function Totals({ r }: { r: Report }) {
+  const { t, fr, fmt, monthDay } = useReviewText();
   const last = km(
     r.history.filter(
       (i) =>
@@ -148,9 +147,9 @@ function Totals({ r }: { r: Report }) {
   const milestone = last > 0 ? r.items[crossing] : undefined;
   return (
     <>
-      <h2>{openingTitle(r)}</h2>
+      <h2>{openingTitle(r, fr)}</h2>
       <div className="yr-total">
-        <p>累计运动距离</p>
+        <p>{t('累计运动距离')}</p>
         <strong>
           <Counter value={r.km} />
         </strong>{' '}
@@ -159,17 +158,21 @@ function Totals({ r }: { r: Report }) {
       <div
         className="yr-distance-wheel"
         role="img"
-        aria-label={r.year + ' 年每日运动距离，辐条越长，距离越远'}
+        aria-label={
+          fr
+            ? 'Distance par jour en ' +
+              r.year +
+              ' : la longueur indique la distance'
+            : r.year + ' 年每日运动距离，辐条越长，距离越远'
+        }
       >
-        <Suspense fallback={null}>
-          <DistanceWheel />
-        </Suspense>
+        <img src={distanceWheel(fr)} alt="" />
       </div>
       <svg
         className="yr-year-grid"
         viewBox={'0 0 ' + r.weeks * 10 + ' 70'}
         role="img"
-        aria-label={r.days.size + ' 天的运动足迹'}
+        aria-label={r.days.size + t(' 天的运动足迹')}
       >
         {r.heatmap.map((day) => (
           <rect
@@ -182,17 +185,18 @@ function Totals({ r }: { r: Report }) {
             fill={day.color}
           >
             <title>
-              {day.date} · {day.count} 次运动
+              {day.date} · {day.count}
+              {t(' 次运动')}
             </title>
           </rect>
         ))}
       </svg>
       <div className="yr-stats">
         {[
-          [r.days.size, '天', '有运动记录'],
-          [r.count, '次', '运动次数'],
-          [r.hours, '小时', '运动时长'],
-          [r.climb, '米', '累计爬升'],
+          [r.days.size, fr ? '' : '天', t('有运动记录')],
+          [r.count, fr ? '' : '次', t('运动次数')],
+          [r.hours, fr ? 'h' : t('小时'), t('运动时长')],
+          [r.climb, fr ? 'm' : t('米'), t('累计爬升')],
         ].map(([v, u, label]) => (
           <div key={label}>
             <b>{fmt(Number(v))}</b> {u}
@@ -203,17 +207,35 @@ function Totals({ r }: { r: Report }) {
       <p>
         {last > 0 && delta !== 0 && (
           <>
-            比上年{delta > 0 ? '多' : '少'} <b>{fmt(Math.abs(delta))} 公里</b>。
+            {fr ? (
+              <>
+                <b>{fmt(Math.abs(delta))} km</b> de{' '}
+                {delta > 0 ? 'plus' : 'moins'} que l’an dernier.
+              </>
+            ) : (
+              <>
+                比上年{delta > 0 ? '多' : '少'}{' '}
+                <b>{fmt(Math.abs(delta))} 公里</b>。
+              </>
+            )}
             <br />
           </>
         )}
         {milestone && (
           <>
-            {monthDay(milestone)}，今年第 {crossing + 1} 次运动。
+            {fr ? (
+              <>
+                Le {monthDay(milestone)}, séance n° {crossing + 1}.
+              </>
+            ) : (
+              <>
+                {monthDay(milestone)}，今年第 {crossing + 1} 次运动。
+              </>
+            )}
             <br />
             {milestone.name === '晚上竹文化公园骑行'
-              ? '夜骑竹文化公园时，里程就超过了去年全年。'
-              : '这一次，累计里程超过了去年全年。'}
+              ? t('夜骑竹文化公园时，里程就超过了去年全年。')
+              : t('这一次，累计里程超过了去年全年。')}
           </>
         )}
       </p>
@@ -222,6 +244,7 @@ function Totals({ r }: { r: Report }) {
 }
 
 function Calendar({ r }: { r: Report }) {
+  const { t, fr, monthDay } = useReviewText();
   const gapIndex = r.gap ? r.dates.indexOf(r.gap) : -1;
   const entry = (offset: number, name: string) =>
     r.items.find(
@@ -234,30 +257,64 @@ function Calendar({ r }: { r: Report }) {
   const summerToSnow = r.gap === '2026-09-07' && ride && snow;
   return (
     <>
-      <h2>{r.gap ? '空的那一格' : '运动日历'}</h2>
+      <h2>{r.gap ? t('空的那一格') : t('运动日历')}</h2>
       {summerToSnow && (
         <p>
-          {monthDay(ride)} {ride.start_date_local.slice(11, 16)}「{ride.name}」
+          {monthDay(ride)} {ride.start_date_local.slice(11, 16)}
+          {fr ? ' · ' : '「'}
+          {t(ride.name)}
+          {!fr && '」'}
           <br />
-          {monthDay(snow)} {snow.start_date_local.slice(11, 16)}「{snow.name}」
+          {monthDay(snow)} {snow.start_date_local.slice(11, 16)}
+          {fr ? ' · ' : '「'}
+          {t(snow.name)}
+          {!fr && '」'}
         </p>
       )}
       <p>
         {summerToSnow && r.gapTrip === '去吃淮阳府' ? (
           <>
-            从夏天到下雪，差一点就能连续运动 <b>{2 * r.longestRun + 1} 天</b>。
+            {fr ? (
+              <>
+                De l’été à la neige, j’ai failli enchaîner{' '}
+                <b>{2 * r.longestRun + 1} jours</b>.
+              </>
+            ) : (
+              <>
+                从夏天到下雪，差一点就能连续运动{' '}
+                <b>{2 * r.longestRun + 1} 天</b>。
+              </>
+            )}
             <br />
-            可惜，9 月 7 日去吃淮阳府，连胜就断了。
+            {t('可惜，9 月 7 日去吃淮阳府，连胜就断了。')}
           </>
         ) : r.gap ? (
           <>
-            <b>{2 * r.longestRun + 1} 天</b>里只空了一格。
+            {fr ? (
+              <>
+                Une seule case vide en <b>{2 * r.longestRun + 1} jours</b>.
+              </>
+            ) : (
+              <>
+                <b>{2 * r.longestRun + 1} 天</b>里只空了一格。
+              </>
+            )}
             <br />
-            {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))}{' '}
-            日，我歇了一天。
+            {fr ? (
+              <>Un jour de repos le {frenchDay({ start_date_local: r.gap })}.</>
+            ) : (
+              <>
+                {Number(r.gap.slice(5, 7))} 月 {Number(r.gap.slice(8))}{' '}
+                日，我歇了一天。
+              </>
+            )}
           </>
+        ) : fr ? (
+          <>Ma plus longue série, {r.longestRun} jours</>
         ) : (
-          <>最长连续记录 {r.longestRun} 天</>
+          <>
+            <>最长连续记录 {r.longestRun} 天</>
+          </>
         )}
       </p>
       <div className="yr-calendar-panel">
@@ -273,18 +330,23 @@ function Calendar({ r }: { r: Report }) {
                     <i key={color} style={{ backgroundColor: color }} />
                   ))}
                 </span>
-                {activityTypeLabel(type, 'zh')}
+                {fr ? t(type) : activityTypeLabel(type, 'zh')}
               </span>
             ))}
         </div>
-        <div className="yr-calendar" aria-label={r.days.size + '天有运动记录'}>
+        <div
+          className="yr-calendar"
+          aria-label={r.days.size + t(' 天的运动足迹')}
+        >
           {Array.from({ length: 12 }, (_, i) => {
             const dates = r.heatmap.filter(
               (day) => day.date.slice(5, 7) === pad(i + 1)
             );
             return (
               <div key={i}>
-                <small>{pad(i + 1)} 月</small>
+                <small>
+                  {fr ? monthName(i).slice(0, 3) : pad(i + 1) + ' 月'}
+                </small>
                 <div>
                   {dates.map(({ date, count, type, color, y }, j) => (
                     <i
@@ -293,10 +355,10 @@ function Calendar({ r }: { r: Report }) {
                         date +
                         (count
                           ? ' · ' +
-                            activityTypeLabel(type, 'zh') +
+                            (fr ? t(type) : activityTypeLabel(type, 'zh')) +
                             ' · ' +
                             count +
-                            ' 次运动'
+                            t(' 次运动')
                           : '')
                       }
                       className={date === r.gap ? 'gap' : count ? 'active' : ''}
@@ -322,10 +384,22 @@ function Calendar({ r }: { r: Report }) {
       <p>
         {r.gap ? (
           <>
-            那一格前后，刚好各有 <b>{r.longestRun} 天</b>。
+            {fr ? (
+              <>
+                De chaque côté, exactement <b>{r.longestRun} jours</b> de sport.
+              </>
+            ) : (
+              <>
+                那一格前后，刚好各有 <b>{r.longestRun} 天</b>。
+              </>
+            )}
           </>
+        ) : fr ? (
+          <>{r.days.size} jours de sport cette année.</>
         ) : (
-          <>一年里，我运动了 {r.days.size} 天。</>
+          <>
+            <>一年里，我运动了 {r.days.size} 天。</>
+          </>
         )}
       </p>
     </>
@@ -333,6 +407,7 @@ function Calendar({ r }: { r: Report }) {
 }
 
 function Rides({ r }: { r: Report }) {
+  const { fixed, t, fr, date, fmt, monthDay } = useReviewText();
   const [selectedId, select] = useState<number>();
   const [phase, setPhase] = useState<'start' | 'highlight' | 'story' | 'done'>(
     'start'
@@ -365,36 +440,71 @@ function Rides({ r }: { r: Report }) {
   }, [hasStory, manual]);
   return (
     <>
-      <h2>{rideTitle(r)}</h2>
+      <h2>{t(rideTitle(r))}</h2>
       <p>
-        全年骑行 <b>{fmt(r.rideKm)} 公里</b>，共 {r.rides.length} 次。
+        {fr ? (
+          <>
+            <b>{fmt(r.rideKm)} km</b> en {r.rides.length} sorties.
+          </>
+        ) : (
+          <>
+            全年骑行 <b>{fmt(r.rideKm)} 公里</b>，共 {r.rides.length} 次。
+          </>
+        )}
         <br />
         {r.centuries.length ? (
           <>
-            <b>{r.centuries.length} 趟</b>过百，
-            {r.centuries[0].name.includes('洱海') ? (
-              <>头一趟就绕了洱海一圈。</>
+            {fr ? (
+              <>
+                <b>{r.centuries.length} sorties</b> d’au moins 100 km.{' '}
+              </>
             ) : (
               <>
-                第一次是 {monthDay(r.centuries[0])} 的「{r.centuries[0].name}
-                」。
+                <b>{r.centuries.length} 趟</b>过百，
+              </>
+            )}
+            {r.centuries[0].name.includes('洱海') ? (
+              <>{t('头一趟就绕了洱海一圈。')}</>
+            ) : (
+              <>
+                {fr ? (
+                  <>
+                    La première le {monthDay(r.centuries[0])},{' '}
+                    {t(r.centuries[0].name)}.
+                  </>
+                ) : (
+                  <>
+                    第一次是 {monthDay(r.centuries[0])} 的「
+                    {r.centuries[0].name}
+                    」。
+                  </>
+                )}
               </>
             )}
           </>
         ) : (
           <>
-            最远的一次，骑了{' '}
-            <b>{((r.longest?.distance ?? 0) / 1000).toFixed(1)} 公里</b>。
+            {fr ? (
+              <>
+                Ma plus longue sortie,{' '}
+                <b>{fixed((r.longest?.distance ?? 0) / 1000)} km</b>.
+              </>
+            ) : (
+              <>
+                最远的一次，骑了{' '}
+                <b>{fixed((r.longest?.distance ?? 0) / 1000)} 公里</b>。
+              </>
+            )}
           </>
         )}
       </p>
       {r.rideMilestones.length > 0 && (
-        <table className="yr-ride-log" aria-label="每一千公里对应的骑行">
+        <table className="yr-ride-log" aria-label={t('每一千公里对应的骑行')}>
           <thead>
             <tr>
-              <th>累计里程</th>
-              <th>日期</th>
-              <th>骑行记录</th>
+              <th>{t('累计里程')}</th>
+              <th>{t('日期')}</th>
+              <th>{t('骑行记录')}</th>
             </tr>
           </thead>
           <tbody>
@@ -408,7 +518,7 @@ function Rides({ r }: { r: Report }) {
                     {date(ride)}
                   </time>
                 </td>
-                <td>{ride.name}</td>
+                <td>{t(ride.name)}</td>
               </tr>
             ))}
           </tbody>
@@ -442,17 +552,17 @@ function Rides({ r }: { r: Report }) {
                   );
                   select(i.run_id);
                 }}
-                title={i.name}
+                title={t(i.name)}
                 aria-label={
-                  i.name +
-                  '，' +
-                  (i.distance / 1000).toFixed(1) +
-                  ' 公里' +
-                  (showTime ? '，' + start + ' 出发' : '')
+                  t(i.name) +
+                  t('，') +
+                  fixed(i.distance / 1000) +
+                  t(' 公里') +
+                  (showTime ? t('，') + start + t(' 出发') : '')
                 }
               >
                 <Track item={i} delay={index * 35} />
-                <span>{showTime ? start : (i.distance / 1000).toFixed(1)}</span>
+                <span>{showTime ? start : fixed(i.distance / 1000)}</span>
               </button>
             );
           })}
@@ -461,17 +571,17 @@ function Rides({ r }: { r: Report }) {
           <div aria-live="polite" className="yr-ride-detail">
             {story ? (
               <>
-                <strong>那段时间，每逢周二。</strong>
-                <p>下午五点半，骑向老北。</p>
+                <strong>{t('那段时间，每逢周二。')}</strong>
+                <p>{t('下午五点半，骑向老北。')}</p>
               </>
             ) : (
               <>
                 <small>
-                  {date(selected)} / {(selected.distance / 1000).toFixed(1)} KM
+                  {date(selected)} / {fixed(selected.distance / 1000)} KM
                 </small>
                 <p>
-                  {selected.name} · {selected.moving_time.split('.')[0]}
-                  {selected === r.longest ? ' · 全年最远' : ''}
+                  {t(selected.name)} · {selected.moving_time.split('.')[0]}
+                  {selected === r.longest ? t(' · 全年最远') : ''}
                 </p>
               </>
             )}
@@ -496,6 +606,7 @@ function startPlace(item: Activity) {
 }
 
 function Finale({ r }: { r: Report }) {
+  const { fixed, t, fr, fmt } = useReviewText();
   if (hasDecade(r)) return <Decade r={r} />;
   const last = r.longest || r.items[r.items.length - 1];
   const year = Number(r.first.start_date_local.slice(0, 4));
@@ -509,7 +620,19 @@ function Finale({ r }: { r: Report }) {
   return (
     <>
       <h2>
-        {r.echo ? `从第 1 条到第 ${fmt(r.longestRideNumber)} 条` : '第一条记录'}
+        {fr ? (
+          <>
+            {r.echo
+              ? 'Du premier tracé au n° ' + fmt(r.longestRideNumber)
+              : 'Ma première séance'}
+          </>
+        ) : (
+          <>
+            {r.echo
+              ? `从第 1 条到第 ${fmt(r.longestRideNumber)} 条`
+              : '第一条记录'}
+          </>
+        )}
       </h2>
       {[r.first, last].map(
         (i, j) =>
@@ -526,11 +649,11 @@ function Finale({ r }: { r: Report }) {
                 <p className="yr-start-place">{startPlace(i)}</p>
                 <div>
                   <b>
-                    {(i.distance / (j ? 1000 : 1)).toFixed(j && decade ? 3 : 1)}
+                    {fixed(i.distance / (j ? 1000 : 1), j && decade ? 3 : 1)}
                   </b>{' '}
                   {j ? 'km' : 'm'}
                 </div>
-                <p>{i.name}</p>
+                <p>{t(i.name)}</p>
               </div>
             </div>
           )
@@ -539,32 +662,88 @@ function Finale({ r }: { r: Report }) {
         {decade ? (
           <span className="yr-memory-story">
             <span>
-              那天下午，我在宜宾跑了{' '}
-              {convertMovingTime2Sec(r.first.moving_time)} 秒。
+              {fr ? (
+                <>
+                  Cet après-midi à Yibin, j’ai couru{' '}
+                  {convertMovingTime2Sec(r.first.moving_time)} secondes.
+                </>
+              ) : (
+                <>
+                  那天下午，我在宜宾跑了{' '}
+                  {convertMovingTime2Sec(r.first.moving_time)} 秒。
+                </>
+              )}
             </span>
             <span>
-              十年后，我从沙河出发，骑了 {Math.floor(rideSeconds / 3600)} 小时{' '}
-              {Math.floor(rideSeconds / 60) % 60} 分钟。
+              {fr ? (
+                <>
+                  Dix ans après, j’ai pédalé depuis Shahe pendant{' '}
+                  {Math.floor(rideSeconds / 3600)} h{' '}
+                  {Math.floor(rideSeconds / 60) % 60} min.
+                </>
+              ) : (
+                <>
+                  十年后，我从沙河出发，骑了 {Math.floor(rideSeconds / 3600)}{' '}
+                  小时 {Math.floor(rideSeconds / 60) % 60} 分钟。
+                </>
+              )}
             </span>
-            <span>当年那段路，要跑多少遍才抵得上这趟骑行？</span>
+            {fr ? (
+              <>
+                <span>Combien de fois faudrait-il refaire ce trajet ?</span>
+              </>
+            ) : (
+              <>
+                <span>当年那段路，要跑多少遍才抵得上这趟骑行？</span>
+              </>
+            )}
             <span>
-              跑完 <b>1,000 遍</b>，还差 <b>{extraMeters} 米</b>。
+              {fr ? (
+                <>
+                  Après <b>1 000 tours</b>, il manquerait <b>{extraMeters} m</b>
+                  .
+                </>
+              ) : (
+                <>
+                  跑完 <b>1,000 遍</b>，还差 <b>{extraMeters} 米</b>。
+                </>
+              )}
             </span>
           </span>
         ) : r.echo ? (
           <>
-            十年前那趟「{r.first.name}」，跑了 {r.first.distance.toFixed(1)}{' '}
-            米。
-            <br />
-            翻回今年的封面，码表上是 {(last.distance / 1000).toFixed(1)}
-            。这回是公里。
+            {fr ? (
+              <>
+                Il y a dix ans, {fixed(r.first.distance)} m.
+                <br />
+                Cette année, {fixed(last.distance / 1000)} km au compteur.
+              </>
+            ) : (
+              <>
+                十年前那趟「{r.first.name}」，跑了 {fixed(r.first.distance)}{' '}
+                米。
+                <br />
+                翻回今年的封面，码表上是 {fixed(last.distance / 1000)}
+                。这回是公里。
+              </>
+            )}
           </>
         ) : (
           <>
-            我从 {year} 年的「{r.first.name}」开始记。
-            <br />
-            {r.longest ? '今年骑得最远的那次，' : '今年最近这条，'}叫「
-            {last.name}」。
+            {fr ? (
+              <>
+                Première séance en {year}, « {t(r.first.name)} ».
+                <br />
+                Cette année, « {t(last.name)} ».
+              </>
+            ) : (
+              <>
+                我从 {year} 年的「{r.first.name}」开始记。
+                <br />
+                {r.longest ? '今年骑得最远的那次，' : '今年最近这条，'}叫「
+                {last.name}」。
+              </>
+            )}
           </>
         )}
       </p>
@@ -579,14 +758,14 @@ function rideTitle(r: Report) {
       : '最远的一骑';
 }
 
-function chapters(r: Report) {
+function chapters(r: Report, fr: boolean) {
   const pages = [
     {
       Page: Cover,
       label: r.echo ? '十年后' : '我的运动日历',
       chapter: 'YEAR IN MOTION',
     },
-    { Page: Totals, label: openingTitle(r), chapter: 'OVERVIEW' },
+    { Page: Totals, label: openingTitle(r, fr), chapter: 'OVERVIEW' },
     {
       Page: Calendar,
       label: r.gap ? '空的那一格' : '运动日历',
@@ -607,7 +786,11 @@ function chapters(r: Report) {
     { Page: Puncture, label: '爆胎那天', chapter: 'TRAVEL' },
     { Page: Beijing, label: '北京，常走的路', chapter: 'BEIJING' },
     { Page: Finale, label: '后来，又是一个午后。', chapter: 'A DECADE' },
-    { Page: Recap, label: '我的 ' + r.year, chapter: 'RECAP' },
+    {
+      Page: Recap,
+      label: (fr ? 'Mon année ' : '我的 ') + r.year,
+      chapter: 'RECAP',
+    },
   ];
 
   const best = personalBests(r.runs);
@@ -634,27 +817,36 @@ function chapters(r: Report) {
 }
 
 export default function YearInReview() {
+  const { t, fr } = useReviewText();
   const records = useActivityRecords();
   const { year } = useParams();
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
   const r = useMemo(() => review(records, REPORT_YEAR), [records]);
   if (year !== String(REPORT_YEAR))
-    return <Navigate to={{ pathname: REPORT_PATH, hash }} replace />;
+    return <Navigate to={{ pathname: REPORT_PATH, hash, search }} replace />;
   if (!r)
     return (
       <main className="yr yr-empty">
-        <p>{REPORT_YEAR} 年还没有运动记录。</p>
-        <Link to="/dashboard/summary">返回运动统计</Link>
+        <p>
+          {fr
+            ? 'Aucune activité en ' + REPORT_YEAR
+            : REPORT_YEAR + ' 年还没有运动记录。'}
+        </p>
+        <Link to="/dashboard/summary">{t('返回运动统计')}</Link>
       </main>
     );
   return <Reader r={r} />;
 }
 
 function Reader({ r }: { r: Report }) {
-  const pages = useMemo(() => chapters(r), [r]);
+  const { t, fr } = useReviewText();
+  const pages = useMemo(
+    () => chapters(r, fr).map((p) => ({ ...p, label: t(p.label) })),
+    [r, fr, t]
+  );
   const navigate = useNavigate();
   const menu = useRef<HTMLDialogElement>(null);
-  const { hash, state } = useLocation();
+  const { hash, state, search } = useLocation();
   const returnTo =
     typeof state?.returnTo === 'string' &&
     /^\/dashboard(?:[/?#]|$)/.test(state.returnTo)
@@ -669,22 +861,24 @@ function Reader({ r }: { r: Report }) {
     (i: number) => {
       const next = Math.max(0, Math.min(pages.length - 1, i));
       navigate(
-        { hash: next ? '#' + slug(pages[next].chapter) : '' },
+        { search, hash: next ? '#' + slug(pages[next].chapter) : '' },
         { replace: true, state }
       );
     },
-    [navigate, pages, state]
+    [navigate, pages, state, search]
   );
   useEffect(() => {
     if (pages[index + 1]?.Page === Beijing) void prepareBeijing(r);
   }, [index, r, pages]);
   useEffect(() => {
     const old = document.title;
-    document.title = r.year + ' 年度运动报告 · NEEWII.PAGE';
+    document.title =
+      (fr ? 'Bilan sportif ' + r.year : r.year + ' 年度运动报告') +
+      ' · NEEWII.PAGE';
     return () => {
       document.title = old;
     };
-  }, [r.year]);
+  }, [r.year, fr]);
   const lastWheel = useRef(-Infinity);
   const start = useRef(0);
   useEffect(() => {
@@ -728,11 +922,28 @@ function Reader({ r }: { r: Report }) {
   const { Page, chapter } = pages[index];
 
   return (
-    <main className="yr" lang="zh-CN">
+    <main className="yr" lang={fr ? 'fr' : 'zh-CN'}>
       <div className="yr-bar">
         <Link to="/dashboard" className="yr-logo">
           NEEWII<span>.</span>PAGE
         </Link>
+        <button
+          type="button"
+          className="yr-language"
+          lang={fr ? 'zh-CN' : 'fr'}
+          aria-label={fr ? '切换到中文' : 'Passer au français'}
+          onClick={() => {
+            const params = new URLSearchParams(search);
+            if (fr) params.delete('lang');
+            else params.set('lang', 'fr');
+            navigate(
+              { search: params.toString(), hash },
+              { replace: true, state }
+            );
+          }}
+        >
+          {fr ? '中文' : 'Français'}
+        </button>
         <button
           onClick={() => menu.current?.showModal()}
           aria-haspopup="dialog"
@@ -748,28 +959,31 @@ function Reader({ r }: { r: Report }) {
           >
             <path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11" />
           </svg>
-          目录
+          {t('目录')}
         </button>
         <Link
           to={returnTo}
           replace
-          aria-label="关闭年度回顾"
-          title="关闭年度回顾"
+          aria-label={t('关闭年度回顾')}
+          title={t('关闭年度回顾')}
         >
           ×
         </Link>
       </div>
       <dialog
         ref={menu}
-        aria-label="年度报告目录"
+        aria-label={t('年度报告目录')}
         onClick={(e) => {
           if (e.target === menu.current) menu.current.close();
         }}
       >
         <div>
           <div className="yr-menu-title">
-            {r.year} 年度运动报告
-            <button aria-label="关闭目录" onClick={() => menu.current?.close()}>
+            {fr ? 'Bilan sportif ' + r.year : r.year + ' 年度运动报告'}
+            <button
+              aria-label={t('关闭目录')}
+              onClick={() => menu.current?.close()}
+            >
               ×
             </button>
           </div>
@@ -803,7 +1017,7 @@ function Reader({ r }: { r: Report }) {
         }}
       >
         <header>
-          <nav aria-label="报告进度">
+          <nav aria-label={t('报告进度')}>
             {pages.map(({ label }, i) => (
               <button
                 type="button"
@@ -816,13 +1030,15 @@ function Reader({ r }: { r: Report }) {
               />
             ))}
           </nav>
-          <small lang="en">
-            {Page === Finale &&
-            r.year - Number(r.first.start_date_local.slice(0, 4)) !== 10
-              ? 'LOOKING BACK'
-              : Page === Puncture
-                ? 'FLAT TIRE'
-                : chapter}
+          <small lang={fr ? 'fr' : 'en'}>
+            {t(
+              Page === Finale &&
+                r.year - Number(r.first.start_date_local.slice(0, 4)) !== 10
+                ? 'LOOKING BACK'
+                : Page === Puncture
+                  ? 'FLAT TIRE'
+                  : chapter
+            )}
           </small>
           <span aria-live="polite">
             <span className="sr-only">{pages[index].label}</span>
@@ -835,15 +1051,15 @@ function Reader({ r }: { r: Report }) {
         <footer>
           {index > 0 && (
             <button type="button" onClick={() => go(index - 1)}>
-              ← 上一页
+              {t('← 上一页')}
             </button>
           )}
           <button type="button" onClick={() => go((index + 1) % pages.length)}>
             {index === 0
-              ? '开始回顾 →'
+              ? t('开始回顾 →')
               : index === pages.length - 1
-                ? '再看一次 ↻'
-                : '下一页 →'}
+                ? t('再看一次 ↻')
+                : t('下一页 →')}
           </button>
         </footer>
       </section>

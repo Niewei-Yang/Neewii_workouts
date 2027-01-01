@@ -1,3 +1,4 @@
+import { useReviewText, reviewText, monthName } from './language';
 import { FlatTire } from './FlatTire';
 import { SnackReceipt } from './SnackReceipt';
 import { useState } from 'react';
@@ -9,26 +10,15 @@ import {
   routePositionAtTime,
   type PaceRun,
 } from '../Dashboard/utils/paceTimeline';
-import {
-  routeProjection,
-  km,
-  hours,
-  fmt,
-  date,
-  monthDay,
-  time,
-  type Report,
-} from './review';
+import { routeProjection, km, hours, time, type Report } from './review';
 
 type Props = { r: Report };
 const blue = '#74b3ff',
   orange = '#ff853e',
   green = '#66e9b7',
   purple = '#bd9bff';
-function number(n: number) {
-  return n.toFixed(1);
-}
 export function Breakdown({ r }: Props) {
+  const { fixed, t, fr, date, fmt } = useReviewText();
   const sets = [r.rides, r.runs, r.hikes];
   const values = sets.map(hours);
   values.push(Math.max(0, r.hours - values.reduce((a, b) => a + b, 0)));
@@ -59,16 +49,22 @@ export function Breakdown({ r }: Props) {
         {date(item)} <b>{clock(item)}</b>
       </span>
       <span>
-        「{item.name}」{note}
+        {fr ? ' « ' : '「'}
+        {t(item.name)}
+        {fr ? ' »' : '」'}
+        {note}
       </span>
-      <span>{number(item.distance / 1000)} 公里</span>
+      <span>
+        {fixed(item.distance / 1000)}
+        {t(' 公里')}
+      </span>
     </div>
   );
   const peak = Math.max(...starts);
   const hour = starts.indexOf(peak);
   return (
     <>
-      <h2>从时间上来说</h2>
+      <h2>{t('从时间上来说')}</h2>
       <div className="yr-time-summary">
         <div className="yr-ring">
           <svg viewBox="0 0 110 110" aria-hidden="true">
@@ -95,22 +91,37 @@ export function Breakdown({ r }: Props) {
           </svg>
           <div>
             <b>{fmt(r.hours)}</b>
-            <p>小时</p>
+            <p>{t('小时')}</p>
           </div>
         </div>
         <div className="yr-departures">
           <p>
-            最常在{' '}
-            <b>
-              {hour}:00–{hour + 1}:00
-            </b>{' '}
-            出发，共 <b>{peak} 次</b>。
+            {fr ? (
+              <>
+                Créneau favori,{' '}
+                <b>
+                  {hour} h – {hour + 1} h
+                </b>{' '}
+                · <b>{peak} départs</b>.
+              </>
+            ) : (
+              <>
+                最常在{' '}
+                <b>
+                  {hour}:00–{hour + 1}:00
+                </b>{' '}
+                出发，共 <b>{peak} 次</b>。
+              </>
+            )}
           </p>
-          <div className="yr-hours" aria-label="按本地开始时间统计的运动次数">
+          <div
+            className="yr-hours"
+            aria-label={t('按本地开始时间统计的运动次数')}
+          >
             {starts.map((count, h) => (
               <i
                 key={h}
-                title={h + ':00–' + (h + 1) + ':00 · ' + count + ' 次'}
+                title={h + ':00–' + (h + 1) + ':00 · ' + count + t(' 次')}
                 className={count === peak ? 'peak' : undefined}
                 style={{
                   height: count ? 'max(2px, ' + (100 * count) / peak + '%)' : 0,
@@ -129,10 +140,12 @@ export function Breakdown({ r }: Props) {
         {values.map((v, i) => (
           <div className="yr-row" key={i}>
             <span style={{ color: colors[i] }}>
-              {['骑行', '跑步及越野', '步行与徒步', '其他锻炼'][i]}
+              {[t('骑行'), t('跑步及越野'), t('步行与徒步'), t('其他锻炼')][i]}
             </span>
-            <span>{number(v)} 小时</span>
-            <b>{number((100 * v) / (r.hours || 1))}%</b>
+            <span>
+              {fixed(v)} {fr ? 'h' : t('小时')}
+            </span>
+            <b>{fixed((100 * v) / (r.hours || 1))}%</b>
           </div>
         ))}
       </div>
@@ -141,8 +154,8 @@ export function Breakdown({ r }: Props) {
           <div>
             <p>
               {trainMorning
-                ? '清晨最早的一次出发，离高铁发车只剩 23 分钟。'
-                : '清晨最早的一次出发'}
+                ? t('清晨最早的一次出发，离高铁发车只剩 23 分钟。')
+                : t('清晨最早的一次出发')}
             </p>
             {departure(morning)}
           </div>
@@ -150,11 +163,11 @@ export function Breakdown({ r }: Props) {
         <div>
           <p>
             {lateRides
-              ? '最晚和最早的出发，都是和同学聚会后回家。'
-              : '全年最晚和最早的出发'}
+              ? t('最晚和最早的出发，都是和同学聚会后回家。')
+              : t('全年最晚和最早的出发')}
           </p>
-          {departure(latest, lateRides ? '酒吧散场' : undefined)}
-          {departure(earliest, lateRides ? '桌游散场' : undefined)}
+          {departure(latest, lateRides ? t('酒吧散场') : undefined)}
+          {departure(earliest, lateRides ? t('桌游散场') : undefined)}
         </div>
       </div>
     </>
@@ -174,6 +187,7 @@ function Plot({
   month?: number;
   onSelect?: (i: number) => void;
 }) {
+  const { fixed, fr } = useReviewText();
   const max = Math.max(1, ...series.flatMap((s) => s.data));
   const step = 10 ** Math.floor(Math.log10(max / 4));
   const top = Math.ceil(max / (step * 4)) * step * 4;
@@ -185,7 +199,9 @@ function Plot({
       className="yr-plot"
       viewBox="0 0 324 194"
       role="img"
-      aria-label={labels.join('、') + '，单位 ' + unit}
+      aria-label={
+        labels.join(fr ? ', ' : '、') + (fr ? ', unité ' : '，单位 ') + unit
+      }
     >
       <defs>
         {series.map(({ color }, i) => (
@@ -270,8 +286,7 @@ function Plot({
                   fill={color}
                 >
                   <title>
-                    {unit === '天' || unit === '次' ? data[i] : number(data[i])}{' '}
-                    {unit}
+                    {unit !== 'h' ? data[i] : fixed(data[i])} {unit}
                   </title>
                 </circle>
               ))}
@@ -312,81 +327,149 @@ const dimensions = [
   { key: 'count', label: '运动次数', unit: '次', noun: '次数' },
 ] as const;
 
-function monthMemory(r: Report, month: number) {
+function monthMemory(r: Report, month: number, fr: boolean) {
+  const { fixed, fmt } = reviewText(fr);
   const { ride, run, km: roadKm } = r.months[month];
   const rides = r.rides.filter(
     (i) => Number(i.start_date_local.slice(5, 7)) === month + 1
   );
-  const memories = [
-    ['一月，只跑了三次。', '从校园里的 3.9 公里，跑到了 10.1 公里。'],
-    ['两次校园跑，加起来才 6 公里。', '去了一趟洱海，一圈就骑了 127 公里。'],
-    [
-      '这个月只跑了一次，跑进了京西的山里。',
-      '三月的最后一天，周二，骑向老北。',
-    ],
-    [
-      '四月，骑了 ' + number(km(rides)) + ' 公里。',
-      '再骑 ' + number(1000 - km(rides)) + ' 公里，就凑满一千了。',
-    ],
-    [
-      '两趟百里画廊，骑了 ' +
-        fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
-        ' 公里。',
-      '跑步还差 ' + number(100 - roadKm) + ' 公里就破百了。',
-    ],
-    [
-      '骑车 ' + ride.days + ' 天，跑步 ' + run.days + ' 天。',
-      '只差一天，骑车却多花了近 15 个小时。',
-    ],
-    [
-      '七月，跑了 ' + run.days + ' 天，骑了 ' + ride.days + ' 天。',
-      '第一次，穿跑鞋的日子比骑车的多。',
-    ],
-    [
-      '八月又骑了 ' + ride.count + ' 次。',
-      '月底那趟「四永大棒骨」，骑了 155 公里。',
-    ],
-    [
-      '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
-      '光是松山那一趟，就骑了 248 公里。',
-    ],
-    ['骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。', '又是平局。'],
-    [
-      '30 天里，跑了 ' + run.days + ' 天。',
-      '抽空还骑了趟 172 公里的「大冻骨」。',
-    ],
-    [
-      '十二月，跑了 ' + fmt(roadKm) + ' 公里。',
-      '最后两个周日，都去清河绿道骑了车。',
-    ],
-  ];
+  const memories = fr
+    ? [
+        [
+          'En janvier, trois courses seulement.',
+          'Sur le campus, je suis passé de 3,9 à 10,1 km.',
+        ],
+        [
+          'Deux courses sur le campus, à peine 6 km.',
+          'Un tour du lac Erhai à vélo, et déjà 127 km.',
+        ],
+        [
+          'Une seule course, dans les montagnes à l’ouest de Pékin.',
+          'Mardi 31 mars, cap sur Laobei.',
+        ],
+        [
+          'En avril, ' + fixed(km(rides)) + ' km à vélo.',
+          'Encore ' +
+            fixed(1000 - km(rides)) +
+            ' km et j’atteignais les 1 000.',
+        ],
+        [
+          'Deux tours de Baili Hualang, ' +
+            fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
+            ' km.',
+          'Il manquait ' + fixed(100 - roadKm) + ' km pour en courir 100.',
+        ],
+        [
+          ride.days + ' jours à vélo, ' + run.days + ' à courir.',
+          'Un jour d’écart, mais près de 15 h de plus à vélo.',
+        ],
+        [
+          'En juillet, ' +
+            run.days +
+            ' jours de course et ' +
+            ride.days +
+            ' de vélo.',
+          'Pour la première fois, les baskets prennent la tête.',
+        ],
+        [
+          'En août, ' + ride.count + ' sorties à vélo.',
+          'Dont 155 km sur la boucle de Siyong en fin de mois.',
+        ],
+        [
+          ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
+          '248 km rien que pour Songshan.',
+        ],
+        [
+          ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
+          'Encore une égalité.',
+        ],
+        [
+          'Sur 30 jours, j’ai couru ' + run.days + ' jours.',
+          'Et trouvé le temps de pédaler 172 km dans le froid.',
+        ],
+        [
+          'En décembre, ' + fmt(roadKm) + ' km de course.',
+          'Les deux derniers dimanches, à vélo le long de la Qinghe.',
+        ],
+      ]
+    : [
+        ['一月，只跑了三次。', '从校园里的 3.9 公里，跑到了 10.1 公里。'],
+        [
+          '两次校园跑，加起来才 6 公里。',
+          '去了一趟洱海，一圈就骑了 127 公里。',
+        ],
+        [
+          '这个月只跑了一次，跑进了京西的山里。',
+          '三月的最后一天，周二，骑向老北。',
+        ],
+        [
+          '四月，骑了 ' + fixed(km(rides)) + ' 公里。',
+          '再骑 ' + fixed(1000 - km(rides)) + ' 公里，就凑满一千了。',
+        ],
+        [
+          '两趟百里画廊，骑了 ' +
+            fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
+            ' 公里。',
+          '跑步还差 ' + fixed(100 - roadKm) + ' 公里就破百了。',
+        ],
+        [
+          '骑车 ' + ride.days + ' 天，跑步 ' + run.days + ' 天。',
+          '只差一天，骑车却多花了近 15 个小时。',
+        ],
+        [
+          '七月，跑了 ' + run.days + ' 天，骑了 ' + ride.days + ' 天。',
+          '第一次，穿跑鞋的日子比骑车的多。',
+        ],
+        [
+          '八月又骑了 ' + ride.count + ' 次。',
+          '月底那趟「四永大棒骨」，骑了 155 公里。',
+        ],
+        [
+          '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
+          '光是松山那一趟，就骑了 248 公里。',
+        ],
+        [
+          '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
+          '又是平局。',
+        ],
+        [
+          '30 天里，跑了 ' + run.days + ' 天。',
+          '抽空还骑了趟 172 公里的「大冻骨」。',
+        ],
+        [
+          '十二月，跑了 ' + fmt(roadKm) + ' 公里。',
+          '最后两个周日，都去清河绿道骑了车。',
+        ],
+      ];
   return memories[month];
 }
 
 export function Transition({ r }: Props) {
+  const { fixed, t, fr } = useReviewText();
   const [dimension, setDimension] = useState<(typeof dimensions)[number]>(
     dimensions[0]
   );
   const [picked, pick] = useState<number>();
-  const { key, unit, noun } = dimension;
+  const { key, noun } = dimension;
+  const unit = fr ? { hours: 'h', days: 'j', count: '' }[key] : dimension.unit;
   const cross = r.months.findIndex((m) => m.run[key] > m.ride[key]);
   const month = picked ?? Math.max(0, cross);
   const m = r.months[month];
   const display = (value: number) =>
-    (key === 'hours' ? number(value) : value) + ' ' + unit;
-  const [first, second] = monthMemory(r, month);
+    (key === 'hours' ? fixed(value) : value) + ' ' + unit;
+  const [first, second] = monthMemory(r, month, fr);
   return (
     <>
       <div className="yr-tuesday-intro">
-        <h2>后来，还是周二。</h2>
+        <h2>{t('后来，还是周二。')}</h2>
         <p>
-          春天的周二，骑向老北。
+          {t('春天的周二，骑向老北。')}
           <br />
-          十一月的四个周二，都换上了跑鞋。
+          {t('十一月的四个周二，都换上了跑鞋。')}
         </p>
       </div>
       <div className="yr-metrics">
-        <div className="yr-dimensions" role="group" aria-label="统计维度">
+        <div className="yr-dimensions" role="group" aria-label={t('统计维度')}>
           {dimensions.map((d) => (
             <button
               type="button"
@@ -397,14 +480,31 @@ export function Transition({ r }: Props) {
                 pick(undefined);
               }}
             >
-              {d.label}
+              {t(d.label)}
             </button>
           ))}
         </div>
         <div className="yr-crossover" aria-live="polite">
           {cross >= 0 && (
             <>
-              <b>{cross + 1} 月</b>，跑步{noun}首次超过骑行。
+              {fr ? (
+                <>
+                  En <b>{monthName(cross)}</b>, la course dépasse le vélo pour
+                  la première fois en{' '}
+                  {
+                    {
+                      hours: 'durée',
+                      count: 'nombre de séances',
+                      days: 'jours actifs',
+                    }[key]
+                  }
+                  .
+                </>
+              ) : (
+                <>
+                  <b>{cross + 1} 月</b>，跑步{noun}首次超过骑行。
+                </>
+              )}
             </>
           )}
         </div>
@@ -422,20 +522,30 @@ export function Transition({ r }: Props) {
       <div className="yr-month-controls">
         <input
           type="range"
-          aria-label="查看月份"
-          aria-valuetext={month + 1 + ' 月'}
+          aria-label={t('查看月份')}
+          aria-valuetext={fr ? monthName(month) : month + 1 + ' 月'}
           min="0"
           max="11"
           value={month}
           onChange={(e) => pick(Number(e.target.value))}
         />
         <div className="yr-row yr-month" aria-live="polite">
-          <strong>{month + 1} 月</strong>
-          <span style={{ color: blue }}>骑行 {display(m.ride[key])}</span>
-          <span style={{ color: orange }}>跑步 {display(m.run[key])}</span>
+          <strong>{fr ? monthName(month) : month + 1 + ' 月'}</strong>
+          <span style={{ color: blue }}>
+            {t('骑行')} {display(m.ride[key])}
+          </span>
+          <span style={{ color: orange }}>
+            {t('跑步')} {display(m.run[key])}
+          </span>
         </div>
         <div className="yr-month-note">
-          跑步含越野跑{key === 'days' && ' · 同一项目每天只计一次'}
+          {fr ? (
+            <>
+              Trail inclus{key === 'days' && ' · Un jour par sport au maximum'}
+            </>
+          ) : (
+            <> 跑步含越野跑{key === 'days' && ' · 同一项目每天只计一次'}</>
+          )}
         </div>
       </div>
       <p className="yr-month-memory" key={month} aria-live="polite">
@@ -478,6 +588,7 @@ function RunReplay({
   sample: NonNullable<ReturnType<typeof milestoneSample>>;
   target: number;
 }) {
+  const { t, fr, fmt } = useReviewText();
   const before: number[][] = [],
     after: number[][] = [];
   for (const [second, lon, lat] of data.route_points ?? []) {
@@ -493,7 +604,11 @@ function RunReplay({
       className="yr-map"
       viewBox="0 0 320 240"
       role="img"
-      aria-label={data.name + '，圆点为累计 ' + fmt(target) + ' 公里处'}
+      aria-label={
+        fr
+          ? t(data.name) + ', point au km ' + fmt(target)
+          : data.name + '，圆点为累计 ' + fmt(target) + ' 公里处'
+      }
     >
       {[before, after].map((points, i) => {
         const d = 'M' + points.map(project).join(' ');
@@ -540,13 +655,17 @@ function RunningMilestone({
   offset: number;
   target: number;
 }) {
+  const { fixed, t, fr, monthDay } = useReviewText();
   const { data } = useActivityTimeline(item.run_id);
   const sample = data && milestoneSample(data, offset * 1000);
   const [play, replay] = useState(0);
   return (
     <>
       <p className="yr-run-caption">
-        {monthDay(item)}「{item.name}」
+        {monthDay(item)}
+        {fr ? ' « ' : '「'}
+        {t(item.name)}
+        {fr ? ' »' : '」'}
       </p>
       <div className="yr-run-hit">
         {data && sample ? (
@@ -554,8 +673,8 @@ function RunningMilestone({
             <RunReplay key={play} data={data} sample={sample} target={target} />
             <button
               type="button"
-              title="重播轨迹"
-              aria-label="重播轨迹"
+              title={t('重播轨迹')}
+              aria-label={t('重播轨迹')}
               onClick={() => replay((n) => n + 1)}
             >
               ↻
@@ -569,14 +688,31 @@ function RunningMilestone({
             <span>
               <b>{milestoneClock(item.start_date_local, sample.elapsed)}</b>
             </span>{' '}
-            <span>跑到 {offset.toFixed(2)} km 处</span>
+            {fr ? (
+              <>
+                <span>Au km {fixed(offset, 2)}</span>
+              </>
+            ) : (
+              <>
+                <span>跑到 {fixed(offset, 2)} km 处</span>
+              </>
+            )}
             {sample.heart != null && (
               <span>
-                心率 <b>{Math.round(sample.heart)}</b> 次/分
+                {fr ? (
+                  <>
+                    Pouls <b>{Math.round(sample.heart)}</b> bpm
+                  </>
+                ) : (
+                  <>
+                    心率 <b>{Math.round(sample.heart)}</b> 次/分
+                  </>
+                )}
               </span>
             )}
             <span>
-              配速 <b>{time(Math.round(sample.pace))}</b> /km
+              {fr ? 'Allure' : '配速'} <b>{time(Math.round(sample.pace))}</b>{' '}
+              /km
             </span>
           </p>
         )}
@@ -635,6 +771,7 @@ function RoadChart({
   selected: number;
   select: (index: number) => void;
 }) {
+  const { t, fr, fmt } = useReviewText();
   const { cumulative, marks } = progress;
   const top = Math.max(
     100,
@@ -654,7 +791,7 @@ function RoadChart({
       viewBox="0 0 354 158"
       className="yr-road-chart"
       role="img"
-      aria-label="全年路跑累计里程，单位公里"
+      aria-label={t('全年路跑累计里程，单位公里')}
     >
       <defs>
         <linearGradient id="yr-road-fill" x1="0" x2="0" y1="0" y2="1">
@@ -680,7 +817,10 @@ function RoadChart({
           </text>
         </g>
       ))}
-      {['年初', '3 月', '6 月', '9 月', '12 月'].map((label, i) => (
+      {(fr
+        ? ['Janv.', 'Mars', 'Juin', 'Sept.', 'Déc.']
+        : [t('年初'), '3 月', '6 月', '9 月', '12 月']
+      ).map((label, i) => (
         <text key={label} x={34 + 77 * i} y="152" textAnchor="middle">
           {label}
         </text>
@@ -722,7 +862,10 @@ function RoadChart({
             strokeWidth="1.5"
           />
           <circle r="8" fill="transparent">
-            <title>{fmt(target)} 公里</title>
+            <title>
+              {fmt(target)}
+              {t(' 公里')}
+            </title>
           </circle>
         </g>
       ))}
@@ -731,6 +874,7 @@ function RoadChart({
 }
 
 export function Running({ r }: Props) {
+  const { fixed, t, fr, date, fmt, monthDay } = useReviewText();
   const total = km(r.road);
   const progress = roadProgress(r);
   const { marks, first } = progress;
@@ -739,17 +883,29 @@ export function Running({ r }: Props) {
   return (
     <div className="yr-running">
       <div className="yr-run-year">
-        <h2>这一年，跑了多远？</h2>
+        <h2>{t('这一年，跑了多远？')}</h2>
         <div className="yr-run-summary">
           <div className="yr-big">
             {fmt(total)} <i>km</i>
           </div>
           <div>
-            <strong>全年路跑 {r.road.length} 次</strong>
+            {fr ? (
+              <>
+                <strong>{r.road.length} sorties sur route</strong>
+              </>
+            ) : (
+              <>
+                <strong>全年路跑 {r.road.length} 次</strong>
+              </>
+            )}
             <p>
               {km(r.runs) > total
-                ? '另有越野跑 ' + number(km(r.runs) - total) + ' km'
-                : '平均每次 ' + number(total / r.road.length) + ' km'}
+                ? (fr ? 'Et en trail, ' : '另有越野跑 ') +
+                  fixed(km(r.runs) - total) +
+                  ' km'
+                : (fr ? 'Moyenne de ' : '平均每次 ') +
+                  fixed(total / r.road.length) +
+                  ' km'}
             </p>
           </div>
         </div>
@@ -757,13 +913,21 @@ export function Running({ r }: Props) {
         {marks[9] && (
           <div className="yr-halves">
             <div>
-              0–500 km <b>{marks[4].day - first} 天</b>
+              0–500 km{' '}
+              <b>
+                {marks[4].day - first}
+                {fr ? ' j' : t(' 天')}
+              </b>
               <small>
                 {date(r.road[0])} — {date(marks[4].item)}
               </small>
             </div>
             <div>
-              500–1,000 km <b>{marks[9].day - marks[4].day} 天</b>
+              {fr ? '500–1 000' : '500–1,000'} km{' '}
+              <b>
+                {marks[9].day - marks[4].day}
+                {fr ? ' j' : t(' 天')}
+              </b>
               <small>
                 {date(marks[4].item)} — {date(marks[9].item)}
               </small>
@@ -776,13 +940,13 @@ export function Running({ r }: Props) {
           <div
             className="yr-run-steps"
             role="group"
-            aria-label="选择百公里回放"
+            aria-label={t('选择百公里回放')}
           >
             {marks.map(({ target }, i) => (
               <button
                 type="button"
                 key={target}
-                aria-label={'第 ' + target + ' 公里'}
+                aria-label={fr ? 'Km ' + target : '第 ' + target + t(' 公里')}
                 aria-pressed={selected === i}
                 onClick={() => select(i)}
               >
@@ -791,16 +955,32 @@ export function Running({ r }: Props) {
             ))}
           </div>
           <div aria-live="polite">
-            <h3>第 {fmt(hit.target)} 公里</h3>
-            <p className="yr-run-memory">{milestoneMemories[selected]}</p>
+            {fr ? (
+              <>
+                <h3>Km {fmt(hit.target)}</h3>
+              </>
+            ) : (
+              <>
+                <h3>第 {fmt(hit.target)} 公里</h3>
+              </>
+            )}
+            <p className="yr-run-memory">{t(milestoneMemories[selected])}</p>
           </div>
           <RunningMilestone key={hit.target} {...hit} />
         </div>
       ) : (
         <div className="yr-run-moment">
-          <h3>第一趟路跑</h3>
+          <h3>{t('第一趟路跑')}</h3>
           <p>
-            第一趟是 {monthDay(r.road[0])} 的「{r.road[0].name}」。
+            {fr ? (
+              <>
+                Le {monthDay(r.road[0])}, {t(r.road[0].name)}.
+              </>
+            ) : (
+              <>
+                第一趟是 {monthDay(r.road[0])} 的「{r.road[0].name}」。
+              </>
+            )}
           </p>
         </div>
       )}
@@ -816,6 +996,7 @@ function Routes({
   items: Activity[];
   puncture?: { label: string; start: string; end: string };
 }) {
+  const { t } = useReviewText();
   const routes = items.map((i) => {
     const line = polyline.decode(i.summary_polyline || '');
     const step = Math.max(
@@ -832,7 +1013,7 @@ function Routes({
       className="yr-map"
       viewBox="0 0 320 240"
       role="img"
-      aria-label={puncture?.label ?? '活动轨迹叠加图'}
+      aria-label={puncture?.label ?? t('活动轨迹叠加图')}
     >
       {routes.map(
         (line, j) =>
@@ -899,21 +1080,40 @@ function Routes({
   );
 }
 export function Snack({ r }: Props) {
+  const { fixed, t, fr } = useReviewText();
   if (r.snacks.length) return <SnackReceipt r={r} />;
   const total = km(r.centuries);
   return (
     <>
-      <h2>长途骑行</h2>
+      <h2>{t('长途骑行')}</h2>
       <p>
-        百公里骑行共 {r.centuries.length} 趟，合计{' '}
-        <b>{total.toFixed(2)} 公里</b>。
+        {fr ? (
+          <>
+            {r.centuries.length} sorties de 100 km ou plus, soit{' '}
+            <b>{fixed(total, 2)} km</b>.
+          </>
+        ) : (
+          <>
+            百公里骑行共 {r.centuries.length} 趟，合计{' '}
+            <b>{fixed(total, 2)} 公里</b>。
+          </>
+        )}
       </p>
       <Routes items={r.centuries} />
-      <p>平均每趟骑 {number(total / r.centuries.length)} 公里。</p>
+      {fr ? (
+        <>
+          <p>En moyenne, {fixed(total / r.centuries.length)} km.</p>
+        </>
+      ) : (
+        <>
+          <p>平均每趟骑 {fixed(total / r.centuries.length)} 公里。</p>
+        </>
+      )}
     </>
   );
 }
 export function Puncture({ r }: Props) {
+  const { fixed, t, fr, fmt, monthDay } = useReviewText();
   const { punctureRide: ride, puncture: back } = r;
   if (!ride) return null;
   const legs = back ? [ride, back] : [ride];
@@ -921,16 +1121,20 @@ export function Puncture({ r }: Props) {
     return <FlatTire ride={ride} back={back} r={r} />;
   return (
     <>
-      <h2>爆胎那天</h2>
+      <h2>{t('爆胎那天')}</h2>
       <p>
-        {monthDay(ride)}，{ride.name}。
+        {monthDay(ride)}，{t(ride.name)}。
       </p>
       <Routes
         items={legs}
         puncture={{
-          label: back ? '爆胎当天的骑行和汽车回程轨迹' : '爆胎当天的骑行轨迹',
-          start: '出发',
-          end: '骑行终点',
+          label: fr
+            ? 'Trajet de la crevaison'
+            : back
+              ? '爆胎当天的骑行和汽车回程轨迹'
+              : '爆胎当天的骑行轨迹',
+          start: t('出发'),
+          end: fr ? 'Arrivée' : '骑行终点',
         }}
       />
       <div className="yr-legs">
@@ -938,16 +1142,24 @@ export function Puncture({ r }: Props) {
           <div key={leg.run_id}>
             <small style={{ color: i ? orange : blue }}>
               {leg.start_date_local.slice(11, 16)} ·
-              {i ? '坐车回程' : '骑行出发'}
+              {i ? t('坐车回程') : fr ? 'Départ' : '骑行出发'}
             </small>
-            <b>{number(leg.distance / 1000)} km</b>
-            <p>{leg.name}</p>
+            <b>{fixed(leg.distance / 1000)} km</b>
+            <p>{t(leg.name)}</p>
           </div>
         ))}
       </div>
       {ride.elevation_gain != null && (
         <p>
-          这趟骑行，累计爬升 <b>{fmt(ride.elevation_gain)} 米</b>。
+          {fr ? (
+            <>
+              Dénivelé positif de <b>{fmt(ride.elevation_gain)} m</b>.
+            </>
+          ) : (
+            <>
+              这趟骑行，累计爬升 <b>{fmt(ride.elevation_gain)} 米</b>。
+            </>
+          )}
         </p>
       )}
     </>

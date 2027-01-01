@@ -1,7 +1,8 @@
+import { useReviewText } from './language';
 import { useEffect, useMemo, useState } from 'react';
 import { personalBests } from '../Dashboard/utils/personalBests';
 import type { Activity } from '@/utils/utils';
-import { date, time, type Report } from './review';
+import { time, type Report } from './review';
 import { Track } from './Track';
 import './best.css';
 
@@ -46,6 +47,7 @@ function RecordStairs({
   step: number;
   select: (step: number) => void;
 }) {
+  const { t, fr, date } = useReviewText();
   const index = points.findLastIndex((p) => p.step <= step);
   const current = points[index];
   const first = points[0];
@@ -58,7 +60,9 @@ function RecordStairs({
     <div className="yr-pb">
       <div className="yr-pb-heading">
         <div>
-          <small>{distance} / 最佳分段</small>
+          <small>
+            {distance} / {fr ? 'Meilleur segment' : '最佳分段'}
+          </small>
           <div key={current?.seconds} className="yr-big yr-pb-time">
             {current ? time(current.seconds) : '−−:−−'}
           </div>
@@ -71,11 +75,12 @@ function RecordStairs({
           /km
         </span>
         <span>
-          刷新{' '}
-          <b>{points.filter((p) => p.step > 0 && p.step <= step).length}</b> 次
+          {fr ? 'Records ' : '刷新 '}
+          <b>{points.filter((p) => p.step > 0 && p.step <= step).length}</b>
+          {!fr && t(' 次')}
         </span>
         <span>
-          较年初快{' '}
+          {fr ? 'Gain ' : '较年初快 '}
           <b>
             {current && first.step === 0
               ? time(first.seconds - current.seconds)
@@ -86,7 +91,7 @@ function RecordStairs({
       <div
         className="yr-stairs"
         role="group"
-        aria-label={distance + ' 个人最佳历程'}
+        aria-label={distance + (fr ? ' · Progression' : ' 个人最佳历程')}
       >
         <svg
           viewBox={'0 0 ' + points.length * 100 + ' 100'}
@@ -120,7 +125,7 @@ function RecordStairs({
             aria-label={
               distance +
               ' ' +
-              (p.step ? date(p.item) : '年初') +
+              (p.step ? date(p.item) : t('年初')) +
               ' ' +
               time(p.seconds)
             }
@@ -140,19 +145,28 @@ function RecordStairs({
                 </span>
               )}
             </span>
-            <span className="yr-pb-date">{p.step ? date(p.item) : '年初'}</span>
+            <span className="yr-pb-date">
+              {p.step ? date(p.item) : t('年初')}
+            </span>
           </button>
         ))}
       </div>
       <div className="yr-pb-run">
-        <span>{current && date(current.item) + ' · ' + current.item.name}</span>
-        <b>{lastGain ? '比上次快 ' + time(lastGain) : '原 PB'}</b>
+        <span>
+          {current && date(current.item) + ' · ' + t(current.item.name)}
+        </span>
+        <b>
+          {lastGain
+            ? (fr ? 'Gain ' : '比上次快 ') + time(lastGain)
+            : t('原 PB')}
+        </b>
       </div>
     </div>
   );
 }
 
 export function Best({ r }: { r: Report }) {
+  const { t, fr, date } = useReviewText();
   const { series, events } = useMemo(() => progression(r), [r]);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [step, setStep] = useState(reduced ? events.length : 0);
@@ -180,7 +194,7 @@ export function Best({ r }: { r: Report }) {
   return (
     <>
       <div className="yr-pb-title">
-        <h2>一秒的事</h2>
+        <h2>{t('一秒的事')}</h2>
         {(!done || !reduced) && (
           <button
             type="button"
@@ -192,7 +206,7 @@ export function Best({ r }: { r: Report }) {
               }
             }}
           >
-            {done ? '↻ 重播' : '查看年终成绩'}
+            {done ? t('↻ 重播') : t('查看年终成绩')}
           </button>
         )}
       </div>
@@ -209,29 +223,42 @@ export function Best({ r }: { r: Report }) {
         <p key={step}>
           {done ? (
             <>
-              快了一秒，跑进十九分。
+              {t('快了一秒，跑进十九分。')}
               <br />
-              差了一秒，进步五分钟。
+              {t('差了一秒，进步五分钟。')}
             </>
           ) : november ? (
             <>
-              11 月 14 日，本来是去测万米的。
+              {t('11 月 14 日，本来是去测万米的。')}
               <br />
-              5K 破二十，10K 破四十。
+              {t('5K 破二十，10K 破四十。')}
             </>
           ) : double ? (
-            <>同一趟节奏跑，刷新了两项 PB。</>
+            <>{t('同一趟节奏跑，刷新了两项 PB。')}</>
           ) : event && changed ? (
             <>
-              {date(event)} · 今年第{' '}
-              {
-                series[changed].filter((p) => p.step > 0 && p.step <= step)
-                  .length
-              }{' '}
-              次刷新 {changed} 纪录。
+              {fr ? (
+                <>
+                  {date(event)} · Record sur {changed}, amélioration n°{' '}
+                  {
+                    series[changed].filter((p) => p.step > 0 && p.step <= step)
+                      .length
+                  }
+                  .
+                </>
+              ) : (
+                <>
+                  {date(event)} · 今年第{' '}
+                  {
+                    series[changed].filter((p) => p.step > 0 && p.step <= step)
+                      .length
+                  }{' '}
+                  次刷新 {changed} 纪录。
+                </>
+              )}
             </>
           ) : (
-            '这一年，从去年的最好成绩出发。'
+            t('这一年，从去年的最好成绩出发。')
           )}
         </p>
       </div>

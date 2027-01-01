@@ -1,3 +1,4 @@
+import { useReviewText } from './language';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import polyline from '@mapbox/polyline';
 import { isSnackRide } from './SnackReceipt';
@@ -380,6 +381,7 @@ export function storyPins() {
 }
 
 export function Beijing({ r }: { r: Report }) {
+  const { t, fr, fmt } = useReviewText();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [view, setView] = useState<View>(reduced ? 'heat' : 'previous');
   const [auto, setAuto] = useState(!reduced);
@@ -477,14 +479,14 @@ export function Beijing({ r }: { r: Report }) {
   return (
     <>
       <div className="yr-city-title">
-        <h2>北京，常走的路</h2>
+        <h2>{t('北京，常走的路')}</h2>
         {!reduced && (
           <button type="button" onClick={() => change('previous', true)}>
-            ↻ 重播
+            {t('↻ 重播')}
           </button>
         )}
       </div>
-      <div className="yr-switch" role="group" aria-label="北京地图模式">
+      <div className="yr-switch" role="group" aria-label={t('北京地图模式')}>
         {modes.map(([mode, label]) => (
           <button
             type="button"
@@ -494,7 +496,7 @@ export function Beijing({ r }: { r: Report }) {
             }
             onClick={() => change(mode)}
           >
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -506,7 +508,7 @@ export function Beijing({ r }: { r: Report }) {
           ref={container}
           className="yr-paths"
           role="img"
-          aria-label="北京周边轨迹与运动网格"
+          aria-label={t('北京周边轨迹与运动网格')}
         />
         {progress && auto && (
           <span className="yr-replay-date">{progress.date}</span>
@@ -519,7 +521,7 @@ export function Beijing({ r }: { r: Report }) {
             return (
               <div
                 className="yr-city-pin"
-                key={s.title}
+                key={t(s.title)}
                 data-active={focus === s}
               >
                 <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -546,7 +548,7 @@ export function Beijing({ r }: { r: Report }) {
                   style={{ left: x + '%', top: y + '%' }}
                   onClick={() => choose(s)}
                 >
-                  {s.title}
+                  {t(s.title)}
                 </button>
               </div>
             );
@@ -554,36 +556,61 @@ export function Beijing({ r }: { r: Report }) {
       </div>
       <div className="yr-city-info" aria-live={auto ? 'off' : 'polite'}>
         {!layers ? (
-          '正在整理轨迹…'
+          t('正在整理轨迹…')
         ) : story && story !== stories[0] ? (
           <>
-            <strong>{story.title}</strong>
-            <p>{story.text}</p>
+            <strong>{t(story.title)}</strong>
+            <p>{t(story.text)}</p>
             <button type="button" onClick={() => setStory(undefined)}>
-              ← 回到全图
+              {t('← 回到全图')}
             </button>
           </>
         ) : view === 'heat' ? (
           <>
             <p>
-              今年有 <b>{days} 天</b>，我的轨迹经过沙河校区附近这一格。
+              {fr ? (
+                <>
+                  <b>{days} jours</b> de passage près du campus de Shahe.
+                </>
+              ) : (
+                <>
+                  今年有 <b>{days} 天</b>，我的轨迹经过沙河校区附近这一格。
+                </>
+              )}
             </p>
             <strong>
-              地图越画越大。
+              {t('地图越画越大。')}
               <br />
-              最亮的地方，还是学校。
+              {t('最亮的地方，还是学校。')}
             </strong>
-            <small>每格约 1 km² · 按运动天数着色，越亮越常去</small>
+            <small>{t('每格约 1 km² · 按运动天数着色，越亮越常去')}</small>
           </>
         ) : view === 'grid' && grid ? (
           <>
-            <strong>今年新点亮 {count.toLocaleString('en-US')} 格</strong>
+            {fr ? (
+              <>
+                <strong>{fmt(count)} nouvelles cases</strong>
+              </>
+            ) : (
+              <>
+                <strong>今年新点亮 {count.toLocaleString('en-US')} 格</strong>
+              </>
+            )}
             <p>
-              从 {grid.old.size} 格，到{' '}
-              {(grid.old.size + count).toLocaleString('en-US')} 格。
+              {fr ? (
+                <>
+                  De {fmt(grid.old.size)} à {fmt(grid.old.size + count)} cases.
+                </>
+              ) : (
+                <>
+                  从 {grid.old.size} 格，到{' '}
+                  {(grid.old.size + count).toLocaleString('en-US')} 格。
+                </>
+              )}
             </p>
             <small>
-              每格约 1 km² · <b>新足迹</b>&emsp;<em>重访</em>&emsp;往年足迹
+              {t('每格约 1 km²')} · <b>{t('新足迹')}</b>&emsp;
+              <em>{t('重访')}</em>&emsp;往年足迹
             </small>
           </>
         ) : (
@@ -596,26 +623,50 @@ export function Beijing({ r }: { r: Report }) {
                   aria-pressed={i ? view === 'tracks' : view === 'previous'}
                   onClick={() => change(i ? 'tracks' : 'previous')}
                 >
-                  {year} 年底
+                  {fr ? <>Fin {year}</> : <> {year} 年底</>}
                 </button>
               ))}
             </div>
             <p>
-              累计{' '}
-              <b>{layers.previous.count + (view === 'tracks' ? count : 0)}</b>{' '}
-              条轨迹。
+              {fr ? (
+                <>
+                  <b>
+                    {fmt(
+                      layers.previous.count + (view === 'tracks' ? count : 0)
+                    )}
+                  </b>{' '}
+                  tracés.{' '}
+                </>
+              ) : (
+                <>
+                  累计{' '}
+                  <b>
+                    {layers.previous.count + (view === 'tracks' ? count : 0)}
+                  </b>{' '}
+                  条轨迹。
+                </>
+              )}
+
               {view === 'tracks' && (
                 <>
-                  今年新增 <b>{count}</b> 条。
+                  {fr ? (
+                    <>
+                      <b>{count}</b> de plus cette année.
+                    </>
+                  ) : (
+                    <>
+                      今年新增 <b>{count}</b> 条。
+                    </>
+                  )}
                 </>
               )}
             </p>
-            <small>北京周边记录</small>
+            <small>{t('北京周边记录')}</small>
           </>
         )}
       </div>
       {markers && !story && (
-        <div className="yr-pin-hint">点选地图上的地名，重温那一天。</div>
+        <div className="yr-pin-hint">{t('点选地图上的地名，重温那一天。')}</div>
       )}
       <small className="yr-map-credit">
         <a href="https://openfreemap.org/">OpenFreeMap</a>{' '}

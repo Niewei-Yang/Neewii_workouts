@@ -1,16 +1,8 @@
+import { useReviewText } from './language';
 import { useState } from 'react';
 import polyline from '@mapbox/polyline';
 import type { Activity } from '@/utils/utils';
-import {
-  km,
-  hours,
-  time,
-  climb,
-  fmt,
-  date,
-  routeProjection,
-  type Report,
-} from './review';
+import { km, hours, time, climb, routeProjection, type Report } from './review';
 import './snack.css';
 
 // Matched payments in yuan. Friends covered the named rides without a payment.
@@ -72,6 +64,7 @@ function SnackRoutes({
   items: Activity[];
   selected?: Activity;
 }) {
+  const { t } = useReviewText();
   const tracks = (selected ? [selected] : items).map((item) => {
     const line = polyline.decode(item.summary_polyline || '');
     const stride = Math.max(1, Math.ceil(line.length / 900));
@@ -94,7 +87,7 @@ function SnackRoutes({
       className="yr-snack-map"
       viewBox={[160 - halfWidth, 0, halfWidth * 2, 240].join(' ')}
       role="img"
-      aria-label={selected?.name ?? '昌顺马记骑行轨迹'}
+      aria-label={selected ? t(selected.name) : t('昌顺马记骑行轨迹')}
     >
       {tracks.map(({ item, points }, i) => {
         const extra = !item.name.includes('肉夹馍');
@@ -129,7 +122,7 @@ function SnackRoutes({
           fill="white"
           fontSize="14"
         >
-          昌顺马记
+          {t('昌顺马记')}
         </text>
       </g>
     </svg>
@@ -137,6 +130,7 @@ function SnackRoutes({
 }
 
 export function SnackReceipt({ r }: { r: Report }) {
+  const { fixed, t, fr, date, fmt } = useReviewText();
   const paid = r.rides.filter((i) => visits[i.run_id]?.yuan != null);
   const all = r.rides.filter(isSnackRide);
   const [selected, pick] = useState<Activity>();
@@ -144,17 +138,19 @@ export function SnackReceipt({ r }: { r: Report }) {
   return (
     <div className="yr-snack">
       <div className="yr-snack-title">
-        <h2>吃个肉夹馍</h2>
+        <h2>{t('吃个肉夹馍')}</h2>
         <span>
-          配送费 0 元，
+          {t('配送费 0 元，')}
           <wbr />
-          就是自提有点远。
+          {t('就是自提有点远。')}
         </span>
       </div>
       <div className="yr-receipt">
         <div className="yr-slip-title">
-          <strong>昌顺马记</strong>
-          <span>{r.year} / 年度消费小票</span>
+          <strong>{t('昌顺马记')}</strong>
+          <span>
+            {r.year} / {fr ? 'Ticket annuel' : '年度消费小票'}
+          </span>
         </div>
         <div className="yr-slip-list">
           {all.map((item) => {
@@ -168,27 +164,47 @@ export function SnackReceipt({ r }: { r: Report }) {
                 onClick={() => pick(selected === item ? undefined : item)}
               >
                 <time>{date(item)}</time>
-                <span>{item.name}</span>
+                <span>{t(item.name)}</span>
                 <b className={amount == null ? 'yr-treat' : undefined}>
-                  {amount == null ? '朋友请客' : '¥' + amount.toFixed(2)}
+                  {amount == null ? t('朋友请客') : '¥' + fixed(amount, 2)}
                 </b>
               </button>
             );
           })}
         </div>
         <div className="yr-slip-total">
-          <span>实付合计 · {paid.length} 笔</span>
-          <b>¥{total.toFixed(2)}</b>
+          {fr ? (
+            <>
+              <span>Total · {paid.length} achats</span>
+            </>
+          ) : (
+            <>
+              <span>实付合计 · {paid.length} 笔</span>
+            </>
+          )}
+          <b>¥{fixed(total, 2)}</b>
         </div>
         <div className="yr-slip-data">
-          <span>骑行 {all.length} 趟</span>
+          {fr ? (
+            <>
+              <span>{all.length} sorties</span>
+            </>
+          ) : (
+            <>
+              <span>骑行 {all.length} 趟</span>
+            </>
+          )}
           <span>
-            {km(all).toFixed(2)} km · {time(Math.round(hours(all) * 3600))} · ↑
+            {fixed(km(all), 2)} km · {time(Math.round(hours(all) * 3600))} · ↑
             {fmt(climb(all))} m
           </span>
         </div>
         <div className="yr-slip-end">
-          配送费 ¥0.00&emsp; /&emsp; 配送方式&emsp;自提
+          {fr ? (
+            <>Livraison 0 ¥ · Retrait sur place</>
+          ) : (
+            <> 配送费 ¥0.00&emsp; /&emsp; 配送方式&emsp;自提</>
+          )}
         </div>
       </div>
       <div className="yr-snack-panel">
@@ -197,27 +213,44 @@ export function SnackReceipt({ r }: { r: Report }) {
           {selected ? (
             <div key={selected.run_id}>
               <strong>
-                {date(selected)} · {selected.name}
+                {date(selected)} · {t(selected.name)}
               </strong>
               <div>
-                {(selected.distance / 1000).toFixed(2)} km ·{' '}
+                {fixed(selected.distance / 1000, 2)} km ·{' '}
                 {selected.moving_time.split('.')[0]} · ↑
                 {fmt(selected.elevation_gain || 0)} m
               </div>
-              <p>{visits[selected.run_id]?.memory}</p>
+              <p>{t(visits[selected.run_id]?.memory ?? '')}</p>
             </div>
           ) : (
             <div className="yr-snack-intro">
               <p>
-                有 {r.snacks.length} 趟，我写了「肉夹馍」。
+                {fr ? (
+                  <>{r.snacks.length} sorties mentionnent un roujiamo.</>
+                ) : (
+                  <> 有 {r.snacks.length} 趟，我写了「肉夹馍」。</>
+                )}
                 <br />
-                还有 {all.length - r.snacks.length} 趟，我没写。
+                {fr ? (
+                  <>Pour les {all.length - r.snacks.length} autres, rien.</>
+                ) : (
+                  <> 还有 {all.length - r.snacks.length} 趟，我没写。</>
+                )}
               </p>
-              <strong>但微信支付记得。</strong>
+              <strong>{t('但微信支付记得。')}</strong>
               <div>
-                自付 {paid.length} 次 · 朋友请客 {all.length - paid.length} 次
+                {fr ? (
+                  <>
+                    {paid.length} payés · {all.length - paid.length} offerts
+                  </>
+                ) : (
+                  <>
+                    自付 {paid.length} 次 · 朋友请客 {all.length - paid.length}{' '}
+                    次
+                  </>
+                )}
               </div>
-              <div>点选记录，查看当天的路线。</div>
+              <div>{t('点选记录，查看当天的路线。')}</div>
             </div>
           )}
         </div>

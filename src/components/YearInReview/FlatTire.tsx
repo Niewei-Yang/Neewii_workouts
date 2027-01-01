@@ -1,9 +1,10 @@
+import { useReviewText } from './language';
 import { useEffect, useMemo, useState } from 'react';
 import polyline from '@mapbox/polyline';
 import type { Activity } from '@/utils/utils';
 import { useActivityTimeline } from '../Dashboard/hooks/useActivityTimeline';
 import type { PaceRun } from '../Dashboard/utils/paceTimeline';
-import { fmt, routeProjection, type Report } from './review';
+import { routeProjection, type Report } from './review';
 import { snackTotal } from './SnackReceipt';
 import './flatTire.css';
 
@@ -21,7 +22,6 @@ export const expenses = [
 const cost = expenses.reduce((sum, row) => sum + row.cents, 0) / 100;
 const blue = '#74b3ff',
   amber = '#ffad56';
-const kmLabel = (i: Activity) => (i.distance / 1000).toFixed(2) + ' km';
 
 function buildReplay(ride: Activity, back: Activity, data: PaceRun | null) {
   const fixes = (data?.route_points ?? []).flatMap(([t, lon, lat]) =>
@@ -107,6 +107,7 @@ function ReplayMap({
   ride: Activity;
   back: Activity;
 }) {
+  const { fixed, t, fr, fmt } = useReviewText();
   const { line, home, frames, profile } = route;
   const frame = frames[stage === 0 ? Math.round(300 * fraction) : 300];
   const last =
@@ -119,7 +120,7 @@ function ReplayMap({
         className="yr-trip-map"
         viewBox="0 0 320 240"
         role="img"
-        aria-label="蓝色骑行轨迹，橙色虚线为货拉拉回程"
+        aria-label={t('蓝色骑行轨迹，橙色虚线为货拉拉回程')}
       >
         <polyline points={line.join(' ')} stroke="#ffffff24" />
         <polyline
@@ -138,14 +139,14 @@ function ReplayMap({
         <g transform={'translate(' + line[0] + ')'}>
           <circle r="4" stroke={blue} />
           <text x="-9" y="-9" textAnchor="end">
-            起点 / 比赛终点
+            {t('起点 / 比赛终点')}
           </text>
         </g>
         {stage > 0 && (
           <g transform={'translate(' + end + ')'}>
             <circle r="5" stroke={amber} />
             <text x="10" y="4">
-              妙峰山 · 爆胎
+              {t('妙峰山 · 爆胎')}
             </text>
           </g>
         )}
@@ -162,20 +163,26 @@ function ReplayMap({
         )}
       </svg>
       <div className="yr-trip-key">
-        <span>骑行 {kmLabel(ride)}</span>
-        <span>货拉拉 {kmLabel(back)}</span>
+        <span>
+          {t('骑行')} {fixed(ride.distance / 1000, 2) + ' km'}
+        </span>
+        <span>
+          {fr ? 'Lalamove' : '货拉拉'} {fixed(back.distance / 1000, 2) + ' km'}
+        </span>
       </div>
       {profile && (
         <div className="yr-trip-height">
           <div>
-            骑行海拔 <b>{fmt(frame.height ?? 0)} m</b>{' '}
-            <span>累计爬升 {fmt(ride.elevation_gain || 0)} m</span>
+            {fr ? 'Altitude' : '骑行海拔'} <b>{fmt(frame.height ?? 0)} m</b>{' '}
+            <span>
+              {fr ? 'D+' : t('累计爬升')} {fmt(ride.elevation_gain || 0)} m
+            </span>
           </div>
           <svg
             viewBox="0 0 320 58"
             preserveAspectRatio="none"
             role="img"
-            aria-label="骑行海拔随时间变化"
+            aria-label={t('骑行海拔随时间变化')}
           >
             <defs>
               <clipPath id="yr-trip-clip">
@@ -220,6 +227,7 @@ export function FlatTire({
   back: Activity;
   r: Report;
 }) {
+  const { fixed, t, fr } = useReviewText();
   const { data, error } = useActivityTimeline(ride.run_id);
   const route = useMemo(
     () => buildReplay(ride, back, data),
@@ -272,12 +280,16 @@ export function FlatTire({
   return (
     <div className="yr-trip">
       <div className="yr-trip-header">
-        <h2>爆胎那天</h2>
+        <h2>{t('爆胎那天')}</h2>
         <button type="button" onClick={() => go(0, true)} hidden={reduced}>
-          ↻ 重播
+          {t('↻ 重播')}
         </button>
       </div>
-      <div className="yr-trip-steps" role="group" aria-label="回看爆胎那天">
+      <div
+        className="yr-trip-steps"
+        role="group"
+        aria-label={t('回看爆胎那天')}
+      >
         {stages.map(([at, label], i) => (
           <button
             type="button"
@@ -286,7 +298,7 @@ export function FlatTire({
             onClick={() => go(i)}
           >
             <time>{at}</time>
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
@@ -301,60 +313,91 @@ export function FlatTire({
         <div key={stage + '-' + iteration}>
           {stage === 0 && (
             <>
-              <small>04.18 / 耀骑 TEAM100</small>
-              <h3>早上七点五十五，出发。</h3>
+              <small>{t('04.18 / 耀骑 TEAM100')}</small>
+              <h3>{t('早上七点五十五，出发。')}</h3>
               <p>
-                从比赛起点出发，翻过东方红，
+                {t('从比赛起点出发，翻过东方红，')}
                 <br />
-                一路往妙峰山骑。
+                {t('一路往妙峰山骑。')}
               </p>
             </>
           )}
           {stage === 1 && (
             <>
-              <small>11:17 / 骑行记录结束</small>
-              <h3>坡快爬完了，胎爆了。</h3>
+              <small>{t('11:17 / 骑行记录结束')}</small>
+              <h3>{t('坡快爬完了，胎爆了。')}</h3>
               <p>
-                我在山上等了一个多小时的货拉拉。
+                {t('我在山上等了一个多小时的货拉拉。')}
                 <br />
-                看着其他参赛选手，一个个从身边骑过去。
+                {t('看着其他参赛选手，一个个从身边骑过去。')}
               </p>
               <PassingRiders />
             </>
           )}
           {stage === 2 && (
             <>
-              <small>12:31 / 货拉拉回程</small>
-              <h3>下坡，坐车了。</h3>
+              <small>{t('12:31 / 货拉拉回程')}</small>
+              <h3>{t('下坡，坐车了。')}</h3>
               <p>
-                我和自行车一起，坐货拉拉回了比赛终点。
-                <br />这 {kmLabel(back)}，一脚也没踩。
+                {t('我和自行车一起，坐货拉拉回了比赛终点。')}
+                {fr ? (
+                  <>
+                    <br />
+                    {fixed(back.distance / 1000, 2) + ' km'} sans un coup de
+                    pédale.
+                  </>
+                ) : (
+                  <>
+                    <br />这 {fixed(back.distance / 1000, 2) + ' km'}
+                    ，一脚也没踩。
+                  </>
+                )}
               </p>
             </>
           )}
           {stage === 3 && (
             <>
-              <p>回到终点，在旁边的车店买了条 TPU 内胎换上。</p>
+              <p>{t('回到终点，在旁边的车店买了条 TPU 内胎换上。')}</p>
               <div className="yr-trip-bill">
-                <strong>04.18&emsp;爆胎消费清单</strong>
+                {fr ? (
+                  <>
+                    <strong>18/04 · La facture</strong>
+                  </>
+                ) : (
+                  <>
+                    <strong>04.18&emsp;爆胎消费清单</strong>
+                  </>
+                )}
                 {expenses.map((e) => (
                   <div key={e.clock}>
                     <time>{e.clock}</time>
-                    <span>{e.name}</span>
-                    <b>¥{(e.cents / 100).toFixed(2)}</b>
+                    <span>{t(e.name)}</span>
+                    <b>¥{fixed(e.cents / 100, 2)}</b>
                   </div>
                 ))}
                 <div>
-                  <span>实付合计</span>
-                  <b>¥{cost.toFixed(2)}</b>
+                  <span>{t('实付合计')}</span>
+                  <b>¥{fixed(cost, 2)}</b>
                 </div>
               </div>
               <p>
-                全年肉夹馍实付 {food} 元。
+                {fr ? (
+                  <>Mes roujiamos de l’année, {food} ¥.</>
+                ) : (
+                  <> 全年肉夹馍实付 {food} 元。</>
+                )}
                 <br />
-                这次爆胎，还贵了 <b>{(cost - food).toFixed(2)} 元</b>。
+                {fr ? (
+                  <>
+                    La crevaison coûte <b>{fixed(cost - food, 2)} ¥</b> de plus.
+                  </>
+                ) : (
+                  <>
+                    这次爆胎，还贵了 <b>{fixed(cost - food, 2)} 元</b>。
+                  </>
+                )}
               </p>
-              <h3>三天后，周二。老北见。</h3>
+              <h3>{t('三天后，周二。老北见。')}</h3>
             </>
           )}
         </div>
