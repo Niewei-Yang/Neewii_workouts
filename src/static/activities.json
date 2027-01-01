@@ -29871,12 +29871,12 @@
 "average_heartrate": 81.6,
 "average_speed": 1.072,
 "elevation_gain": 0.0,
+"source": "strava",
 "temperature_min": -11.0,
 "temperature_max": -11.0,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 25
 },
 {
@@ -29892,12 +29892,12 @@
 "average_heartrate": 106.9,
 "average_speed": 0.754,
 "elevation_gain": 528.1,
+"source": "strava",
 "temperature_min": -10.2,
 "temperature_max": -7.2,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 25
 },
 {
@@ -29913,12 +29913,12 @@
 "average_heartrate": 90.1,
 "average_speed": 1.231,
 "elevation_gain": 0.0,
+"source": "strava",
 "temperature_min": -3.0,
 "temperature_max": -3.0,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
-"source": "strava",
 "streak": 25
 }
 ]
