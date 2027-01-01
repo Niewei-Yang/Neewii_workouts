@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
@@ -34,7 +35,7 @@ export function RunningScatter({
   onSelectActivity,
 }: RunningScatterProps) {
   const { locale } = useLocale();
-  const zh = locale === 'zh';
+
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const fullscreenButton = useRef<HTMLButtonElement>(null);
@@ -92,13 +93,34 @@ export function RunningScatter({
     (p) => p.activity.run_id === (activeId ?? selectedActivity?.run_id)
   );
   const axes = [
-    { label: zh ? '平均配速 /km' : 'Avg pace /km', format: formatScatterPace },
     {
-      label: zh ? '距离 km' : 'Distance km',
-      format: (value: number) => value.toFixed(1),
+      label: localize(
+        locale,
+        '平均配速 /km',
+        'Avg pace /km',
+        'Allure moy. /km',
+        '平均ペース /km'
+      ),
+      format: formatScatterPace,
     },
     {
-      label: zh ? '平均心率 bpm' : 'Avg HR bpm',
+      label: localize(
+        locale,
+        '距离 km',
+        'Distance km',
+        'Distance km',
+        '距離 km'
+      ),
+      format: (value: number) => decimal(locale, value),
+    },
+    {
+      label: localize(
+        locale,
+        '平均心率 bpm',
+        'Avg HR bpm',
+        'FC moy. bpm',
+        '平均心拍数 bpm'
+      ),
       format: (value: number) => String(Math.round(value)),
     },
   ];
@@ -117,32 +139,55 @@ export function RunningScatter({
     >
       <div className="flex items-center justify-between gap-2 px-5 pt-5">
         <h2 id={titleId} className="text-lg font-bold">
-          {zh ? '跑步三维分析' : 'Running in 3D'}
+          {localize(
+            locale,
+            '跑步三维分析',
+            'Running in 3D',
+            'Course en 3D',
+            'ランニングの3D分析'
+          )}
         </h2>
         <div className="flex items-center gap-3">
           <span className="text-xs text-[var(--color-muted)]">
-            {data.points.length} {zh ? '次跑步' : 'runs'}
+            {data.points.length}{' '}
+            {localize(locale, '次跑步', 'runs', 'courses', '回')}
           </span>
           <button
             ref={fullscreenButton}
             type="button"
             aria-label={
               fullscreen
-                ? zh
-                  ? '退出全屏'
-                  : 'Exit full screen'
-                : zh
-                  ? '全屏查看'
-                  : 'View full screen'
+                ? localize(
+                    locale,
+                    '退出全屏',
+                    'Exit full screen',
+                    'Quitter le plein écran',
+                    '全画面を終了'
+                  )
+                : localize(
+                    locale,
+                    '全屏查看',
+                    'View full screen',
+                    'Plein écran',
+                    '全画面'
+                  )
             }
             title={
               fullscreen
-                ? zh
-                  ? '退出全屏'
-                  : 'Exit full screen'
-                : zh
-                  ? '全屏查看'
-                  : 'View full screen'
+                ? localize(
+                    locale,
+                    '退出全屏',
+                    'Exit full screen',
+                    'Quitter le plein écran',
+                    '全画面を終了'
+                  )
+                : localize(
+                    locale,
+                    '全屏查看',
+                    'View full screen',
+                    'Plein écran',
+                    '全画面'
+                  )
             }
             className="rounded border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]"
             onClick={() => setFullscreen((current) => !current)}
@@ -173,11 +218,13 @@ export function RunningScatter({
           <div
             className="mx-5 mt-4"
             role="img"
-            aria-label={
-              zh
-                ? '跑步次数颜色图例，按记录顺序从较早到最近'
-                : 'Run sequence colour scale, earlier to latest'
-            }
+            aria-label={localize(
+              locale,
+              '跑步次数颜色图例，按记录顺序从较早到最近',
+              'Run sequence colour scale, earlier to latest',
+              'Couleur des séances, de la plus ancienne à la plus récente',
+              '古い順から新しい順のランニング記録の色'
+            )}
           >
             <div
               className="h-2 rounded-full"
@@ -189,19 +236,25 @@ export function RunningScatter({
               }}
             />
             <div className="mt-1 flex justify-between text-[10px] text-[var(--color-muted)]">
-              <span>{zh ? '较早' : 'Earlier'}</span>
-              <span>{zh ? '最近' : 'Latest'}</span>
+              <span>
+                {localize(locale, '较早', 'Earlier', 'Ancien', '以前')}
+              </span>
+              <span>
+                {localize(locale, '最近', 'Latest', 'Récent', '最近')}
+              </span>
             </div>
           </div>
           <svg
             viewBox="0 0 480 400"
             className="running-scatter block w-full cursor-grab select-none active:cursor-grabbing"
             role="group"
-            aria-label={
-              zh
-                ? '可旋转的跑步三维散点图'
-                : 'Rotatable 3D running scatter plot'
-            }
+            aria-label={localize(
+              locale,
+              '可旋转的跑步三维散点图',
+              'Rotatable 3D running scatter plot',
+              'Nuage de points 3D rotatif',
+              '回転可能な3D散布図'
+            )}
             tabIndex={0}
             onKeyDown={(event) => {
               const movement = {
@@ -359,7 +412,7 @@ export function RunningScatter({
               const highlighted =
                 point.activity.run_id ===
                 (activeId ?? selectedActivity?.run_id);
-              const description = `${point.activity.name} · ${point.activity.start_date_local.slice(0, 10)} · ${formatScatterPace(point.pace)} /km · ${Math.round(point.heartRate)} bpm · ${point.distance.toFixed(2)} km`;
+              const description = `${point.activity.name} · ${point.activity.start_date_local.slice(0, 10)} · ${formatScatterPace(point.pace)} /km · ${Math.round(point.heartRate)} bpm · ${decimal(locale, point.distance, 2)} km`;
               return (
                 <circle
                   key={point.activity.run_id}
@@ -391,7 +444,13 @@ export function RunningScatter({
               className="text-xs text-[var(--color-muted)] hover:text-[var(--color-text)]"
               onClick={() => setRotation(INITIAL_ROTATION)}
             >
-              {zh ? '重置视角' : 'Reset view'}
+              {localize(
+                locale,
+                '重置视角',
+                'Reset view',
+                'Réinitialiser la vue',
+                '視点をリセット'
+              )}
             </button>
           </div>
           <div className="mx-5 mt-3 min-h-20 rounded-lg bg-[var(--color-bg)] p-3 text-xs">
@@ -404,7 +463,7 @@ export function RunningScatter({
                 <p className="mt-1 font-mono">
                   {formatScatterPace(active.pace)} /km ·{' '}
                   {Math.round(active.heartRate)} bpm ·{' '}
-                  {active.distance.toFixed(2)} km
+                  {decimal(locale, active.distance, 2)} km
                 </p>
                 {onSelectActivity && (
                   <button
@@ -415,24 +474,39 @@ export function RunningScatter({
                       onSelectActivity(active.activity);
                     }}
                   >
-                    {zh ? '查看活动路线' : 'View activity route'} ↗
+                    {localize(
+                      locale,
+                      '查看活动路线',
+                      'View activity route',
+                      'Voir le parcours',
+                      'ルートを表示'
+                    )}{' '}
+                    ↗
                   </button>
                 )}
               </>
             ) : (
               <p className="text-[var(--color-muted)]">
-                {zh
-                  ? '悬停、点按或用 Tab 聚焦数据点，查看日期和运动数据。'
-                  : 'Hover, tap or Tab to a dot to see its date and metrics.'}
+                {localize(
+                  locale,
+                  '悬停、点按或用 Tab 聚焦数据点，查看日期和运动数据。',
+                  'Hover, tap or Tab to a dot to see its date and metrics.',
+                  'Survolez, touchez ou sélectionnez un point avec Tab pour afficher la date et les données.',
+                  '点にカーソルを合わせるか、タップまたはTabキーで詳細を表示。'
+                )}
               </p>
             )}
           </div>
         </>
       ) : (
         <p className="px-5 py-8 text-sm text-[var(--color-muted)]">
-          {zh
-            ? '当前筛选下暂无配速、心率和距离完整的跑步数据。'
-            : 'No runs with pace, heart rate and distance in this selection.'}
+          {localize(
+            locale,
+            '当前筛选下暂无配速、心率和距离完整的跑步数据。',
+            'No runs with pace, heart rate and distance in this selection.',
+            'Aucune course avec allure, fréquence cardiaque et distance pour ces critères.',
+            'ペース・心拍数・距離が揃った記録はありません。'
+          )}
         </p>
       )}
     </section>

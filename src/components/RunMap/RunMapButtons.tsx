@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import useActivities from '@/hooks/useActivities';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import styles from './style.module.css';
@@ -16,10 +17,16 @@ const RunMapButtons = ({
     <div
       className={styles.buttons}
       role="group"
-      aria-label={locale === 'zh' ? '累计轨迹' : 'Cumulative routes'}
+      aria-label={localize(
+        locale,
+        '累计轨迹',
+        'Cumulative routes',
+        'Parcours cumulés',
+        '累積ルート'
+      )}
     >
       <span className={styles.cutoff}>
-        {locale === 'zh' ? '截至' : 'Through'}
+        {localize(locale, '截至', 'Through', 'Jusqu’en', '累積')}
       </span>
       {years.map((year) => (
         <button

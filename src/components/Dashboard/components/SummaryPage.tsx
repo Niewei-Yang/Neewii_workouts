@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { useMemo, useState } from 'react';
 import {
   Bar,
@@ -34,24 +35,24 @@ const control =
   'rounded-lg border border-[var(--color-border)] bg-[var(--color-card)] px-3 py-2 text-sm text-[var(--color-text)]';
 const panel =
   'rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-5 sm:p-6';
-const number = (value: number) =>
-  value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 function SummaryCard({
   activities,
   period,
   label,
-  zh,
+  locale,
   showSportDistances,
   onSelectActivity,
 }: {
   activities: Activity[];
   period: SummaryPeriod;
   label: string;
-  zh: boolean;
+  locale: import('../i18n').Locale;
   showSportDistances: boolean;
   onSelectActivity: (a: Activity) => void;
 }) {
+  const number = (value: number) =>
+    value.toLocaleString(locale, { maximumFractionDigits: 2 });
   const stats = summarize(activities);
   const runningOnly = activities.every((a) => isRunning(a.type));
   const speedLabel = (speed: number) =>
@@ -70,77 +71,128 @@ function SummaryCard({
       );
   }
   const sports = orderActivityTypes([...sportDistances.keys()]);
-  const sportLabel = (type: string) =>
-    activityTypeLabel(type, zh ? 'zh' : 'en');
+  const sportLabel = (type: string) => activityTypeLabel(type, locale);
   const sportColor = (type: string) => colorForRun({ type });
   const metrics = [
-    [zh ? '活动次数' : 'Activities', String(stats.count)],
     [
-      zh ? '运动时间' : 'Moving time',
+      localize(locale, '活动次数', 'Activities', 'Activités', '活動回数'),
+      String(stats.count),
+    ],
+    [
+      localize(
+        locale,
+        '运动时间',
+        'Moving time',
+        'Temps en mouvement',
+        '運動時間'
+      ),
       `${Math.floor(stats.seconds / 3600)}h ${Math.floor((stats.seconds % 3600) / 60)}m`,
     ],
     [
       runningOnly
-        ? zh
-          ? '平均配速'
-          : 'Average pace'
-        : zh
-          ? '平均速度'
-          : 'Average speed',
+        ? localize(
+            locale,
+            '平均配速',
+            'Average pace',
+            'Allure moyenne',
+            '平均ペース'
+          )
+        : localize(
+            locale,
+            '平均速度',
+            'Average speed',
+            'Vitesse moyenne',
+            '平均速度'
+          ),
       speedLabel(stats.speed),
     ],
     [
-      zh ? '平均心率' : 'Average heart rate',
+      localize(
+        locale,
+        '平均心率',
+        'Average heart rate',
+        'FC moyenne',
+        '平均心拍数'
+      ),
       stats.heartRate ? `${Math.round(stats.heartRate)} bpm` : '—',
     ],
     [
-      zh ? '最远距离' : 'Longest activity',
+      localize(
+        locale,
+        '最远距离',
+        'Longest activity',
+        'Distance maximale',
+        '最長距離'
+      ),
       `${number(stats.maxDistance / 1000)} km`,
     ],
     [
       runningOnly
-        ? zh
-          ? '最快配速'
-          : 'Fastest pace'
-        : zh
-          ? '最快速度'
-          : 'Fastest speed',
+        ? localize(
+            locale,
+            '最快配速',
+            'Fastest pace',
+            'Meilleure allure',
+            '最速ペース'
+          )
+        : localize(
+            locale,
+            '最快速度',
+            'Fastest speed',
+            'Vitesse maximale',
+            '最高速度'
+          ),
       speedLabel(stats.maxSpeed),
     ],
     [
-      zh ? '平均距离' : 'Average distance',
+      localize(
+        locale,
+        '平均距离',
+        'Average distance',
+        'Distance moyenne',
+        '平均距離'
+      ),
       `${number(stats.distance / stats.count / 1000)} km`,
     ],
-    [zh ? '累计爬升' : 'Elevation gain', `${number(stats.elevation)} m`],
+    [
+      localize(
+        locale,
+        '累计爬升',
+        'Elevation gain',
+        'Dénivelé positif',
+        '累積標高'
+      ),
+      `${number(stats.elevation)} m`,
+    ],
   ];
   const chartUnit =
     period === 'life'
-      ? zh
-        ? '年'
-        : 'Year'
+      ? localize(locale, '年', 'Year', 'Année', '年')
       : period === 'year'
-        ? zh
-          ? '月'
-          : 'Month'
+        ? localize(locale, '月', 'Month', 'Mois', '月')
         : period === 'week'
-          ? zh
-            ? '周一至周日'
-            : 'Mon–Sun'
+          ? localize(
+              locale,
+              '周一至周日',
+              'Mon–Sun',
+              'Du lundi au dimanche',
+              '月曜〜日曜'
+            )
           : period === 'day'
-            ? zh
-              ? '开始时间'
-              : 'Start time'
-            : zh
-              ? '日'
-              : 'Day';
+            ? localize(locale, '开始时间', 'Start time', 'Début', '開始時刻')
+            : localize(locale, '日', 'Day', 'Jour', '日');
   return (
     <article className={panel}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h2 className="text-lg font-semibold">
           {label === 'Life'
-            ? zh
-              ? '全部历程 · Life'
-              : 'All time · Life'
+            ? localize(
+                locale,
+                '全部历程 · Life',
+                'All time · Life',
+                'Tout le parcours',
+                '全期間'
+              )
             : label}
         </h2>
         <p className="text-2xl font-semibold tabular-nums text-[var(--color-accent)]">
@@ -224,7 +276,8 @@ function SummaryCard({
                           </p>
                         ))}
                       <p className="mt-2 border-t border-[var(--color-border)] pt-2 font-medium">
-                        {zh ? '合计' : 'Total'}: {number(point.km)} km
+                        {localize(locale, '合计', 'Total', 'Total', '合計')}:{' '}
+                        {number(point.km)} km
                       </p>
                     </div>
                   );
@@ -303,7 +356,7 @@ export function SummaryPage({
     () => inputActivities.filter((a) => !isActivityExcludedFromTotals(a.type)),
     [inputActivities]
   );
-  const zh = locale === 'zh';
+
   const [period, setPeriod] = useState<SummaryPeriod>('month');
   const [sport, setSport] = useState('all');
   const [year, setYear] = useState('all');
@@ -332,11 +385,11 @@ export function SummaryPage({
     [activities, sport, year, period]
   );
   const periods: [SummaryPeriod, string][] = [
-    ['year', zh ? '年' : 'Year'],
-    ['month', zh ? '月' : 'Month'],
-    ['week', zh ? '周' : 'Week'],
-    ['day', zh ? '日' : 'Day'],
-    ['life', 'Life'],
+    ['year', localize(locale, '年', 'Year', 'Année', '年')],
+    ['month', localize(locale, '月', 'Month', 'Mois', '月')],
+    ['week', localize(locale, '周', 'Week', 'Semaine', '週')],
+    ['day', localize(locale, '日', 'Day', 'Jour', '日')],
+    ['life', localize(locale, 'Life', 'Life', 'Tout', '全期間')],
   ];
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6">
@@ -344,16 +397,26 @@ export function SummaryPage({
         <div>
           <h1 className="text-2xl font-semibold">{t('summary')}</h1>
           <p className="mt-2 text-sm text-[var(--color-muted)]">
-            {zh
-              ? '按时间回看每一段运动历程。'
-              : 'Your activity history, one period at a time.'}
+            {localize(
+              locale,
+              '按时间回看每一段运动历程。',
+              'Your activity history, one period at a time.',
+              'Retrouvez vos activités par période.',
+              '期間ごとに活動を振り返る。'
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
           <label className="text-xs text-[var(--color-muted)]">
-            {zh ? '运动类型' : 'Sport'}
+            {localize(locale, '运动类型', 'Sport', 'Sport', '種目')}
             <select
-              aria-label={zh ? '运动类型' : 'Sport'}
+              aria-label={localize(
+                locale,
+                '运动类型',
+                'Sport',
+                'Sport',
+                '種目'
+              )}
               className={`${control} ml-2`}
               value={sport}
               onChange={(e) => {
@@ -361,7 +424,15 @@ export function SummaryPage({
                 setLimit(12);
               }}
             >
-              <option value="all">{zh ? '全部运动' : 'All sports'}</option>
+              <option value="all">
+                {localize(
+                  locale,
+                  '全部运动',
+                  'All sports',
+                  'Tous les sports',
+                  'すべての種目'
+                )}
+              </option>
               {sports.map((s) => (
                 <option key={s} value={s}>
                   {activityTypeLabel(s, locale)}
@@ -370,9 +441,15 @@ export function SummaryPage({
             </select>
           </label>
           <label className="text-xs text-[var(--color-muted)]">
-            {zh ? '年份' : 'Year'}
+            {localize(locale, '年份', 'Year', 'Année', '年')}
             <select
-              aria-label={zh ? '汇总年份' : 'Summary year'}
+              aria-label={localize(
+                locale,
+                '汇总年份',
+                'Summary year',
+                'Année du bilan',
+                '集計年'
+              )}
               className={`${control} ml-2`}
               value={year}
               onChange={(e) => {
@@ -380,7 +457,15 @@ export function SummaryPage({
                 setLimit(12);
               }}
             >
-              <option value="all">{zh ? '全部年份' : 'All years'}</option>
+              <option value="all">
+                {localize(
+                  locale,
+                  '全部年份',
+                  'All years',
+                  'Toutes les années',
+                  'すべての年'
+                )}
+              </option>
               {years.map((y) => (
                 <option key={y}>{y}</option>
               ))}
@@ -391,7 +476,13 @@ export function SummaryPage({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
-          aria-label={zh ? '汇总周期' : 'Summary period'}
+          aria-label={localize(
+            locale,
+            '汇总周期',
+            'Summary period',
+            'Période',
+            '集計期間'
+          )}
           className="flex gap-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-1"
         >
           {periods.map(([value, label]) => (
@@ -409,7 +500,8 @@ export function SummaryPage({
           ))}
         </div>
         <span className="text-sm text-[var(--color-muted)]">
-          {groups.length} {zh ? '个周期' : 'periods'}
+          {groups.length}{' '}
+          {localize(locale, '个周期', 'periods', 'périodes', '期間')}
         </span>
       </div>
       {!groups.length ? (
@@ -417,9 +509,13 @@ export function SummaryPage({
           role="status"
           className={`${panel} py-16 text-center text-[var(--color-muted)]`}
         >
-          {zh
-            ? '这个筛选条件下暂无活动。'
-            : 'No activities match these filters.'}
+          {localize(
+            locale,
+            '这个筛选条件下暂无活动。',
+            'No activities match these filters.',
+            'Aucune activité pour ces critères.',
+            '該当する活動はありません。'
+          )}
         </p>
       ) : (
         <div
@@ -431,7 +527,7 @@ export function SummaryPage({
               label={key}
               activities={items}
               period={period}
-              zh={zh}
+              locale={locale}
               showSportDistances={sport === 'all'}
               onSelectActivity={onSelectActivity}
             />
@@ -441,7 +537,14 @@ export function SummaryPage({
       {groups.length > limit && (
         <div className="mt-6 text-center">
           <button className={control} onClick={() => setLimit((n) => n + 12)}>
-            {zh ? '加载更多' : 'Load more'} ({limit}/{groups.length})
+            {localize(
+              locale,
+              '加载更多',
+              'Load more',
+              'Afficher plus',
+              'さらに表示'
+            )}{' '}
+            ({limit}/{groups.length})
           </button>
         </div>
       )}

@@ -1,11 +1,15 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { MouseEvent } from 'react';
+import { useLocale } from '../Dashboard/hooks/useLocale';
+import { localize } from '../Dashboard/i18n';
 import styles from './style.module.css';
 
 const HomeViewSwitch = () => {
   const { pathname, search, hash } = useLocation();
   const navigate = useNavigate();
   const dashboard = pathname.startsWith('/dashboard');
+  const { locale } = useLocale();
+  const language = dashboard ? locale : 'zh';
   const summary = pathname.endsWith('/summary') || pathname === '/summary';
   const classicPath = summary ? '/classic/summary' : '/classic';
   const dashboardPath = summary ? '/dashboard/summary' : '/dashboard';
@@ -28,20 +32,30 @@ const HomeViewSwitch = () => {
   };
 
   return (
-    <div className={styles.switch} role="group" aria-label="主页版本">
+    <div
+      className={styles.switch}
+      role="group"
+      aria-label={localize(
+        language,
+        '主页版本',
+        'Home view',
+        'Affichage',
+        'ホーム表示'
+      )}
+    >
       <Link
         to={{ pathname: classicPath, search, hash }}
         onClick={(event) => switchView(event, classicPath)}
         aria-current={dashboard ? undefined : 'page'}
       >
-        经典版
+        {localize(language, '经典版', 'Classic', 'Classique', '旧版')}
       </Link>
       <Link
         to={{ pathname: dashboardPath, search, hash }}
         onClick={(event) => switchView(event, dashboardPath)}
         aria-current={dashboard ? 'page' : undefined}
       >
-        新版
+        {localize(language, '新版', 'New', 'Moderne', '新版')}
       </Link>
     </div>
   );

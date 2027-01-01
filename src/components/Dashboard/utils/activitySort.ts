@@ -52,7 +52,7 @@ export function compareActivities(
   b: Activity,
   key: ActivitySortKey,
   direction: SortDirection,
-  locale: string
+  locale: import('../i18n').Locale
 ): number {
   // Match the legacy table: transport stays after exercise for metric sorts.
   if (key !== 'date' && key !== 'name') {
@@ -61,13 +61,9 @@ export function compareActivities(
     if (aTransport !== bTransport) return aTransport ? 1 : -1;
   }
   const aValue =
-    key === 'type'
-      ? activityTypeLabel(a.type, locale === 'zh' ? 'zh' : 'en')
-      : sortValue(a, key);
+    key === 'type' ? activityTypeLabel(a.type, locale) : sortValue(a, key);
   const bValue =
-    key === 'type'
-      ? activityTypeLabel(b.type, locale === 'zh' ? 'zh' : 'en')
-      : sortValue(b, key);
+    key === 'type' ? activityTypeLabel(b.type, locale) : sortValue(b, key);
   // Keep records without a displayed value last in either direction.
   if (aValue == null && bValue == null) return 0;
   if (aValue == null) return 1;

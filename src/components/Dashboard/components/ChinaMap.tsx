@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { useNearViewport } from '@/hooks/useNearViewport';
 import { memo, useEffect, useMemo, useState } from 'react';
 import type { Activity, SportFilter } from '../types';
@@ -115,13 +116,25 @@ export const ChinaMap = memo(function ChinaMap({
     <div
       ref={container}
       role="region"
-      aria-label={locale === 'zh' ? '足迹地图' : 'Footprint map'}
+      aria-label={localize(
+        locale,
+        '足迹地图',
+        'Footprint map',
+        'Lieux visités',
+        '訪れた場所'
+      )}
       className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-5"
     >
       {/* Header */}
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-base font-semibold">
-          {locale === 'zh' ? '足迹地图' : 'Footprint Map'}
+          {localize(
+            locale,
+            '足迹地图',
+            'Footprint Map',
+            'Lieux visités',
+            '訪れた場所'
+          )}
         </h2>
         <div className="flex items-center gap-2 text-xs text-[var(--color-muted)]">
           {selectedProvince ? (
@@ -142,7 +155,7 @@ export const ChinaMap = memo(function ChinaMap({
                   d="M6 18L18 6M6 6l12 12"
                 />
               </svg>
-              {locale === 'zh' ? '清除筛选' : 'Clear'}
+              {localize(locale, '清除筛选', 'Clear', 'Effacer', '解除')}
             </button>
           ) : (
             <>
@@ -151,7 +164,7 @@ export const ChinaMap = memo(function ChinaMap({
               </span>
               <span>
                 / {features.length || 35}{' '}
-                {locale === 'zh' ? '省份' : 'provinces'}
+                {localize(locale, '省份', 'provinces', 'provinces', '省')}
               </span>
             </>
           )}
@@ -163,9 +176,13 @@ export const ChinaMap = memo(function ChinaMap({
         <svg
           key={filter}
           role="group"
-          aria-label={
-            locale === 'zh' ? '按省份筛选路线' : 'Filter routes by province'
-          }
+          aria-label={localize(
+            locale,
+            '按省份筛选路线',
+            'Filter routes by province',
+            'Filtrer les parcours par province',
+            '省で絞り込む'
+          )}
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
           preserveAspectRatio="xMidYMid meet"
           width="100%"
@@ -210,7 +227,7 @@ export const ChinaMap = memo(function ChinaMap({
                 onMouseLeave={() => setHoveredProvince(null)}
                 role={visited && onSelectProvince ? 'button' : undefined}
                 tabIndex={visited && onSelectProvince ? 0 : undefined}
-                aria-label={`${name} · ${count} ${locale === 'zh' ? '次活动' : 'activities'}`}
+                aria-label={`${name} · ${count} ${localize(locale, '次活动', 'activities', 'activités', '件')}`}
                 aria-pressed={
                   visited && onSelectProvince ? isSelected : undefined
                 }
@@ -238,12 +255,19 @@ export const ChinaMap = memo(function ChinaMap({
             </span>
             {displayCount > 0 && (
               <span className="ml-1.5">
-                {displayCount} {locale === 'zh' ? '次' : 'activities'}
+                {displayCount}{' '}
+                {localize(locale, '次', 'activities', 'séances', '回')}
               </span>
             )}
             {selectedProvince === displayProvince && !hoveredProvince && (
               <span className="ml-1.5 text-[var(--color-accent)]">
-                {locale === 'zh' ? '（已筛选）' : '(filtered)'}
+                {localize(
+                  locale,
+                  '（已筛选）',
+                  '(filtered)',
+                  '(filtré)',
+                  '（絞り込み中）'
+                )}
               </span>
             )}
           </>

@@ -100,9 +100,13 @@ function ActivityCharts({
     <tr
       className="border-b border-[var(--color-border)]"
       aria-label={
-        locale === 'zh'
-          ? `${run.name}的活动折线图`
-          : `Activity timelines for ${run.name}`
+        locale === 'fr'
+          ? 'Courbes · ' + run.name
+          : locale === 'ja'
+            ? run.name + 'のグラフ'
+            : locale === 'zh'
+              ? `${run.name}的活动折线图`
+              : `Activity timelines for ${run.name}`
       }
     >
       <td colSpan={columns} className="py-3">

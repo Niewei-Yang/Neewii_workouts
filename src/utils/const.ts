@@ -290,22 +290,37 @@ export const MAP_STYLE_PRESETS = {
     vendor: 'mapbox',
     light: 'light-v11',
     dark: 'dark-v11',
-    label: { zh: '经典地图', en: 'classic map' },
-    shortLabel: { zh: '经典', en: 'Classic' },
+    label: {
+      fr: 'Carte classique',
+      ja: 'クラシック地図',
+      zh: '经典地图',
+      en: 'classic map',
+    },
+    shortLabel: { fr: 'Classique', ja: '標準地図', zh: '经典', en: 'Classic' },
   },
   standard: {
     vendor: 'mapbox',
     light: 'standard',
     dark: 'standard',
-    label: { zh: 'Mapbox Standard', en: 'Mapbox Standard' },
-    shortLabel: { zh: '标准', en: 'Standard' },
+    label: {
+      fr: 'Mapbox Standard',
+      ja: 'Mapbox Standard',
+      zh: 'Mapbox Standard',
+      en: 'Mapbox Standard',
+    },
+    shortLabel: { fr: 'Standard', ja: '標準', zh: '标准', en: 'Standard' },
   },
   satellite: {
     vendor: 'mapbox',
     light: 'standard-satellite',
     dark: 'standard-satellite',
-    label: { zh: '卫星地图', en: 'satellite map' },
-    shortLabel: { zh: '卫星', en: 'Satellite' },
+    label: {
+      fr: 'Carte satellite',
+      ja: '衛星地図',
+      zh: '卫星地图',
+      en: 'satellite map',
+    },
+    shortLabel: { fr: 'Satellite', ja: '衛星', zh: '卫星', en: 'Satellite' },
   },
 } satisfies Record<string, MapStylePreset>;
 
@@ -445,8 +460,8 @@ type MapStylePreset = {
     vendor: V;
     light: keyof (typeof MAP_TILE_STYLES)[V];
     dark: keyof (typeof MAP_TILE_STYLES)[V];
-    label: { zh: string; en: string };
-    shortLabel: { zh: string; en: string };
+    label: { zh: string; en: string; fr: string; ja: string };
+    shortLabel: { zh: string; en: string; fr: string; ja: string };
   };
 }[MapTileVendor];
 

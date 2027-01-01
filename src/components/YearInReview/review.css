@@ -336,8 +336,9 @@
   }
   & .yr-stats {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4cqh 3cqw;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    font-size: 0.8em;
   }
   & .yr-stats div {
     padding: 0.8cqh 0;
@@ -345,7 +346,7 @@
     color: #b7b7b7;
   }
   & .yr-stats b {
-    font: 700 min(4.8cqw, 7.5cqh) var(--mono);
+    font: 700 min(5.3cqw, 3cqh) var(--mono);
     letter-spacing: -0.055em;
     color: white;
   }

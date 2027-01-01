@@ -15,28 +15,49 @@ const LocaleContext = createContext({
 export function LocaleProvider({
   children,
   initialLocale,
+  dashboard = false,
+  requested,
 }: {
   children: ReactNode;
   initialLocale?: Locale;
+  dashboard?: boolean;
+  requested?: string | null;
 }) {
-  const [locale, setLocale] = useState<Locale>(() => {
+  const [savedLocale, setLocale] = useState<Locale>(() => {
     if (initialLocale) return initialLocale;
     try {
-      return localStorage.getItem('dashboard-locale') === 'en' ? 'en' : 'zh';
+      const saved =
+        (dashboard ? localStorage.getItem('dashboard-language') : null) ??
+        localStorage.getItem('dashboard-locale');
+      if (dashboard && (saved === 'fr' || saved === 'ja')) return saved;
+      return saved === 'en' ? 'en' : 'zh';
     } catch {
       return 'zh';
     }
   });
-  const updateLocale = useCallback((value: Locale) => {
-    setLocale(value);
-    try {
-      localStorage.setItem('dashboard-locale', value);
-    } catch {
-      /* The selector also works without browser storage. */
-    }
-  }, []);
+  const locale =
+    requested === 'zh' ||
+    requested === 'en' ||
+    requested === 'fr' ||
+    requested === 'ja'
+      ? requested
+      : savedLocale;
+  const updateLocale = useCallback(
+    (value: Locale) => {
+      setLocale(value);
+      try {
+        localStorage.setItem(
+          dashboard ? 'dashboard-language' : 'dashboard-locale',
+          value
+        );
+      } catch {
+        /* The selector also works without browser storage. */
+      }
+    },
+    [dashboard]
+  );
   const t = useCallback(
-    (key: string) => messages[locale][key] || key,
+    (key: string) => messages[locale][key] ?? key,
     [locale]
   );
   return (

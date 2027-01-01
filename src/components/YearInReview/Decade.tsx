@@ -24,7 +24,7 @@ function Route({
   animate: boolean;
   compare?: boolean;
 }) {
-  const { fixed, t, fr } = useReviewText();
+  const { fixed, t, fr, ja } = useReviewText();
   const path = useMemo(() => trace(item), [item]);
   const line = useRef<SVGPathElement>(null);
   const dot = useRef<SVGCircleElement>(null);
@@ -69,7 +69,11 @@ function Route({
         />
       </svg>
       <figcaption>
-        {fr ? (
+        {ja ? (
+          <>
+            {number}回目 · {t(item.name)}
+          </>
+        ) : fr ? (
           <>
             N° {number.replace(',', ' ')} · {t(item.name)}
           </>
@@ -142,7 +146,7 @@ function Distance({
 }
 
 export function Decade({ r }: { r: Report }) {
-  const { t, fr } = useReviewText();
+  const { t, fr, ja } = useReviewText();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [index, setIndex] = useState(reduced ? 3 : 0);
   const [playing, setPlaying] = useState(!reduced);
@@ -190,7 +194,9 @@ export function Decade({ r }: { r: Report }) {
             <span>
               {fr
                 ? 'N° ' + numbers[i].replace(',', ' ')
-                : '第 ' + numbers[i] + ' 条'}
+                : ja
+                  ? numbers[i] + '回目'
+                  : '第 ' + numbers[i] + ' 条'}
             </span>
           </button>
         ))}
@@ -221,7 +227,11 @@ export function Decade({ r }: { r: Report }) {
           )}
           {index === 0 && (
             <p>
-              {fr ? (
+              {ja ? (
+                <>
+                  あの午後、走ったのはわずか<b>100秒</b>。<br />
+                </>
+              ) : fr ? (
                 <>
                   Cet après-midi-là, j’ai couru <b>100 secondes</b>.<br />
                 </>
@@ -237,7 +247,12 @@ export function Decade({ r }: { r: Report }) {
             <p>
               {t('整整十年后的同一天。')}
               <br />
-              {fr ? (
+              {ja ? (
+                <>
+                  あの日より<b>16分</b>早く出発した。
+                  <br />
+                </>
+              ) : fr ? (
                 <>
                   Départ <b>16 minutes</b> plus tôt.
                   <br />
@@ -252,7 +267,12 @@ export function Decade({ r }: { r: Report }) {
           )}
           {index === 2 && (
             <p>
-              {fr ? (
+              {ja ? (
+                <>
+                  あの日の道を<b>1,000回</b>走っても、
+                  <br />
+                </>
+              ) : fr ? (
                 <>
                   Même en répétant ce trajet <b>1 000 fois</b>,<br />
                 </>
@@ -261,7 +281,11 @@ export function Decade({ r }: { r: Report }) {
                   当年那段路，跑上 <b>1,000 遍</b>。<br />
                 </>
               )}
-              {fr ? (
+              {ja ? (
+                <>
+                  今回のゴールまで、あと<b className="yr-ten-extra">97 m</b>。
+                </>
+              ) : fr ? (
                 <>
                   il manque encore <b className="yr-ten-extra">97 m</b> pour
                   arriver.

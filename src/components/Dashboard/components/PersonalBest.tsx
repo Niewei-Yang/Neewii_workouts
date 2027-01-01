@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { memo, useState } from 'react';
 import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
@@ -54,8 +55,14 @@ export const PersonalBest = memo(function PersonalBest({
           '1K': '1K',
           '5K': '5K',
           '10K': '10K',
-          'Half Marathon': 'Half Marathon',
-          Marathon: 'Marathon',
+          'Half Marathon': localize(
+            locale,
+            '半程马拉松',
+            'Half Marathon',
+            'Semi-marathon',
+            'ハーフマラソン'
+          ),
+          Marathon: locale === 'ja' ? 'フルマラソン' : 'Marathon',
         };
 
   const records = isRun
@@ -100,15 +107,25 @@ export const PersonalBest = memo(function PersonalBest({
               d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"
             />
           </svg>
-          {locale === 'zh' ? '个人最佳' : 'Personal Best'}
+          {localize(
+            locale,
+            '个人最佳',
+            'Personal Best',
+            'Records personnels',
+            '自己ベスト'
+          )}
         </h3>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={turnPage}
-            aria-label={
-              locale === 'zh' ? '上一页最佳成绩' : 'Previous records page'
-            }
+            aria-label={localize(
+              locale,
+              '上一页最佳成绩',
+              'Previous records page',
+              'Records précédents',
+              '前の記録'
+            )}
             className="flex h-8 w-8 items-center justify-center rounded-md text-lg text-[var(--color-muted)] hover:bg-[var(--color-border)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
           >
             ‹
@@ -119,19 +136,31 @@ export const PersonalBest = memo(function PersonalBest({
             className="text-xs text-[var(--color-muted)]"
           >
             {isRun
-              ? locale === 'zh'
-                ? '跑步 1/2'
-                : 'Running 1/2'
-              : locale === 'zh'
-                ? '骑行功率 2/2'
-                : 'Cycling power 2/2'}
+              ? localize(
+                  locale,
+                  '跑步 1/2',
+                  'Running 1/2',
+                  'Course 1/2',
+                  'ラン 1/2'
+                )
+              : localize(
+                  locale,
+                  '骑行功率 2/2',
+                  'Cycling power 2/2',
+                  'Puissance vélo 2/2',
+                  '自転車パワー 2/2'
+                )}
           </span>
           <button
             type="button"
             onClick={turnPage}
-            aria-label={
-              locale === 'zh' ? '下一页最佳成绩' : 'Next records page'
-            }
+            aria-label={localize(
+              locale,
+              '下一页最佳成绩',
+              'Next records page',
+              'Records suivants',
+              '次の記録'
+            )}
             className="flex h-8 w-8 items-center justify-center rounded-md text-lg text-[var(--color-muted)] hover:bg-[var(--color-border)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
           >
             ›
@@ -140,7 +169,10 @@ export const PersonalBest = memo(function PersonalBest({
       </div>
       {pending > 0 && (
         <p className="mb-2 text-[10px] text-[var(--color-muted)]">
-          {locale === 'zh' ? `${pending} 次待同步` : `${pending} pending`}
+          {locale === 'zh'
+            ? `${pending} 次待同步`
+            : pending +
+              localize(locale, '', ' pending', ' en attente', ' 件未同期')}
         </p>
       )}
 
@@ -158,8 +190,20 @@ export const PersonalBest = memo(function PersonalBest({
                     ? '暂无 Strava 标准距离成绩'
                     : '暂无该时长的连续实测功率'
                   : isRun
-                    ? 'No official Strava effort'
-                    : 'No continuous measured power for this duration'
+                    ? localize(
+                        locale,
+                        '',
+                        'No official Strava effort',
+                        'Pas de chrono officiel Strava',
+                        'Stravaの公式記録なし'
+                      )
+                    : localize(
+                        locale,
+                        '',
+                        'No continuous measured power for this duration',
+                        'Puissance indisponible',
+                        '連続パワー記録なし'
+                      )
             }
             className={`flex w-full items-center justify-between gap-3 py-2 text-left ${
               activity
@@ -179,9 +223,13 @@ export const PersonalBest = memo(function PersonalBest({
       </div>
       {!isRun && !records.some((record) => record.activity) && (
         <p className="mt-2 text-xs text-[var(--color-muted)]">
-          {locale === 'zh'
-            ? '需要功率计或智能骑行台记录的功率数据。'
-            : 'Requires power recorded by a power meter or smart trainer.'}
+          {localize(
+            locale,
+            '需要功率计或智能骑行台记录的功率数据。',
+            'Requires power recorded by a power meter or smart trainer.',
+            'Un capteur de puissance ou un home trainer connecté est nécessaire.',
+            'パワーメーターまたはスマートトレーナーの記録が必要です。'
+          )}
         </p>
       )}
     </div>

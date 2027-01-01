@@ -61,7 +61,7 @@ function MonthWeather({
   low: number;
   high: number;
 }) {
-  const { fixed, t, fr, date, degrees } = useWeatherText();
+  const { fixed, t, fr, date, degrees, ja } = useWeatherText();
   const ranges = memories.map((_, i) => monthlyRange(r.items, i));
   const current = ranges[month];
   const position = (value: number) =>
@@ -97,8 +97,13 @@ function MonthWeather({
                   1 +
                   ' 月' +
                   (range
-                    ? '，' + degrees(range.low) + ' 至 ' + degrees(range.high)
-                    : '，无数据')
+                    ? '，' +
+                      degrees(range.low) +
+                      (ja ? '〜' : ' 至 ') +
+                      degrees(range.high)
+                    : ja
+                      ? '、データなし'
+                      : '，无数据')
             }
           >
             {range && (
@@ -145,7 +150,7 @@ function WeatherStories({
   story: number;
   choose: (index: number) => void;
 }) {
-  const { fixed, t, fr, date, degrees } = useWeatherText();
+  const { fixed, t, fr, date, degrees, ja } = useWeatherText();
   const summer = r.rides.find((i) => i.name.includes('热傻了'));
   const winter = r.rides.find((i) => i.name.includes('大冻骨'));
   const snow = r.hikes.find((i) => i.name.includes('雪中香山'));
@@ -191,7 +196,11 @@ function WeatherStories({
               <br />
               {t('骑了 134 公里的「热傻了」，只排第三。')}
               <br />
-              {fr ? (
+              {ja ? (
+                <>
+                  1位は地下鉄の駅までの<b>5分間</b>。
+                </>
+              ) : fr ? (
                 <>
                   En tête, <b>cinq minutes</b> jusqu’au métro.
                 </>
@@ -236,7 +245,11 @@ function WeatherStories({
               <p>
                 {t('一月走进香山的雪里，十二月又进了山。')}
                 <br />
-                {fr ? (
+                {ja ? (
+                  <>
+                    どちらも土曜日。出発時刻の差は<b>32秒</b>。
+                  </>
+                ) : fr ? (
                   <>
                     Deux samedis, à <b>32 secondes</b> près.
                   </>
@@ -250,7 +263,11 @@ function WeatherStories({
               <p>
                 {t('六月「热傻了」，十一月「大冻骨」。')}
                 <br />
-                {fr ? (
+                {ja ? (
+                  <>
+                    出発時刻は7分違い。寒い日のほうが<b>38 km</b>長く走った。
+                  </>
+                ) : fr ? (
                   <>
                     Départs à 7 min près. <b>38 km</b> de plus dans le froid.
                   </>
@@ -269,7 +286,7 @@ function WeatherStories({
 }
 
 export function Weather({ r }: { r: Report }) {
-  const { t, fr, date, degrees } = useWeatherText();
+  const { t, fr, date, degrees, ja } = useWeatherText();
   const hot = r.hot[0],
     cold = r.cold[0];
   const high = hot.temperature_max!,
@@ -286,7 +303,11 @@ export function Weather({ r }: { r: Report }) {
       <div className="yr-weather-title">
         <h2>{t('冷暖之间')}</h2>
         <p>
-          {fr ? (
+          {ja ? (
+            <>
+              <b>{weeks}週間</b>離れた二つの土曜日。
+            </>
+          ) : fr ? (
             <>
               Deux samedis à <b>{weeks} semaines</b> d’écart.
             </>
@@ -313,7 +334,7 @@ export function Weather({ r }: { r: Report }) {
         >
           {degrees(low)}
           <span>
-            {date(cold)} · {fr ? 'Min.' : '最低温'}
+            {date(cold)} · {fr ? 'Min.' : ja ? '最低気温' : '最低温'}
           </span>
         </button>
         <div>
@@ -330,7 +351,7 @@ export function Weather({ r }: { r: Report }) {
         >
           {degrees(high)}
           <span>
-            {date(hot)} · {fr ? 'Max.' : '最高温'}
+            {date(hot)} · {fr ? 'Max.' : ja ? '最高気温' : '最高温'}
           </span>
         </button>
       </div>

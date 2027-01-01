@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { exportCard } from '../utils/exportCard';
 import { RouteMap } from './RouteMap';
@@ -67,6 +68,7 @@ const TrackThumb = memo(function TrackThumb({
   onClick: (activity: Activity) => void;
 }) {
   const size = 80;
+  const { locale } = useLocale();
   const points = useMemo(
     () =>
       activity.summary_polyline
@@ -79,10 +81,10 @@ const TrackThumb = memo(function TrackThumb({
     <button
       type="button"
       aria-pressed={selected}
-      aria-label={`${activity.start_date_local.slice(0, 16)} · ${activity.name} · ${(activity.distance / 1000).toFixed(1)} km`}
+      aria-label={`${activity.start_date_local.slice(0, 16)} · ${activity.name} · ${decimal(locale, activity.distance / 1000)} km`}
       className={`track-thumb group relative cursor-pointer rounded transition-all ${selected ? 'ring-2 ring-[var(--color-accent)] ring-offset-1 ring-offset-[var(--color-bg)]' : ''}`}
       onClick={() => onClick(activity)}
-      title={`${activity.name} — ${(activity.distance / 1000).toFixed(1)} km`}
+      title={`${activity.name} — ${decimal(locale, activity.distance / 1000)} km`}
     >
       <svg
         width={size}
@@ -228,24 +230,28 @@ export function TracksPage({
   const selectedDurationLabel = `${Math.floor(selectedSeconds / 3600) ? Math.floor(selectedSeconds / 3600) + 'h ' : ''}${Math.floor((selectedSeconds % 3600) / 60)}m`;
 
   const allSportTabs: { label: string; value: SportType; color: string }[] = [
-    { label: locale === 'zh' ? '跑步' : 'Run', value: 'Run', color: '#f97316' },
     {
-      label: locale === 'zh' ? '骑行' : 'Ride',
+      label: localize(locale, '跑步', 'Run', 'Course', 'ラン'),
+      value: 'Run',
+      color: '#f97316',
+    },
+    {
+      label: localize(locale, '骑行', 'Ride', 'Vélo', '自転車'),
       value: 'Ride',
       color: '#3b82f6',
     },
     {
-      label: locale === 'zh' ? '越野跑' : 'Trail Run',
+      label: localize(locale, '越野跑', 'Trail Run', 'Trail', 'トレイルラン'),
       value: 'Trail Run',
       color: TRACK_WALL_COLORS['Trail Run'],
     },
     {
-      label: locale === 'zh' ? '徒步' : 'Hike',
+      label: localize(locale, '徒步', 'Hike', 'Randonnée', 'ハイキング'),
       value: 'Hike',
       color: '#22c55e',
     },
     {
-      label: locale === 'zh' ? '其他' : 'Other',
+      label: localize(locale, '其他', 'Other', 'Autres', 'その他'),
       value: 'Other',
       color: TRACK_WALL_COLORS.Other,
     },
@@ -272,10 +278,16 @@ export function TracksPage({
               d="M10 19l-7-7m0 0l7-7m-7 7h18"
             />
           </svg>
-          {locale === 'zh' ? '返回' : 'Back'}
+          {localize(locale, '返回', 'Back', 'Retour', '戻る')}
         </button>
         <h1 className="shrink-0 text-lg font-bold">
-          {locale === 'zh' ? '轨迹墙' : 'Track Wall'}
+          {localize(
+            locale,
+            '轨迹墙',
+            'Track Wall',
+            'Galerie de parcours',
+            '軌跡一覧'
+          )}
         </h1>
       </div>
 
@@ -290,12 +302,22 @@ export function TracksPage({
             <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] px-4 py-3">
               <div className="mb-2 flex items-center justify-between gap-2">
                 <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                  {locale === 'zh' ? '已选记录' : 'Selected'}
+                  {localize(
+                    locale,
+                    '已选记录',
+                    'Selected',
+                    'Sélection',
+                    '選択中'
+                  )}
                 </p>
                 <button
-                  aria-label={
-                    locale === 'zh' ? '清除选中轨迹' : 'Clear selected track'
-                  }
+                  aria-label={localize(
+                    locale,
+                    '清除选中轨迹',
+                    'Clear selected track',
+                    'Effacer la sélection',
+                    '選択を解除'
+                  )}
                   onClick={() => {
                     setSelectedActivity(null);
                     onSelectActivity?.(null);
@@ -322,21 +344,21 @@ export function TracksPage({
               </p>
               <p className="mb-2 text-[10px] text-[var(--color-muted)]">
                 {new Date(selectedActivity.start_date_local).toLocaleDateString(
-                  locale === 'zh' ? 'zh-CN' : 'en-US',
+                  locale === 'zh' ? 'zh-CN' : locale,
                   { year: 'numeric', month: 'short', day: 'numeric' }
                 )}{' '}
                 {new Date(selectedActivity.start_date_local).toLocaleTimeString(
-                  locale === 'zh' ? 'zh-CN' : 'en-US',
+                  locale === 'zh' ? 'zh-CN' : locale,
                   { hour: '2-digit', minute: '2-digit' }
                 )}
               </p>
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-[var(--color-muted)]">
-                    {locale === 'zh' ? '距离' : 'Distance'}
+                    {localize(locale, '距离', 'Distance', 'Distance', '距離')}
                   </p>
                   <p className="font-mono text-base font-bold leading-tight">
-                    {(selectedActivity.distance / 1000).toFixed(2)}{' '}
+                    {decimal(locale, selectedActivity.distance / 1000, 2)}{' '}
                     <span className="text-[10px] font-normal text-[var(--color-muted)]">
                       km
                     </span>
@@ -344,7 +366,7 @@ export function TracksPage({
                 </div>
                 <div>
                   <p className="text-[9px] uppercase tracking-wider text-[var(--color-muted)]">
-                    {locale === 'zh' ? '时间' : 'Time'}
+                    {localize(locale, '时间', 'Time', 'Temps', '時間')}
                   </p>
                   <p className="font-mono text-base font-bold leading-tight">
                     {selectedDurationLabel}
@@ -354,16 +376,18 @@ export function TracksPage({
                   <div>
                     <p className="text-[9px] uppercase tracking-wider text-[var(--color-muted)]">
                       {selectedIsCycling
-                        ? locale === 'zh'
-                          ? '均速'
-                          : 'Avg Speed'
-                        : locale === 'zh'
-                          ? '配速'
-                          : 'Pace'}
+                        ? localize(
+                            locale,
+                            '均速',
+                            'Avg Speed',
+                            'Vit. moy.',
+                            '平均速度'
+                          )
+                        : localize(locale, '配速', 'Pace', 'Allure', 'ペース')}
                     </p>
                     <p className="font-mono text-base font-bold leading-tight">
                       {selectedIsCycling
-                        ? (selectedActivity.average_speed * 3.6).toFixed(1)
+                        ? decimal(locale, selectedActivity.average_speed * 3.6)
                         : formatPace(selectedActivity.average_speed)}{' '}
                       <span className="text-[10px] font-normal text-[var(--color-muted)]">
                         {selectedIsCycling ? 'km/h' : '/km'}
@@ -375,7 +399,7 @@ export function TracksPage({
                   selectedActivity.elevation_gain > 0 && (
                     <div>
                       <p className="text-[9px] uppercase tracking-wider text-[var(--color-muted)]">
-                        {locale === 'zh' ? '爬升' : 'Elev'}
+                        {localize(locale, '爬升', 'Elev', 'D+', '獲得標高')}
                       </p>
                       <p className="font-mono text-base font-bold leading-tight">
                         {Math.round(selectedActivity.elevation_gain)}{' '}
@@ -389,7 +413,7 @@ export function TracksPage({
                   selectedActivity.average_heartrate > 0 && (
                     <div>
                       <p className="text-[9px] uppercase tracking-wider text-[var(--color-muted)]">
-                        {locale === 'zh' ? '心率' : 'HR'}
+                        {localize(locale, '心率', 'HR', 'FC', '心拍数')}
                       </p>
                       <p className="font-mono text-base font-bold leading-tight">
                         {Math.round(selectedActivity.average_heartrate)}{' '}
@@ -417,12 +441,13 @@ export function TracksPage({
           {/* Stats card */}
           <div className="rounded-xl border border-[var(--color-border)] bg-[var(--color-card)] p-4">
             <p className="mb-3 text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-              {selectedYear ?? (locale === 'zh' ? '全部' : 'Total')}
+              {selectedYear ??
+                localize(locale, '全部', 'Total', 'Tout', 'すべて')}
             </p>
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                  {locale === 'zh' ? '活动' : 'Activities'}
+                  {localize(locale, '活动', 'Activities', 'Activités', '活動')}
                 </p>
                 <p className="font-mono text-2xl font-bold text-[var(--color-accent)]">
                   {base.length}
@@ -430,7 +455,7 @@ export function TracksPage({
               </div>
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                  {locale === 'zh' ? '距离' : 'Distance'}
+                  {localize(locale, '距离', 'Distance', 'Distance', '距離')}
                 </p>
                 <p className="font-mono text-2xl font-bold">
                   {formatDistance(totalDist)}{' '}
@@ -441,7 +466,7 @@ export function TracksPage({
               </div>
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                  {locale === 'zh' ? '时间' : 'Time'}
+                  {localize(locale, '时间', 'Time', 'Temps', '時間')}
                 </p>
                 <p className="font-mono text-lg font-bold">
                   {Math.floor(totalTime / 3600)}h{' '}
@@ -451,7 +476,13 @@ export function TracksPage({
               {avgPace > 0 && (
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-[var(--color-muted)]">
-                    {locale === 'zh' ? '均配速' : 'Avg Pace'}
+                    {localize(
+                      locale,
+                      '均配速',
+                      'Avg Pace',
+                      'Allure moy.',
+                      '平均ペース'
+                    )}
                   </p>
                   <p className="font-mono text-lg font-bold">
                     {formatPace(avgPace)}
@@ -472,7 +503,13 @@ export function TracksPage({
             <div className="mb-4 flex flex-wrap items-center gap-1.5 border-b border-[var(--color-border)] pb-3">
               {totalYearPages > 1 && (
                 <button
-                  aria-label={locale === 'zh' ? '较新的年份' : 'Newer years'}
+                  aria-label={localize(
+                    locale,
+                    '较新的年份',
+                    'Newer years',
+                    'Années suivantes',
+                    '新しい年'
+                  )}
                   onClick={() => setYearPage((p) => Math.max(0, p - 1))}
                   disabled={yearPage === 0}
                   className="px-1 text-base leading-none text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)] disabled:opacity-30"
@@ -491,7 +528,7 @@ export function TracksPage({
                 }}
                 className={`rounded-full px-3 py-1 text-xs font-medium ${selectedYear === null ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
               >
-                {locale === 'zh' ? '全部' : 'All'}
+                {localize(locale, '全部', 'All', 'Tout', 'すべて')}
               </button>
               {visibleYears.map((yr) => (
                 <button
@@ -514,7 +551,13 @@ export function TracksPage({
                   onClick={() =>
                     setYearPage((p) => Math.min(totalYearPages - 1, p + 1))
                   }
-                  aria-label={locale === 'zh' ? '较早的年份' : 'Older years'}
+                  aria-label={localize(
+                    locale,
+                    '较早的年份',
+                    'Older years',
+                    'Années précédentes',
+                    '以前の年'
+                  )}
                   disabled={yearPage === totalYearPages - 1}
                   className="px-1 text-base leading-none text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)] disabled:opacity-30"
                 >
@@ -534,7 +577,7 @@ export function TracksPage({
                   }}
                   className={`rounded-full border px-3 py-1 text-xs font-medium ${sportFilter === null ? 'border-transparent bg-[var(--color-accent)] text-[var(--color-on-accent)]' : 'border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}`}
                 >
-                  {locale === 'zh' ? '全部' : 'All'}
+                  {localize(locale, '全部', 'All', 'Tout', 'すべて')}
                 </button>
                 {allSportTabs
                   .filter((t) => hasSport(t.value))
@@ -571,14 +614,24 @@ export function TracksPage({
                         )
                       );
                       setExportMessage(
-                        locale === 'zh' ? '图片已生成' : 'Image ready'
+                        localize(
+                          locale,
+                          '图片已生成',
+                          'Image ready',
+                          'Image prête',
+                          '画像を作成しました'
+                        )
                       );
                     } catch (err) {
                       console.error('Export failed:', err);
                       setExportMessage(
-                        locale === 'zh'
-                          ? '导出失败，请重试'
-                          : 'Export failed. Please retry.'
+                        localize(
+                          locale,
+                          '导出失败，请重试',
+                          'Export failed. Please retry.',
+                          'Échec de l’exportation. Réessayez.',
+                          '書き出せませんでした。再試行してください。'
+                        )
                       );
                     } finally {
                       setExporting(false);
@@ -587,7 +640,13 @@ export function TracksPage({
                   data-export-hidden
                   disabled={exporting || !sortedTracks.length}
                   className="flex h-6 w-6 items-center justify-center rounded text-[var(--color-muted)] transition-all hover:text-[var(--color-text)] disabled:opacity-50"
-                  title={locale === 'zh' ? '导出图片' : 'Export as image'}
+                  title={localize(
+                    locale,
+                    '导出图片',
+                    'Export as image',
+                    'Exporter l’image',
+                    '画像に書き出す'
+                  )}
                 >
                   {exporting ? (
                     <svg
@@ -635,14 +694,26 @@ export function TracksPage({
                     download={`tracks-${selectedYear ?? 'all'}.png`}
                     className="ml-3 underline"
                   >
-                    {locale === 'zh' ? '下载图片' : 'Download image'}
+                    {localize(
+                      locale,
+                      '下载图片',
+                      'Download image',
+                      'Télécharger l’image',
+                      '画像を保存'
+                    )}
                   </a>
                 )}
               </p>
             )}
             {sortedTracks.length === 0 ? (
               <p className="py-8 text-center text-sm text-[var(--color-muted)]">
-                {locale === 'zh' ? '暂无轨迹数据' : 'No tracks found'}
+                {localize(
+                  locale,
+                  '暂无轨迹数据',
+                  'No tracks found',
+                  'Aucun tracé',
+                  '軌跡なし'
+                )}
               </p>
             ) : (
               <div className="flex flex-wrap gap-1">
@@ -678,7 +749,7 @@ export function TracksPage({
                 <div className="ml-auto flex items-center gap-1">
                   <span>
                     {sortedTracks.length}{' '}
-                    {locale === 'zh' ? '条路线' : 'routes'}
+                    {localize(locale, '条路线', 'routes', 'parcours', 'ルート')}
                   </span>
                   <span className="mx-1.5 text-[var(--color-border)]">·</span>
                   <button
@@ -686,7 +757,7 @@ export function TracksPage({
                     onClick={() => setSortBy('date')}
                     className={`transition-colors ${sortBy === 'date' ? 'font-medium text-[var(--color-text)]' : 'hover:text-[var(--color-text)]'}`}
                   >
-                    {locale === 'zh' ? '时间' : 'Date'}
+                    {localize(locale, '时间', 'Date', 'Date', '日付')}
                   </button>
                   <span className="text-[var(--color-border)]">/</span>
                   <button
@@ -694,7 +765,7 @@ export function TracksPage({
                     onClick={() => setSortBy('distance')}
                     className={`transition-colors ${sortBy === 'distance' ? 'font-medium text-[var(--color-text)]' : 'hover:text-[var(--color-text)]'}`}
                   >
-                    {locale === 'zh' ? '距离' : 'Dist'}
+                    {localize(locale, '距离', 'Dist', 'Distance', '距離')}
                   </button>
                 </div>
               </div>

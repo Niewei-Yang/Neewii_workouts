@@ -47,7 +47,7 @@ function RecordStairs({
   step: number;
   select: (step: number) => void;
 }) {
-  const { t, fr, date } = useReviewText();
+  const { t, fr, date, ja } = useReviewText();
   const index = points.findLastIndex((p) => p.step <= step);
   const current = points[index];
   const first = points[0];
@@ -61,7 +61,8 @@ function RecordStairs({
       <div className="yr-pb-heading">
         <div>
           <small>
-            {distance} / {fr ? 'Meilleur segment' : '最佳分段'}
+            {distance} /{' '}
+            {fr ? 'Meilleur segment' : ja ? 'ベスト区間' : '最佳分段'}
           </small>
           <div key={current?.seconds} className="yr-big yr-pb-time">
             {current ? time(current.seconds) : '−−:−−'}
@@ -75,12 +76,12 @@ function RecordStairs({
           /km
         </span>
         <span>
-          {fr ? 'Records ' : '刷新 '}
+          {fr ? 'Records ' : ja ? '更新 ' : '刷新 '}
           <b>{points.filter((p) => p.step > 0 && p.step <= step).length}</b>
           {!fr && t(' 次')}
         </span>
         <span>
-          {fr ? 'Gain ' : '较年初快 '}
+          {fr ? 'Gain ' : ja ? '年初比 −' : '较年初快 '}
           <b>
             {current && first.step === 0
               ? time(first.seconds - current.seconds)
@@ -91,7 +92,10 @@ function RecordStairs({
       <div
         className="yr-stairs"
         role="group"
-        aria-label={distance + (fr ? ' · Progression' : ' 个人最佳历程')}
+        aria-label={
+          distance +
+          (fr ? ' · Progression' : ja ? ' 自己ベストの推移' : ' 个人最佳历程')
+        }
       >
         <svg
           viewBox={'0 0 ' + points.length * 100 + ' 100'}
@@ -157,7 +161,7 @@ function RecordStairs({
         </span>
         <b>
           {lastGain
-            ? (fr ? 'Gain ' : '比上次快 ') + time(lastGain)
+            ? (fr ? 'Gain ' : ja ? '前回比 −' : '比上次快 ') + time(lastGain)
             : t('原 PB')}
         </b>
       </div>
@@ -166,7 +170,7 @@ function RecordStairs({
 }
 
 export function Best({ r }: { r: Report }) {
-  const { t, fr, date } = useReviewText();
+  const { t, fr, date, ja } = useReviewText();
   const { series, events } = useMemo(() => progression(r), [r]);
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [step, setStep] = useState(reduced ? events.length : 0);
@@ -237,7 +241,16 @@ export function Best({ r }: { r: Report }) {
             <>{t('同一趟节奏跑，刷新了两项 PB。')}</>
           ) : event && changed ? (
             <>
-              {fr ? (
+              {ja ? (
+                <>
+                  {date(event)} · {changed}で今年
+                  {
+                    series[changed].filter((p) => p.step > 0 && p.step <= step)
+                      .length
+                  }
+                  回目の記録更新。
+                </>
+              ) : fr ? (
                 <>
                   {date(event)} · Record sur {changed}, amélioration n°{' '}
                   {

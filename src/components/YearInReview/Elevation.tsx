@@ -18,7 +18,7 @@ function outline(profile: number[], height: number) {
 }
 
 export function Elevation({ r }: { r: Report }) {
-  const { fixed, t, fr, date, fmt } = useReviewText();
+  const { fixed, t, fr, date, fmt, ja } = useReviewText();
   const [choice, choose] = useState<number>();
   const groups = [
     { name: t('骑行'), color: '#74b3ff', items: r.rides },
@@ -87,9 +87,9 @@ export function Elevation({ r }: { r: Report }) {
                       date(item) +
                       ' ' +
                       t(item.name) +
-                      (fr ? ', D+ ' : '，爬升 ') +
+                      (fr ? ', D+ ' : ja ? '、獲得標高 ' : '，爬升 ') +
                       fmt(gain) +
-                      (fr ? ' m' : ' 米')
+                      (fr || ja ? ' m' : ' 米')
                     }
                     onClick={() => choose(item.run_id)}
                     style={

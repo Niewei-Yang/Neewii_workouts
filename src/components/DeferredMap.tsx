@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import {
   Component,
   lazy,
@@ -42,16 +43,24 @@ function Preview({
   failed: boolean;
   retry: () => void;
 }) {
-  const zh = useLocale().locale === 'zh';
+  const { locale } = useLocale();
   const preview = useMemo(() => previewLine(geoData), [geoData]);
   const label =
     geoData.features.length === 1
-      ? zh
-        ? '轨迹预览'
-        : 'Route preview'
-      : zh
-        ? '最近一条轨迹'
-        : 'Latest route';
+      ? localize(
+          locale,
+          '轨迹预览',
+          'Route preview',
+          'Aperçu du parcours',
+          '軌跡プレビュー'
+        )
+      : localize(
+          locale,
+          '最近一条轨迹',
+          'Latest route',
+          'Dernier parcours',
+          '最新の軌跡'
+        );
   return (
     <div
       className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-lg p-3"
@@ -79,16 +88,28 @@ function Preview({
         <span role="status">
           {preview ? label + ' · ' : ''}
           {failed
-            ? zh
-              ? '互动地图未能启动'
-              : 'Interactive map failed to start'
+            ? localize(
+                locale,
+                '互动地图未能启动',
+                'Interactive map failed to start',
+                'Impossible de lancer la carte',
+                '地図を開けませんでした'
+              )
             : slow
-              ? zh
-                ? '地图仍在加载'
-                : 'Map is taking longer than usual'
-              : zh
-                ? '正在加载地图…'
-                : 'Loading map…'}
+              ? localize(
+                  locale,
+                  '地图仍在加载',
+                  'Map is taking longer than usual',
+                  'Chargement de la carte en cours',
+                  '地図を読み込んでいます'
+                )
+              : localize(
+                  locale,
+                  '正在加载地图…',
+                  'Loading map…',
+                  'Chargement de la carte…',
+                  '地図を読み込み中…'
+                )}
         </span>
         {(failed || slow) && (
           <button
@@ -96,7 +117,13 @@ function Preview({
             className="rounded border px-3 py-2"
             onClick={retry}
           >
-            {zh ? '重试地图' : 'Retry map'}
+            {localize(
+              locale,
+              '重试地图',
+              'Retry map',
+              'Réessayer',
+              '地図を再読み込み'
+            )}
           </button>
         )}
       </div>

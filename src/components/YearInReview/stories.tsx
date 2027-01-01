@@ -1,3 +1,4 @@
+import type { ReviewLanguage } from './language';
 import { useReviewText, reviewText, monthName } from './language';
 import { FlatTire } from './FlatTire';
 import { SnackReceipt } from './SnackReceipt';
@@ -18,7 +19,7 @@ const blue = '#74b3ff',
   green = '#66e9b7',
   purple = '#bd9bff';
 export function Breakdown({ r }: Props) {
-  const { fixed, t, fr, date, fmt } = useReviewText();
+  const { fixed, t, fr, date, fmt, ja } = useReviewText();
   const sets = [r.rides, r.runs, r.hikes];
   const values = sets.map(hours);
   values.push(Math.max(0, r.hours - values.reduce((a, b) => a + b, 0)));
@@ -96,7 +97,15 @@ export function Breakdown({ r }: Props) {
         </div>
         <div className="yr-departures">
           <p>
-            {fr ? (
+            {ja ? (
+              <>
+                一番多い出発時間は
+                <b>
+                  {hour}時〜{hour + 1}時
+                </b>
+                、計<b>{peak}回</b>。
+              </>
+            ) : fr ? (
               <>
                 Créneau favori,{' '}
                 <b>
@@ -187,7 +196,7 @@ function Plot({
   month?: number;
   onSelect?: (i: number) => void;
 }) {
-  const { fixed, fr } = useReviewText();
+  const { fixed, fr, ja } = useReviewText();
   const max = Math.max(1, ...series.flatMap((s) => s.data));
   const step = 10 ** Math.floor(Math.log10(max / 4));
   const top = Math.ceil(max / (step * 4)) * step * 4;
@@ -200,7 +209,9 @@ function Plot({
       viewBox="0 0 324 194"
       role="img"
       aria-label={
-        labels.join(fr ? ', ' : '、') + (fr ? ', unité ' : '，单位 ') + unit
+        labels.join(fr ? ', ' : '、') +
+        (fr ? ', unité ' : ja ? '、単位 ' : '，单位 ') +
+        unit
       }
     >
       <defs>
@@ -327,137 +338,188 @@ const dimensions = [
   { key: 'count', label: '运动次数', unit: '次', noun: '次数' },
 ] as const;
 
-function monthMemory(r: Report, month: number, fr: boolean) {
-  const { fixed, fmt } = reviewText(fr);
+function monthMemory(r: Report, month: number, lang: ReviewLanguage) {
+  const { fixed, fmt, ja, fr } = reviewText(lang);
   const { ride, run, km: roadKm } = r.months[month];
   const rides = r.rides.filter(
     (i) => Number(i.start_date_local.slice(5, 7)) === month + 1
   );
-  const memories = fr
+  const memories = ja
     ? [
+        ['1月は3回だけ走った。', '学内の3.9 kmから10.1 kmまで距離を伸ばした。'],
+        ['学内ランは2回で合計6 km。', '洱海は自転車で一周するだけで127 km。'],
         [
-          'En janvier, trois courses seulement.',
-          'Sur le campus, je suis passé de 3,9 à 10,1 km.',
+          '今月のランは一度だけ。北京の西の山へ。',
+          '3月最後の火曜日は自転車で老北へ。',
         ],
         [
-          'Deux courses sur le campus, à peine 6 km.',
-          'Un tour du lac Erhai à vélo, et déjà 127 km.',
+          '4月は自転車で' + fixed(km(rides)) + ' km。',
+          'あと' + fixed(1000 - km(rides)) + ' kmで1,000 kmだった。',
         ],
         [
-          'Une seule course, dans les montagnes à l’ouest de Pékin.',
-          'Mardi 31 mars, cap sur Laobei.',
-        ],
-        [
-          'En avril, ' + fixed(km(rides)) + ' km à vélo.',
-          'Encore ' +
-            fixed(1000 - km(rides)) +
-            ' km et j’atteignais les 1 000.',
-        ],
-        [
-          'Deux tours de Baili Hualang, ' +
+          '百里画廊を2回走って' +
             fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
-            ' km.',
-          'Il manquait ' + fixed(100 - roadKm) + ' km pour en courir 100.',
+            ' km。',
+          'ランは100 kmまであと' + fixed(100 - roadKm) + ' km。',
         ],
         [
-          ride.days + ' jours à vélo, ' + run.days + ' à courir.',
-          'Un jour d’écart, mais près de 15 h de plus à vélo.',
+          '自転車は' + ride.days + '日、ランは' + run.days + '日。',
+          '差は1日でも、自転車のほうが約15時間長かった。',
         ],
         [
-          'En juillet, ' +
-            run.days +
-            ' jours de course et ' +
-            ride.days +
-            ' de vélo.',
-          'Pour la première fois, les baskets prennent la tête.',
+          '7月はランが' + run.days + '日、自転車が' + ride.days + '日。',
+          '初めて、走った日が自転車の日を上回った。',
         ],
         [
-          'En août, ' + ride.count + ' sorties à vélo.',
-          'Dont 155 km sur la boucle de Siyong en fin de mois.',
+          '8月は自転車に' + ride.count + '回乗った。',
+          '月末の四永周回で155 km走った。',
         ],
         [
-          ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
-          '248 km rien que pour Songshan.',
+          '自転車もランも' + ride.count + '回。',
+          '松山の一日だけで248 km走った。',
         ],
         [
-          ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
-          'Encore une égalité.',
+          '自転車は' + ride.count + '回、ランは' + run.count + '回。',
+          'また引き分けだ。',
         ],
         [
-          'Sur 30 jours, j’ai couru ' + run.days + ' jours.',
-          'Et trouvé le temps de pédaler 172 km dans le froid.',
+          '30日中' + run.days + '日走った。',
+          '合間に極寒の中で172 kmのライドも。',
         ],
         [
-          'En décembre, ' + fmt(roadKm) + ' km de course.',
-          'Les deux derniers dimanches, à vélo le long de la Qinghe.',
+          '12月は' + fmt(roadKm) + ' km走った。',
+          '最後の2回の日曜日は清河緑道を自転車で走った。',
         ],
       ]
-    : [
-        ['一月，只跑了三次。', '从校园里的 3.9 公里，跑到了 10.1 公里。'],
-        [
-          '两次校园跑，加起来才 6 公里。',
-          '去了一趟洱海，一圈就骑了 127 公里。',
-        ],
-        [
-          '这个月只跑了一次，跑进了京西的山里。',
-          '三月的最后一天，周二，骑向老北。',
-        ],
-        [
-          '四月，骑了 ' + fixed(km(rides)) + ' 公里。',
-          '再骑 ' + fixed(1000 - km(rides)) + ' 公里，就凑满一千了。',
-        ],
-        [
-          '两趟百里画廊，骑了 ' +
-            fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
-            ' 公里。',
-          '跑步还差 ' + fixed(100 - roadKm) + ' 公里就破百了。',
-        ],
-        [
-          '骑车 ' + ride.days + ' 天，跑步 ' + run.days + ' 天。',
-          '只差一天，骑车却多花了近 15 个小时。',
-        ],
-        [
-          '七月，跑了 ' + run.days + ' 天，骑了 ' + ride.days + ' 天。',
-          '第一次，穿跑鞋的日子比骑车的多。',
-        ],
-        [
-          '八月又骑了 ' + ride.count + ' 次。',
-          '月底那趟「四永大棒骨」，骑了 155 公里。',
-        ],
-        [
-          '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
-          '光是松山那一趟，就骑了 248 公里。',
-        ],
-        [
-          '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
-          '又是平局。',
-        ],
-        [
-          '30 天里，跑了 ' + run.days + ' 天。',
-          '抽空还骑了趟 172 公里的「大冻骨」。',
-        ],
-        [
-          '十二月，跑了 ' + fmt(roadKm) + ' 公里。',
-          '最后两个周日，都去清河绿道骑了车。',
-        ],
-      ];
+    : fr
+      ? [
+          [
+            'En janvier, trois courses seulement.',
+            'Sur le campus, je suis passé de 3,9 à 10,1 km.',
+          ],
+          [
+            'Deux courses sur le campus, à peine 6 km.',
+            'Un tour du lac Erhai à vélo, et déjà 127 km.',
+          ],
+          [
+            'Une seule course, dans les montagnes à l’ouest de Pékin.',
+            'Mardi 31 mars, cap sur Laobei.',
+          ],
+          [
+            'En avril, ' + fixed(km(rides)) + ' km à vélo.',
+            'Encore ' +
+              fixed(1000 - km(rides)) +
+              ' km et j’atteignais les 1 000.',
+          ],
+          [
+            'Deux tours de Baili Hualang, ' +
+              fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
+              ' km.',
+            'Il manquait ' + fixed(100 - roadKm) + ' km pour en courir 100.',
+          ],
+          [
+            ride.days + ' jours à vélo, ' + run.days + ' à courir.',
+            'Un jour d’écart, mais près de 15 h de plus à vélo.',
+          ],
+          [
+            'En juillet, ' +
+              run.days +
+              ' jours de course et ' +
+              ride.days +
+              ' de vélo.',
+            'Pour la première fois, les baskets prennent la tête.',
+          ],
+          [
+            'En août, ' + ride.count + ' sorties à vélo.',
+            'Dont 155 km sur la boucle de Siyong en fin de mois.',
+          ],
+          [
+            ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
+            '248 km rien que pour Songshan.',
+          ],
+          [
+            ride.count + ' sorties à vélo et ' + run.count + ' à pied.',
+            'Encore une égalité.',
+          ],
+          [
+            'Sur 30 jours, j’ai couru ' + run.days + ' jours.',
+            'Et trouvé le temps de pédaler 172 km dans le froid.',
+          ],
+          [
+            'En décembre, ' + fmt(roadKm) + ' km de course.',
+            'Les deux derniers dimanches, à vélo le long de la Qinghe.',
+          ],
+        ]
+      : [
+          ['一月，只跑了三次。', '从校园里的 3.9 公里，跑到了 10.1 公里。'],
+          [
+            '两次校园跑，加起来才 6 公里。',
+            '去了一趟洱海，一圈就骑了 127 公里。',
+          ],
+          [
+            '这个月只跑了一次，跑进了京西的山里。',
+            '三月的最后一天，周二，骑向老北。',
+          ],
+          [
+            '四月，骑了 ' + fixed(km(rides)) + ' 公里。',
+            '再骑 ' + fixed(1000 - km(rides)) + ' 公里，就凑满一千了。',
+          ],
+          [
+            '两趟百里画廊，骑了 ' +
+              fmt(km(rides.filter((i) => i.name.includes('百里画廊')))) +
+              ' 公里。',
+            '跑步还差 ' + fixed(100 - roadKm) + ' 公里就破百了。',
+          ],
+          [
+            '骑车 ' + ride.days + ' 天，跑步 ' + run.days + ' 天。',
+            '只差一天，骑车却多花了近 15 个小时。',
+          ],
+          [
+            '七月，跑了 ' + run.days + ' 天，骑了 ' + ride.days + ' 天。',
+            '第一次，穿跑鞋的日子比骑车的多。',
+          ],
+          [
+            '八月又骑了 ' + ride.count + ' 次。',
+            '月底那趟「四永大棒骨」，骑了 155 公里。',
+          ],
+          [
+            '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
+            '光是松山那一趟，就骑了 248 公里。',
+          ],
+          [
+            '骑了 ' + ride.count + ' 次，也跑了 ' + run.count + ' 次。',
+            '又是平局。',
+          ],
+          [
+            '30 天里，跑了 ' + run.days + ' 天。',
+            '抽空还骑了趟 172 公里的「大冻骨」。',
+          ],
+          [
+            '十二月，跑了 ' + fmt(roadKm) + ' 公里。',
+            '最后两个周日，都去清河绿道骑了车。',
+          ],
+        ];
   return memories[month];
 }
 
 export function Transition({ r }: Props) {
-  const { fixed, t, fr } = useReviewText();
+  const { fixed, t, fr, ja, lang } = useReviewText();
   const [dimension, setDimension] = useState<(typeof dimensions)[number]>(
     dimensions[0]
   );
   const [picked, pick] = useState<number>();
   const { key, noun } = dimension;
-  const unit = fr ? { hours: 'h', days: 'j', count: '' }[key] : dimension.unit;
+  const unit = fr
+    ? { hours: 'h', days: 'j', count: '' }[key]
+    : ja
+      ? { hours: 'h', days: '日', count: '回' }[key]
+      : dimension.unit;
   const cross = r.months.findIndex((m) => m.run[key] > m.ride[key]);
   const month = picked ?? Math.max(0, cross);
   const m = r.months[month];
   const display = (value: number) =>
     (key === 'hours' ? fixed(value) : value) + ' ' + unit;
-  const [first, second] = monthMemory(r, month, fr);
+  const [first, second] = monthMemory(r, month, lang);
   return (
     <>
       <div className="yr-tuesday-intro">
@@ -487,7 +549,13 @@ export function Transition({ r }: Props) {
         <div className="yr-crossover" aria-live="polite">
           {cross >= 0 && (
             <>
-              {fr ? (
+              {ja ? (
+                <>
+                  <b>{cross + 1}月</b>、ランの
+                  {{ hours: '時間', days: '日数', count: '回数' }[key]}
+                  が初めて自転車を上回った。
+                </>
+              ) : fr ? (
                 <>
                   En <b>{monthName(cross)}</b>, la course dépasse le vélo pour
                   la première fois en{' '}
@@ -539,7 +607,9 @@ export function Transition({ r }: Props) {
           </span>
         </div>
         <div className="yr-month-note">
-          {fr ? (
+          {ja ? (
+            <>トレイルランを含む{key === 'days' && ' · 同じ種目は1日1回まで'}</>
+          ) : fr ? (
             <>
               Trail inclus{key === 'days' && ' · Un jour par sport au maximum'}
             </>
@@ -588,7 +658,7 @@ function RunReplay({
   sample: NonNullable<ReturnType<typeof milestoneSample>>;
   target: number;
 }) {
-  const { t, fr, fmt } = useReviewText();
+  const { t, fr, fmt, ja } = useReviewText();
   const before: number[][] = [],
     after: number[][] = [];
   for (const [second, lon, lat] of data.route_points ?? []) {
@@ -605,9 +675,11 @@ function RunReplay({
       viewBox="0 0 320 240"
       role="img"
       aria-label={
-        fr
-          ? t(data.name) + ', point au km ' + fmt(target)
-          : data.name + '，圆点为累计 ' + fmt(target) + ' 公里处'
+        ja
+          ? t(data.name) + '、点は累計' + fmt(target) + ' km地点'
+          : fr
+            ? t(data.name) + ', point au km ' + fmt(target)
+            : data.name + '，圆点为累计 ' + fmt(target) + ' 公里处'
       }
     >
       {[before, after].map((points, i) => {
@@ -655,7 +727,7 @@ function RunningMilestone({
   offset: number;
   target: number;
 }) {
-  const { fixed, t, fr, monthDay } = useReviewText();
+  const { fixed, t, fr, monthDay, ja } = useReviewText();
   const { data } = useActivityTimeline(item.run_id);
   const sample = data && milestoneSample(data, offset * 1000);
   const [play, replay] = useState(0);
@@ -688,7 +760,11 @@ function RunningMilestone({
             <span>
               <b>{milestoneClock(item.start_date_local, sample.elapsed)}</b>
             </span>{' '}
-            {fr ? (
+            {ja ? (
+              <>
+                <span>{fixed(offset, 2)} km地点</span>
+              </>
+            ) : fr ? (
               <>
                 <span>Au km {fixed(offset, 2)}</span>
               </>
@@ -699,7 +775,11 @@ function RunningMilestone({
             )}
             {sample.heart != null && (
               <span>
-                {fr ? (
+                {ja ? (
+                  <>
+                    心拍数 <b>{Math.round(sample.heart)}</b> bpm
+                  </>
+                ) : fr ? (
                   <>
                     Pouls <b>{Math.round(sample.heart)}</b> bpm
                   </>
@@ -711,8 +791,8 @@ function RunningMilestone({
               </span>
             )}
             <span>
-              {fr ? 'Allure' : '配速'} <b>{time(Math.round(sample.pace))}</b>{' '}
-              /km
+              {fr ? 'Allure' : ja ? 'ペース' : '配速'}{' '}
+              <b>{time(Math.round(sample.pace))}</b> /km
             </span>
           </p>
         )}
@@ -874,7 +954,7 @@ function RoadChart({
 }
 
 export function Running({ r }: Props) {
-  const { fixed, t, fr, date, fmt, monthDay } = useReviewText();
+  const { fixed, t, fr, date, fmt, monthDay, ja } = useReviewText();
   const total = km(r.road);
   const progress = roadProgress(r);
   const { marks, first } = progress;
@@ -889,7 +969,11 @@ export function Running({ r }: Props) {
             {fmt(total)} <i>km</i>
           </div>
           <div>
-            {fr ? (
+            {ja ? (
+              <>
+                <strong>年間ロードラン{r.road.length}回</strong>
+              </>
+            ) : fr ? (
               <>
                 <strong>{r.road.length} sorties sur route</strong>
               </>
@@ -900,10 +984,14 @@ export function Running({ r }: Props) {
             )}
             <p>
               {km(r.runs) > total
-                ? (fr ? 'Et en trail, ' : '另有越野跑 ') +
+                ? (fr
+                    ? 'Et en trail, '
+                    : ja
+                      ? 'ほかにトレイルラン '
+                      : '另有越野跑 ') +
                   fixed(km(r.runs) - total) +
                   ' km'
-                : (fr ? 'Moyenne de ' : '平均每次 ') +
+                : (fr ? 'Moyenne de ' : ja ? '1回平均 ' : '平均每次 ') +
                   fixed(total / r.road.length) +
                   ' km'}
             </p>
@@ -946,7 +1034,13 @@ export function Running({ r }: Props) {
               <button
                 type="button"
                 key={target}
-                aria-label={fr ? 'Km ' + target : '第 ' + target + t(' 公里')}
+                aria-label={
+                  ja
+                    ? target + ' km地点'
+                    : fr
+                      ? 'Km ' + target
+                      : '第 ' + target + t(' 公里')
+                }
                 aria-pressed={selected === i}
                 onClick={() => select(i)}
               >
@@ -955,7 +1049,11 @@ export function Running({ r }: Props) {
             ))}
           </div>
           <div aria-live="polite">
-            {fr ? (
+            {ja ? (
+              <>
+                <h3>{fmt(hit.target)} km地点</h3>
+              </>
+            ) : fr ? (
               <>
                 <h3>Km {fmt(hit.target)}</h3>
               </>
@@ -972,7 +1070,11 @@ export function Running({ r }: Props) {
         <div className="yr-run-moment">
           <h3>{t('第一趟路跑')}</h3>
           <p>
-            {fr ? (
+            {ja ? (
+              <>
+                初回は{monthDay(r.road[0])}の「{t(r.road[0].name)}」。
+              </>
+            ) : fr ? (
               <>
                 Le {monthDay(r.road[0])}, {t(r.road[0].name)}.
               </>
@@ -1080,14 +1182,19 @@ function Routes({
   );
 }
 export function Snack({ r }: Props) {
-  const { fixed, t, fr } = useReviewText();
+  const { fixed, t, fr, ja } = useReviewText();
   if (r.snacks.length) return <SnackReceipt r={r} />;
   const total = km(r.centuries);
   return (
     <>
       <h2>{t('长途骑行')}</h2>
       <p>
-        {fr ? (
+        {ja ? (
+          <>
+            100 km以上を{r.centuries.length}回、合計<b>{fixed(total, 2)} km</b>
+            。
+          </>
+        ) : fr ? (
           <>
             {r.centuries.length} sorties de 100 km ou plus, soit{' '}
             <b>{fixed(total, 2)} km</b>.
@@ -1100,7 +1207,11 @@ export function Snack({ r }: Props) {
         )}
       </p>
       <Routes items={r.centuries} />
-      {fr ? (
+      {ja ? (
+        <>
+          <p>1回平均{fixed(total / r.centuries.length)} km。</p>
+        </>
+      ) : fr ? (
         <>
           <p>En moyenne, {fixed(total / r.centuries.length)} km.</p>
         </>
@@ -1113,7 +1224,7 @@ export function Snack({ r }: Props) {
   );
 }
 export function Puncture({ r }: Props) {
-  const { fixed, t, fr, fmt, monthDay } = useReviewText();
+  const { fixed, t, fr, fmt, monthDay, ja } = useReviewText();
   const { punctureRide: ride, puncture: back } = r;
   if (!ride) return null;
   const legs = back ? [ride, back] : [ride];
@@ -1128,13 +1239,15 @@ export function Puncture({ r }: Props) {
       <Routes
         items={legs}
         puncture={{
-          label: fr
-            ? 'Trajet de la crevaison'
-            : back
-              ? '爆胎当天的骑行和汽车回程轨迹'
-              : '爆胎当天的骑行轨迹',
+          label: ja
+            ? 'パンクした日の軌跡'
+            : fr
+              ? 'Trajet de la crevaison'
+              : back
+                ? '爆胎当天的骑行和汽车回程轨迹'
+                : '爆胎当天的骑行轨迹',
           start: t('出发'),
-          end: fr ? 'Arrivée' : '骑行终点',
+          end: fr ? 'Arrivée' : ja ? 'ゴール' : '骑行终点',
         }}
       />
       <div className="yr-legs">
@@ -1142,7 +1255,7 @@ export function Puncture({ r }: Props) {
           <div key={leg.run_id}>
             <small style={{ color: i ? orange : blue }}>
               {leg.start_date_local.slice(11, 16)} ·
-              {i ? t('坐车回程') : fr ? 'Départ' : '骑行出发'}
+              {i ? t('坐车回程') : fr ? 'Départ' : ja ? '出発' : '骑行出发'}
             </small>
             <b>{fixed(leg.distance / 1000)} km</b>
             <p>{t(leg.name)}</p>
@@ -1151,7 +1264,11 @@ export function Puncture({ r }: Props) {
       </div>
       {ride.elevation_gain != null && (
         <p>
-          {fr ? (
+          {ja ? (
+            <>
+              獲得標高は<b>{fmt(ride.elevation_gain)} m</b>。
+            </>
+          ) : fr ? (
             <>
               Dénivelé positif de <b>{fmt(ride.elevation_gain)} m</b>.
             </>

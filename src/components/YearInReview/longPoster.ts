@@ -1,3 +1,4 @@
+import type { ReviewLanguage } from './language';
 import { reviewText } from './language';
 import polyline from '@mapbox/polyline';
 import { isActivityExcludedFromTotals, type Activity } from '@/utils/utils';
@@ -18,9 +19,9 @@ export async function longPoster(
   c: CanvasRenderingContext2D,
   r: Report,
   sports: readonly (readonly [string, Activity[], string])[],
-  fr: boolean
+  lang: ReviewLanguage
 ) {
-  const { fixed, t, fmt, date } = reviewText(fr);
+  const { fixed, t, fmt, date, ja, fr } = reviewText(lang);
   const decimal = (n: number) =>
     n.toLocaleString(fr ? 'fr-FR' : 'en-US', {
       minimumFractionDigits: 1,
@@ -95,21 +96,29 @@ export async function longPoster(
   c.lineCap = 'round';
   c.lineJoin = 'round';
   label(
-    fr
-      ? r.days.size + ' jours actifs sur ' + r.dates.length
-      : r.dates.length + ' 天里，有 ' + r.days.size + ' 天在路上。',
+    ja
+      ? r.dates.length + '日のうち' + r.days.size + '日運動'
+      : fr
+        ? r.days.size + ' jours actifs sur ' + r.dates.length
+        : r.dates.length + ' 天里，有 ' + r.days.size + ' 天在路上。',
     70,
     947,
     41
   );
   label(
-    fr
-      ? 'Série de ' +
+    ja
+      ? '最長連続' +
+          r.longestRun +
+          '日 / 休み' +
+          (r.dates.length - r.days.size) +
+          '日'
+      : fr
+        ? 'Série de ' +
           r.longestRun +
           ' j / Repos ' +
           (r.dates.length - r.days.size) +
           ' j'
-      : '最长连续 ' +
+        : '最长连续 ' +
           r.longestRun +
           ' 天   /   休息 ' +
           (r.dates.length - r.days.size) +
@@ -216,9 +225,9 @@ export async function longPoster(
   label(decimal(km(r.road)) + ' km', 565, 2410, 60, orange);
   label(
     r.rides.length +
-      (fr ? ' sorties · ' : ' 次骑行   ·   ') +
+      (fr ? ' sorties · ' : ja ? '回のライド · ' : ' 次骑行   ·   ') +
       r.centuries.length +
-      (fr ? ' ≥ 100 km' : ' 趟百公里'),
+      (fr ? ' ≥ 100 km' : ja ? '回が100 km以上' : ' 趟百公里'),
     70,
     2465,
     30,
@@ -226,9 +235,9 @@ export async function longPoster(
   );
   label(
     r.road.length +
-      (fr ? ' courses · ' : ' 次路跑   ·   ') +
+      (fr ? ' courses · ' : ja ? '回のラン · ' : ' 次路跑   ·   ') +
       r.road.filter((item) => item.distance >= 10000).length +
-      (fr ? ' ≥ 10 km' : ' 次 10KM+'),
+      (fr ? ' ≥ 10 km' : ja ? '回が10 km以上' : ' 次 10KM+'),
     565,
     2465,
     30,
@@ -320,14 +329,14 @@ export async function longPoster(
     (item.elevation_gain ?? 0) > (best.elevation_gain ?? 0) ? item : best
   );
   label(
-    (fr ? 'D+ total  ' : '累计爬升  ') + fmt(r.climb) + ' m',
+    (fr ? 'D+ total  ' : ja ? '累積標高 ' : '累计爬升  ') + fmt(r.climb) + ' m',
     70,
     3005,
     33,
     muted
   );
   label(
-    (fr ? 'D+ max  ' : '单次活动最高  ') +
+    (fr ? 'D+ max  ' : ja ? '1回の最高 ' : '单次活动最高  ') +
       fmt(highest.elevation_gain ?? 0) +
       ' m  ·  ' +
       date(highest),
@@ -343,7 +352,7 @@ export async function longPoster(
   label('吃个肉夹馍', 70, 3282, 42, orange);
   label(
     snacks.length +
-      (fr ? ' sorties · ' : ' 趟骑行  ·  ') +
+      (fr ? ' sorties · ' : ja ? '回のライド · ' : ' 趟骑行  ·  ') +
       fixed(km(snacks), 2) +
       ' km',
     70,
@@ -357,8 +366,8 @@ export async function longPoster(
   label('微信支付', 978, 3248, 26, muted, 'right');
   const paid = snacks.filter((a) => snackTotal([a]) > 0);
   for (const [i, [key, n]] of [
-    ['付款', paid.length + (fr ? '' : ' 笔')],
-    ['朋友请客', snacks.length - paid.length + (fr ? '' : ' 趟')],
+    ['付款', paid.length + (fr ? '' : ja ? '件' : ' 笔')],
+    ['朋友请客', snacks.length - paid.length + (fr ? '' : ja ? '回' : ' 趟')],
     ['实付', '¥ ' + fixed(snackTotal(snacks), 2)],
   ].entries()) {
     const y = 3314 + i * 70;
@@ -418,7 +427,7 @@ export async function longPoster(
   label('—', 514, 3920, 34, muted);
   label(fixed(highTemp) + '℃', 582, 3920, 42, orange);
   label(
-    (fr ? 'Écart ' : '温差 ') + fixed(highTemp - low) + '℃',
+    (fr ? 'Écart ' : ja ? '気温差 ' : '温差 ') + fixed(highTemp - low) + '℃',
     1010,
     3920,
     33,
@@ -428,7 +437,10 @@ export async function longPoster(
   const cold = r.cold[0],
     hot = r.hot[0];
   label(
-    (fr ? 'Min.  ' : '最冷  ') + date(cold) + '  ' + t(cold.name),
+    (fr ? 'Min.  ' : ja ? '最低 ' : '最冷  ') +
+      date(cold) +
+      '  ' +
+      t(cold.name),
     70,
     3985,
     28,
@@ -437,7 +449,7 @@ export async function longPoster(
     515
   );
   label(
-    (fr ? 'Max.  ' : '最热  ') + date(hot) + '  ' + t(hot.name),
+    (fr ? 'Max.  ' : ja ? '最高 ' : '最热  ') + date(hot) + '  ' + t(hot.name),
     1010,
     3985,
     28,
@@ -489,7 +501,18 @@ export async function longPoster(
     grid.busiest[1].size,
   ].forEach((v, i) => {
     label(
-      fmt(v) + (fr ? (i === 2 ? ' j' : '') : i === 2 ? ' 天' : ' 格'),
+      fmt(v) +
+        (fr
+          ? i === 2
+            ? ' j'
+            : ''
+          : ja
+            ? i === 2
+              ? '日'
+              : 'マス'
+            : i === 2
+              ? ' 天'
+              : ' 格'),
       70,
       4270 + 140 * i,
       56,
@@ -521,9 +544,14 @@ export async function longPoster(
   const before = records.length - r.count;
   const tied = r.items[before - 1];
   label(
-    fr
-      ? fmt(before) + ' séances en dix ans. Total égalé le ' + date(tied) + '.'
-      : '过去十年记了 ' +
+    ja
+      ? '過去10年で' + fmt(before) + '回。今年は' + date(tied) + 'に並んだ。'
+      : fr
+        ? fmt(before) +
+          ' séances en dix ans. Total égalé le ' +
+          date(tied) +
+          '.'
+        : '过去十年记了 ' +
           fmt(before) +
           ' 次。今年 ' +
           date(tied) +
@@ -534,13 +562,15 @@ export async function longPoster(
   );
   const day = r.dates.indexOf(tied.start_date_local.slice(0, 10)) + 1;
   label(
-    fr
-      ? 'En ' +
+    ja
+      ? 'わずか' + day + '日。その後さらに' + fmt(r.count - before) + '回。'
+      : fr
+        ? 'En ' +
           day +
           ' jours. Puis ' +
           fmt(r.count - before) +
           ' séances de plus.'
-      : '只用了 ' +
+        : '只用了 ' +
           day +
           ' 天。后来，又记了 ' +
           fmt(r.count - before) +
@@ -576,9 +606,11 @@ export async function longPoster(
       'center'
     );
     label(
-      fr
-        ? 'N° ' + fmt([1, 636, 800, 1000][i])
-        : '第 ' + fmt([1, 636, 800, 1000][i]) + ' 条',
+      ja
+        ? fmt([1, 636, 800, 1000][i]) + '回目'
+        : fr
+          ? 'N° ' + fmt([1, 636, 800, 1000][i])
+          : '第 ' + fmt([1, 636, 800, 1000][i]) + ' 条',
       x,
       5750,
       32,

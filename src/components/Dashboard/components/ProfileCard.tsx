@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { memo } from 'react';
 import type { Activity, SportFilter } from '../types';
 import { useLocale } from '../hooks/useLocale';
@@ -53,7 +54,7 @@ export const ProfileCard = memo(function ProfileCard({
     if (p) provinces.add(p);
   }
 
-  const formatHours = (secs: number) => `${(secs / 3600).toFixed(1)}h`;
+  const formatHours = (secs: number) => `${decimal(locale, secs / 3600)}h`;
 
   const latest =
     activities.length > 0
@@ -69,7 +70,7 @@ export const ProfileCard = memo(function ProfileCard({
     if (locale === 'zh') {
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
     }
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -169,7 +170,9 @@ export const ProfileCard = memo(function ProfileCard({
             </svg>
             {t('activities')}
           </p>
-          <p className="text-lg font-bold">{totalCount.toLocaleString()}</p>
+          <p className="text-lg font-bold">
+            {totalCount.toLocaleString(locale)}
+          </p>
         </div>
         <div className="border-x border-[var(--color-border)]">
           <p className="flex items-center justify-center gap-1 text-xs text-[var(--color-muted)]">
@@ -205,7 +208,7 @@ export const ProfileCard = memo(function ProfileCard({
                 d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            {locale === 'zh' ? '时间' : 'Time'}
+            {localize(locale, '时间', 'Time', 'Temps', '時間')}
           </p>
           <p className="text-lg font-bold">{formatHours(totalSeconds)}</p>
         </div>
@@ -215,7 +218,13 @@ export const ProfileCard = memo(function ProfileCard({
       {latest && (
         <div className="mt-4 border-t border-[var(--color-border)] pt-4">
           <p className="mb-1 text-xs text-[var(--color-muted)]">
-            {locale === 'zh' ? '最近活动' : 'Latest Activity'}
+            {localize(
+              locale,
+              '最近活动',
+              'Latest Activity',
+              'Dernière activité',
+              '最新の活動'
+            )}
           </p>
           <p className="text-sm font-medium">
             {latest.type === 'Run' ? '🏃 ' : '🚴 '}

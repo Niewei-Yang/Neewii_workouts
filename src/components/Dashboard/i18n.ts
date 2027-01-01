@@ -1,5 +1,20 @@
-export type Locale = 'zh' | 'en';
+export type Locale = 'zh' | 'en' | 'fr' | 'ja';
 
+export const languageNames = {
+  zh: '中文',
+  en: 'English',
+  fr: 'Français',
+  ja: '日本語',
+} as const;
+export function localize(
+  locale: Locale,
+  zh: string,
+  en: string,
+  fr: string,
+  ja: string
+) {
+  return { zh, en, fr, ja }[locale];
+}
 export const messages: Record<Locale, Record<string, string>> = {
   zh: {
     totalDistance: '总距离',
@@ -83,4 +98,91 @@ export const messages: Record<Locale, Record<string, string>> = {
     pageOf: 'of',
     pages: '',
   },
+  fr: {
+    totalDistance: 'Distance totale',
+    yearlyGoal: 'Objectif annuel',
+    monthlyGoal: 'Objectif mensuel',
+    streak: 'Série',
+    activities: 'activités',
+    runs: 'courses',
+    years: 'ans',
+    countries: 'pays',
+    provinces: 'provinces',
+    longest: 'Record',
+    days: 'jours',
+    weeks: 'semaines',
+    vsLastYear: 'vs l’an dernier',
+    vsLastMonth: 'vs le mois dernier',
+    all: 'Tout',
+    run: 'Course',
+    heatmapTitle: 'Calendrier d’activité',
+    less: 'Moins',
+    more: 'Plus',
+    activityLog: 'Journal sportif',
+    showing: 'Résultats',
+    of: 'sur',
+    home: 'Accueil',
+    tracks: 'Parcours',
+    summary: 'Bilan',
+    loading: 'Chargement…',
+    calendarActivities: 'activités',
+    date: 'Date',
+    type: 'Type',
+    name: 'Nom',
+    distance: 'Distance',
+    duration: 'Durée',
+    pace: 'Allure/vitesse',
+    hr: 'FC',
+    elevation: 'Dénivelé',
+    weather: 'Météo',
+    page: 'Page',
+    pageOf: 'sur',
+    pages: '',
+  },
+  ja: {
+    totalDistance: '総距離',
+    yearlyGoal: '年間目標',
+    monthlyGoal: '月間目標',
+    streak: '連続記録',
+    activities: '件',
+    runs: '回',
+    years: '年',
+    countries: 'か国',
+    provinces: '省',
+    longest: '最長',
+    days: '日',
+    weeks: '週間',
+    vsLastYear: '前年同期比',
+    vsLastMonth: '先月同期比',
+    all: 'すべて',
+    run: 'ラン',
+    heatmapTitle: '活動ヒートマップ',
+    less: '少',
+    more: '多',
+    activityLog: '活動記録',
+    showing: '表示中',
+    of: '/',
+    home: 'ホーム',
+    tracks: '軌跡',
+    summary: '集計',
+    loading: '読み込み中…',
+    calendarActivities: '件',
+    date: '日付',
+    type: '種目',
+    name: '名前',
+    distance: '距離',
+    duration: '時間',
+    pace: 'ペース・速度',
+    hr: '心拍数',
+    elevation: '獲得標高',
+    weather: '天気',
+    page: '第',
+    pageOf: '/',
+    pages: 'ページ',
+  },
 };
+
+export function decimal(locale: Locale, value: number, digits = 1) {
+  const number = value.toFixed(digits);
+  return locale === 'fr' ? number.replace('.', ',') : number;
+}

@@ -130,7 +130,7 @@ function SnackRoutes({
 }
 
 export function SnackReceipt({ r }: { r: Report }) {
-  const { fixed, t, fr, date, fmt } = useReviewText();
+  const { fixed, t, fr, date, fmt, ja } = useReviewText();
   const paid = r.rides.filter((i) => visits[i.run_id]?.yuan != null);
   const all = r.rides.filter(isSnackRide);
   const [selected, pick] = useState<Activity>();
@@ -149,7 +149,8 @@ export function SnackReceipt({ r }: { r: Report }) {
         <div className="yr-slip-title">
           <strong>{t('昌顺马记')}</strong>
           <span>
-            {r.year} / {fr ? 'Ticket annuel' : '年度消费小票'}
+            {r.year} /{' '}
+            {fr ? 'Ticket annuel' : ja ? '年間レシート' : '年度消费小票'}
           </span>
         </div>
         <div className="yr-slip-list">
@@ -173,7 +174,11 @@ export function SnackReceipt({ r }: { r: Report }) {
           })}
         </div>
         <div className="yr-slip-total">
-          {fr ? (
+          {ja ? (
+            <>
+              <span>支払合計 · {paid.length}件</span>
+            </>
+          ) : fr ? (
             <>
               <span>Total · {paid.length} achats</span>
             </>
@@ -185,7 +190,11 @@ export function SnackReceipt({ r }: { r: Report }) {
           <b>¥{fixed(total, 2)}</b>
         </div>
         <div className="yr-slip-data">
-          {fr ? (
+          {ja ? (
+            <>
+              <span>ライド{all.length}回</span>
+            </>
+          ) : fr ? (
             <>
               <span>{all.length} sorties</span>
             </>
@@ -200,7 +209,9 @@ export function SnackReceipt({ r }: { r: Report }) {
           </span>
         </div>
         <div className="yr-slip-end">
-          {fr ? (
+          {ja ? (
+            <>送料 ¥0.00 / 店頭受け取り</>
+          ) : fr ? (
             <>Livraison 0 ¥ · Retrait sur place</>
           ) : (
             <> 配送费 ¥0.00&emsp; /&emsp; 配送方式&emsp;自提</>
@@ -225,13 +236,17 @@ export function SnackReceipt({ r }: { r: Report }) {
           ) : (
             <div className="yr-snack-intro">
               <p>
-                {fr ? (
+                {ja ? (
+                  <>{r.snacks.length}回は「肉夾饃」と記録した。</>
+                ) : fr ? (
                   <>{r.snacks.length} sorties mentionnent un roujiamo.</>
                 ) : (
                   <> 有 {r.snacks.length} 趟，我写了「肉夹馍」。</>
                 )}
                 <br />
-                {fr ? (
+                {ja ? (
+                  <>残りの{all.length - r.snacks.length}回は書かなかった。</>
+                ) : fr ? (
                   <>Pour les {all.length - r.snacks.length} autres, rien.</>
                 ) : (
                   <> 还有 {all.length - r.snacks.length} 趟，我没写。</>
@@ -239,7 +254,11 @@ export function SnackReceipt({ r }: { r: Report }) {
               </p>
               <strong>{t('但微信支付记得。')}</strong>
               <div>
-                {fr ? (
+                {ja ? (
+                  <>
+                    自腹{paid.length}回 · おごり{all.length - paid.length}回
+                  </>
+                ) : fr ? (
                   <>
                     {paid.length} payés · {all.length - paid.length} offerts
                   </>

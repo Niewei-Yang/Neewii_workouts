@@ -1,3 +1,4 @@
+import type { ReviewLanguage } from './language';
 import { useReviewText, reviewText } from './language';
 import { useEffect, useRef, useState } from 'react';
 import { type Report, km, hours, time } from './review';
@@ -13,9 +14,9 @@ import { encode } from 'uqr';
 const lime = '#ceff00',
   white = '#f5f5f5',
   gray = '#bababa';
-async function poster(r: Report, full: boolean, fr: boolean) {
-  const { fixed, t, fmt, date } = reviewText(fr);
-  const url = REPORT_URL + (fr ? '?lang=fr' : '');
+async function poster(r: Report, full: boolean, lang: ReviewLanguage) {
+  const { fixed, t, fmt, date, ja, fr } = reviewText(lang);
+  const url = REPORT_URL + (lang === 'zh' ? '' : '?lang=' + lang);
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = full ? 6240 : 1920;
@@ -55,7 +56,16 @@ async function poster(r: Report, full: boolean, fr: boolean) {
     orange = '#ff903e',
     green = '#69da9a';
   const route = coverRoute(r);
-  text(fr ? 'Bilan sportif ' + r.year : r.year + ' 运动年报', 66, 122, 69);
+  text(
+    ja
+      ? r.year + '年の運動記録'
+      : fr
+        ? 'Bilan sportif ' + r.year
+        : r.year + ' 运动年报',
+    66,
+    122,
+    69
+  );
   const cat = new Image();
   cat.src = avatar;
   await cat.decode();
@@ -81,7 +91,7 @@ async function poster(r: Report, full: boolean, fr: boolean) {
     500
   );
   const wheel = new Image();
-  wheel.src = distanceWheel(fr);
+  wheel.src = distanceWheel;
   await wheel.decode();
   ctx.drawImage(wheel, 650, 176, 370, 370);
   rule(552);
@@ -113,7 +123,7 @@ async function poster(r: Report, full: boolean, fr: boolean) {
   ] as const;
   const active = sports.filter(([, list]) => list.length);
   if (full) {
-    await longPoster(ctx, r, active, fr);
+    await longPoster(ctx, r, active, lang);
     ctx.translate(0, canvas.height - 1920);
   } else {
     const lineHeight = Math.min(90, 350 / active.length);
@@ -153,7 +163,9 @@ async function poster(r: Report, full: boolean, fr: boolean) {
         day: date(r.mountain),
         label: r.mountain.name,
         value:
-          (fr ? 'D+ ' : '爬升 ') + fmt(r.mountain.elevation_gain || 0) + ' m',
+          (fr ? 'D+ ' : ja ? '獲得標高 ' : '爬升 ') +
+          fmt(r.mountain.elevation_gain || 0) +
+          ' m',
         color: blue,
       });
     if (route && route.item !== r.mountain)
@@ -258,7 +270,7 @@ async function poster(r: Report, full: boolean, fr: boolean) {
 }
 
 export function Recap({ r }: { r: Report }) {
-  const { t, fr, fmt } = useReviewText();
+  const { t, fr, fmt, ja, lang } = useReviewText();
   const preview = useRef<HTMLDialogElement>(null);
   const [full, setFull] = useState(true);
   const [images, setImages] = useState<string[]>([]);
@@ -267,7 +279,7 @@ export function Recap({ r }: { r: Report }) {
     setImages([]);
     const urls: string[] = [];
     for (const [i, large] of [true, false].entries()) {
-      poster(r, large, fr)
+      poster(r, large, lang)
         .then((blob) => {
           if (!active) return;
           urls[i] = URL.createObjectURL(blob);
@@ -286,7 +298,7 @@ export function Recap({ r }: { r: Report }) {
         if (url) URL.revokeObjectURL(url);
       });
     };
-  }, [r, fr]);
+  }, [r, lang]);
   const image = images[full ? 0 : 1];
   const title = full ? t('完整长图') : t('精简版');
   const save = image && (
@@ -296,33 +308,39 @@ export function Recap({ r }: { r: Report }) {
       download={
         'Neewii-' +
         r.year +
-        (fr ? '-fr' : '') +
+        (lang === 'zh' ? '' : '-' + lang) +
         (full ? '-full' : '-tracks') +
         '.png'
       }
     >
-      {fr ? 'Télécharger' : '保存' + title} ↓
+      {ja ? title + 'を保存' : fr ? 'Télécharger' : '保存' + title} ↓
     </a>
   );
-  const alt = fr
-    ? 'Bilan ' + r.year + ', ' + fmt(r.km) + ' km, ' + r.count + ' séances'
-    : r.year +
-      ' 运动年报，全年 ' +
-      fmt(r.km) +
-      ' 公里，运动 ' +
-      r.count +
-      t(' 次');
+  const alt = ja
+    ? r.year + '年の運動記録、' + fmt(r.km) + ' km、' + r.count + '回'
+    : fr
+      ? 'Bilan ' + r.year + ', ' + fmt(r.km) + ' km, ' + r.count + ' séances'
+      : r.year +
+        ' 运动年报，全年 ' +
+        fmt(r.km) +
+        ' 公里，运动 ' +
+        r.count +
+        t(' 次');
   return (
     <div className="yr-recap">
       <div className="yr-recap-controls">
         <h2>
-          {fr ? 'Mon année ' : '我的 '}
+          {ja ? '私の' : fr ? 'Mon année ' : '我的 '}
           {r.year}
         </h2>
         <div className="yr-recap-stats">
           <b>{fmt(r.km)}</b> km
           <p>
-            {fr ? (
+            {ja ? (
+              <>
+                {r.days.size}日 / {fmt(r.count)}回の運動
+              </>
+            ) : fr ? (
               <>
                 {r.days.size} jours / {fmt(r.count)} séances
               </>
@@ -333,7 +351,12 @@ export function Recap({ r }: { r: Report }) {
             )}
           </p>
           <p className="yr-recap-note">
-            {fr ? (
+            {ja ? (
+              <>
+                「{t(r.items[0].name)}」で始まり、
+                <br />「{t(r.items.at(-1)!.name)}」で締めくくった。
+              </>
+            ) : fr ? (
               <>
                 Début · {t(r.items[0].name)}
                 <br />

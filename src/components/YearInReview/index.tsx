@@ -1,3 +1,5 @@
+import { reviewText, type ReviewLanguage } from './language';
+import LanguageSelect from '../LanguageSelect';
 import { useReviewText, monthName, frenchDay } from './language';
 import { TYPE_PALETTES } from '../Dashboard/utils/heatmap';
 import { activityTypeLabel } from '../Dashboard/utils/activityTypes';
@@ -109,13 +111,21 @@ function Cover({ r }: { r: Report }) {
   );
 }
 
-function openingTitle(r: Report, fr: boolean) {
+function openingTitle(r: Report, lang: ReviewLanguage) {
   const openingPlace = r.items[0].location_country
     ?.split(/[,，]/)
     .map((part) => part.trim())
     .find((part) => part.endsWith('镇'))
     ?.replace(/镇$/, '');
-  if (fr)
+  if (lang === 'ja')
+    return (
+      reviewText(lang).monthDay(r.items[0]) +
+      (openingPlace
+        ? '、' + (openingPlace === '窦店' ? '竇店' : openingPlace) + 'で'
+        : '、') +
+      '始動'
+    );
+  if (lang === 'fr')
     return (
       'Départ le ' +
       frenchDay(r.items[0]) +
@@ -130,7 +140,7 @@ function openingTitle(r: Report, fr: boolean) {
 }
 
 function Totals({ r }: { r: Report }) {
-  const { t, fr, fmt, monthDay } = useReviewText();
+  const { t, fr, fmt, monthDay, ja, lang } = useReviewText();
   const last = km(
     r.history.filter(
       (i) =>
@@ -147,7 +157,7 @@ function Totals({ r }: { r: Report }) {
   const milestone = last > 0 ? r.items[crossing] : undefined;
   return (
     <>
-      <h2>{openingTitle(r, fr)}</h2>
+      <h2>{openingTitle(r, lang)}</h2>
       <div className="yr-total">
         <p>{t('累计运动距离')}</p>
         <strong>
@@ -163,10 +173,12 @@ function Totals({ r }: { r: Report }) {
             ? 'Distance par jour en ' +
               r.year +
               ' : la longueur indique la distance'
-            : r.year + ' 年每日运动距离，辐条越长，距离越远'
+            : ja
+              ? r.year + '年の一日ごとの距離。長い線ほど長い距離。'
+              : r.year + ' 年每日运动距离，辐条越长，距离越远'
         }
       >
-        <img src={distanceWheel(fr)} alt="" />
+        <img src={distanceWheel} alt="" />
       </div>
       <svg
         className="yr-year-grid"
@@ -193,8 +205,8 @@ function Totals({ r }: { r: Report }) {
       </svg>
       <div className="yr-stats">
         {[
-          [r.days.size, fr ? '' : '天', t('有运动记录')],
-          [r.count, fr ? '' : '次', t('运动次数')],
+          [r.days.size, fr ? '' : ja ? '日' : '天', t('有运动记录')],
+          [r.count, fr ? '' : ja ? '回' : '次', t('运动次数')],
           [r.hours, fr ? 'h' : t('小时'), t('运动时长')],
           [r.climb, fr ? 'm' : t('米'), t('累计爬升')],
         ].map(([v, u, label]) => (
@@ -207,7 +219,12 @@ function Totals({ r }: { r: Report }) {
       <p>
         {last > 0 && delta !== 0 && (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                昨年より<b>{fmt(Math.abs(delta))} km</b>
+                {delta > 0 ? '多く' : '少なく'}走った。
+              </>
+            ) : fr ? (
               <>
                 <b>{fmt(Math.abs(delta))} km</b> de{' '}
                 {delta > 0 ? 'plus' : 'moins'} que l’an dernier.
@@ -223,7 +240,11 @@ function Totals({ r }: { r: Report }) {
         )}
         {milestone && (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                {monthDay(milestone)}、今年{crossing + 1}回目の運動。
+              </>
+            ) : fr ? (
               <>
                 Le {monthDay(milestone)}, séance n° {crossing + 1}.
               </>
@@ -244,7 +265,7 @@ function Totals({ r }: { r: Report }) {
 }
 
 function Calendar({ r }: { r: Report }) {
-  const { t, fr, monthDay } = useReviewText();
+  const { t, fr, monthDay, ja } = useReviewText();
   const gapIndex = r.gap ? r.dates.indexOf(r.gap) : -1;
   const entry = (offset: number, name: string) =>
     r.items.find(
@@ -274,7 +295,12 @@ function Calendar({ r }: { r: Report }) {
       <p>
         {summerToSnow && r.gapTrip === '去吃淮阳府' ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                夏から雪の季節まで、あと少しで<b>{2 * r.longestRun + 1}日</b>
+                連続だった。
+              </>
+            ) : fr ? (
               <>
                 De l’été à la neige, j’ai failli enchaîner{' '}
                 <b>{2 * r.longestRun + 1} jours</b>.
@@ -290,7 +316,11 @@ function Calendar({ r }: { r: Report }) {
           </>
         ) : r.gap ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                <b>{2 * r.longestRun + 1}日間</b>に、空白は一つだけ。
+              </>
+            ) : fr ? (
               <>
                 Une seule case vide en <b>{2 * r.longestRun + 1} jours</b>.
               </>
@@ -300,7 +330,12 @@ function Calendar({ r }: { r: Report }) {
               </>
             )}
             <br />
-            {fr ? (
+            {ja ? (
+              <>
+                {Number(r.gap.slice(5, 7))}月{Number(r.gap.slice(8))}
+                日は休んだ。
+              </>
+            ) : fr ? (
               <>Un jour de repos le {frenchDay({ start_date_local: r.gap })}.</>
             ) : (
               <>
@@ -309,6 +344,8 @@ function Calendar({ r }: { r: Report }) {
               </>
             )}
           </>
+        ) : ja ? (
+          <>最長記録は連続{r.longestRun}日</>
         ) : fr ? (
           <>Ma plus longue série, {r.longestRun} jours</>
         ) : (
@@ -330,7 +367,7 @@ function Calendar({ r }: { r: Report }) {
                     <i key={color} style={{ backgroundColor: color }} />
                   ))}
                 </span>
-                {fr ? t(type) : activityTypeLabel(type, 'zh')}
+                {fr || ja ? t(type) : activityTypeLabel(type, 'zh')}
               </span>
             ))}
         </div>
@@ -355,7 +392,9 @@ function Calendar({ r }: { r: Report }) {
                         date +
                         (count
                           ? ' · ' +
-                            (fr ? t(type) : activityTypeLabel(type, 'zh')) +
+                            (fr || ja
+                              ? t(type)
+                              : activityTypeLabel(type, 'zh')) +
                             ' · ' +
                             count +
                             t(' 次运动')
@@ -384,7 +423,11 @@ function Calendar({ r }: { r: Report }) {
       <p>
         {r.gap ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                空白の前も後も、ちょうど<b>{r.longestRun}日</b>ずつ。
+              </>
+            ) : fr ? (
               <>
                 De chaque côté, exactement <b>{r.longestRun} jours</b> de sport.
               </>
@@ -394,6 +437,8 @@ function Calendar({ r }: { r: Report }) {
               </>
             )}
           </>
+        ) : ja ? (
+          <>今年は{r.days.size}日運動した。</>
         ) : fr ? (
           <>{r.days.size} jours de sport cette année.</>
         ) : (
@@ -407,7 +452,7 @@ function Calendar({ r }: { r: Report }) {
 }
 
 function Rides({ r }: { r: Report }) {
-  const { fixed, t, fr, date, fmt, monthDay } = useReviewText();
+  const { fixed, t, fr, date, fmt, monthDay, ja } = useReviewText();
   const [selectedId, select] = useState<number>();
   const [phase, setPhase] = useState<'start' | 'highlight' | 'story' | 'done'>(
     'start'
@@ -442,7 +487,11 @@ function Rides({ r }: { r: Report }) {
     <>
       <h2>{t(rideTitle(r))}</h2>
       <p>
-        {fr ? (
+        {ja ? (
+          <>
+            年間<b>{fmt(r.rideKm)} km</b>、合計{r.rides.length}回のライド。
+          </>
+        ) : fr ? (
           <>
             <b>{fmt(r.rideKm)} km</b> en {r.rides.length} sorties.
           </>
@@ -454,7 +503,11 @@ function Rides({ r }: { r: Report }) {
         <br />
         {r.centuries.length ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                100 km以上は<b>{r.centuries.length}回</b>。
+              </>
+            ) : fr ? (
               <>
                 <b>{r.centuries.length} sorties</b> d’au moins 100 km.{' '}
               </>
@@ -467,7 +520,12 @@ function Rides({ r }: { r: Report }) {
               <>{t('头一趟就绕了洱海一圈。')}</>
             ) : (
               <>
-                {fr ? (
+                {ja ? (
+                  <>
+                    初回は{monthDay(r.centuries[0])}の「{t(r.centuries[0].name)}
+                    」。
+                  </>
+                ) : fr ? (
                   <>
                     La première le {monthDay(r.centuries[0])},{' '}
                     {t(r.centuries[0].name)}.
@@ -484,7 +542,12 @@ function Rides({ r }: { r: Report }) {
           </>
         ) : (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                一番長い日は<b>{fixed((r.longest?.distance ?? 0) / 1000)} km</b>
+                走った。
+              </>
+            ) : fr ? (
               <>
                 Ma plus longue sortie,{' '}
                 <b>{fixed((r.longest?.distance ?? 0) / 1000)} km</b>.
@@ -606,7 +669,7 @@ function startPlace(item: Activity) {
 }
 
 function Finale({ r }: { r: Report }) {
-  const { fixed, t, fr, fmt } = useReviewText();
+  const { fixed, t, fr, fmt, ja } = useReviewText();
   if (hasDecade(r)) return <Decade r={r} />;
   const last = r.longest || r.items[r.items.length - 1];
   const year = Number(r.first.start_date_local.slice(0, 4));
@@ -620,7 +683,13 @@ function Finale({ r }: { r: Report }) {
   return (
     <>
       <h2>
-        {fr ? (
+        {ja ? (
+          <>
+            {r.echo
+              ? '最初の記録から' + fmt(r.longestRideNumber) + '回目まで'
+              : '初めての記録'}
+          </>
+        ) : fr ? (
           <>
             {r.echo
               ? 'Du premier tracé au n° ' + fmt(r.longestRideNumber)
@@ -662,7 +731,12 @@ function Finale({ r }: { r: Report }) {
         {decade ? (
           <span className="yr-memory-story">
             <span>
-              {fr ? (
+              {ja ? (
+                <>
+                  あの午後、宜賓で{convertMovingTime2Sec(r.first.moving_time)}
+                  秒走った。
+                </>
+              ) : fr ? (
                 <>
                   Cet après-midi à Yibin, j’ai couru{' '}
                   {convertMovingTime2Sec(r.first.moving_time)} secondes.
@@ -675,7 +749,12 @@ function Finale({ r }: { r: Report }) {
               )}
             </span>
             <span>
-              {fr ? (
+              {ja ? (
+                <>
+                  10年後、沙河を出発して自転車で{Math.floor(rideSeconds / 3600)}
+                  時間{Math.floor(rideSeconds / 60) % 60}分。
+                </>
+              ) : fr ? (
                 <>
                   Dix ans après, j’ai pédalé depuis Shahe pendant{' '}
                   {Math.floor(rideSeconds / 3600)} h{' '}
@@ -688,7 +767,11 @@ function Finale({ r }: { r: Report }) {
                 </>
               )}
             </span>
-            {fr ? (
+            {ja ? (
+              <>
+                <span>あの道を何回走れば追いつくだろう？</span>
+              </>
+            ) : fr ? (
               <>
                 <span>Combien de fois faudrait-il refaire ce trajet ?</span>
               </>
@@ -698,7 +781,11 @@ function Finale({ r }: { r: Report }) {
               </>
             )}
             <span>
-              {fr ? (
+              {ja ? (
+                <>
+                  <b>1,000回</b>走っても、あと<b>{extraMeters} m</b>。
+                </>
+              ) : fr ? (
                 <>
                   Après <b>1 000 tours</b>, il manquerait <b>{extraMeters} m</b>
                   .
@@ -712,7 +799,13 @@ function Finale({ r }: { r: Report }) {
           </span>
         ) : r.echo ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                10年前は{fixed(r.first.distance)} m。
+                <br />
+                今年は{fixed(last.distance / 1000)} km。
+              </>
+            ) : fr ? (
               <>
                 Il y a dix ans, {fixed(r.first.distance)} m.
                 <br />
@@ -730,7 +823,13 @@ function Finale({ r }: { r: Report }) {
           </>
         ) : (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                {year}年の「{t(r.first.name)}」から始まった。
+                <br />
+                今年は「{t(last.name)}」。
+              </>
+            ) : fr ? (
               <>
                 Première séance en {year}, « {t(r.first.name)} ».
                 <br />
@@ -758,14 +857,14 @@ function rideTitle(r: Report) {
       : '最远的一骑';
 }
 
-function chapters(r: Report, fr: boolean) {
+function chapters(r: Report, lang: ReviewLanguage) {
   const pages = [
     {
       Page: Cover,
       label: r.echo ? '十年后' : '我的运动日历',
       chapter: 'YEAR IN MOTION',
     },
-    { Page: Totals, label: openingTitle(r, fr), chapter: 'OVERVIEW' },
+    { Page: Totals, label: openingTitle(r, lang), chapter: 'OVERVIEW' },
     {
       Page: Calendar,
       label: r.gap ? '空的那一格' : '运动日历',
@@ -788,7 +887,9 @@ function chapters(r: Report, fr: boolean) {
     { Page: Finale, label: '后来，又是一个午后。', chapter: 'A DECADE' },
     {
       Page: Recap,
-      label: (fr ? 'Mon année ' : '我的 ') + r.year,
+      label:
+        (lang === 'ja' ? '私の' : lang === 'fr' ? 'Mon année ' : '我的 ') +
+        r.year,
       chapter: 'RECAP',
     },
   ];
@@ -817,7 +918,7 @@ function chapters(r: Report, fr: boolean) {
 }
 
 export default function YearInReview() {
-  const { t, fr } = useReviewText();
+  const { t, fr, ja } = useReviewText();
   const records = useActivityRecords();
   const { year } = useParams();
   const { hash, search } = useLocation();
@@ -830,7 +931,9 @@ export default function YearInReview() {
         <p>
           {fr
             ? 'Aucune activité en ' + REPORT_YEAR
-            : REPORT_YEAR + ' 年还没有运动记录。'}
+            : ja
+              ? REPORT_YEAR + '年の記録はまだありません。'
+              : REPORT_YEAR + ' 年还没有运动记录。'}
         </p>
         <Link to="/dashboard/summary">{t('返回运动统计')}</Link>
       </main>
@@ -839,10 +942,10 @@ export default function YearInReview() {
 }
 
 function Reader({ r }: { r: Report }) {
-  const { t, fr } = useReviewText();
+  const { t, fr, ja, lang } = useReviewText();
   const pages = useMemo(
-    () => chapters(r, fr).map((p) => ({ ...p, label: t(p.label) })),
-    [r, fr, t]
+    () => chapters(r, lang).map((p) => ({ ...p, label: t(p.label) })),
+    [r, lang, t]
   );
   const navigate = useNavigate();
   const menu = useRef<HTMLDialogElement>(null);
@@ -873,12 +976,15 @@ function Reader({ r }: { r: Report }) {
   useEffect(() => {
     const old = document.title;
     document.title =
-      (fr ? 'Bilan sportif ' + r.year : r.year + ' 年度运动报告') +
-      ' · NEEWII.PAGE';
+      (ja
+        ? r.year + '年の運動レポート'
+        : fr
+          ? 'Bilan sportif ' + r.year
+          : r.year + ' 年度运动报告') + ' · NEEWII.PAGE';
     return () => {
       document.title = old;
     };
-  }, [r.year, fr]);
+  }, [r.year, fr, ja]);
   const lastWheel = useRef(-Infinity);
   const start = useRef(0);
   useEffect(() => {
@@ -906,7 +1012,12 @@ function Reader({ r }: { r: Report }) {
         !['ArrowLeft', 'ArrowRight'].includes(e.key)
       )
         return;
-      if (menu.current?.open || e.target instanceof HTMLInputElement) return;
+      if (
+        menu.current?.open ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLSelectElement
+      )
+        return;
       if (e.key === 'Home') go(0);
       if (e.key === 'End') go(pages.length - 1);
       if (['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key)) step(1);
@@ -922,28 +1033,25 @@ function Reader({ r }: { r: Report }) {
   const { Page, chapter } = pages[index];
 
   return (
-    <main className="yr" lang={fr ? 'fr' : 'zh-CN'}>
+    <main className="yr" lang={lang === 'zh' ? 'zh-CN' : lang}>
       <div className="yr-bar">
         <Link to="/dashboard" className="yr-logo">
           NEEWII<span>.</span>PAGE
         </Link>
-        <button
-          type="button"
-          className="yr-language"
-          lang={fr ? 'zh-CN' : 'fr'}
-          aria-label={fr ? '切换到中文' : 'Passer au français'}
-          onClick={() => {
+        <LanguageSelect
+          report
+          value={lang}
+          onChange={(value) => {
             const params = new URLSearchParams(search);
-            if (fr) params.delete('lang');
-            else params.set('lang', 'fr');
+            if (value === 'zh') params.delete('lang');
+            else params.set('lang', value);
             navigate(
               { search: params.toString(), hash },
               { replace: true, state }
             );
           }}
-        >
-          {fr ? '中文' : 'Français'}
-        </button>
+        />
+
         <button
           onClick={() => menu.current?.showModal()}
           aria-haspopup="dialog"
@@ -979,7 +1087,11 @@ function Reader({ r }: { r: Report }) {
       >
         <div>
           <div className="yr-menu-title">
-            {fr ? 'Bilan sportif ' + r.year : r.year + ' 年度运动报告'}
+            {ja
+              ? r.year + '年の運動レポート'
+              : fr
+                ? 'Bilan sportif ' + r.year
+                : r.year + ' 年度运动报告'}
             <button
               aria-label={t('关闭目录')}
               onClick={() => menu.current?.close()}
@@ -1030,7 +1142,7 @@ function Reader({ r }: { r: Report }) {
               />
             ))}
           </nav>
-          <small lang={fr ? 'fr' : 'en'}>
+          <small lang={lang === 'zh' ? 'en' : lang}>
             {t(
               Page === Finale &&
                 r.year - Number(r.first.start_date_local.slice(0, 4)) !== 10

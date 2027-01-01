@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { useLocale } from '../hooks/useLocale';
 import type { Activity } from '../types';
 import { isRunning } from '../utils/activityTypes';
@@ -18,7 +19,7 @@ export function RaceSplits({
   onSelect: (index: number) => void;
 }) {
   const { locale } = useLocale();
-  const zh = locale === 'zh';
+
   const splits = activity.race_splits;
   if (!activity.is_race || !isRunning(activity.type) || !splits?.length)
     return null;
@@ -35,12 +36,22 @@ export function RaceSplits({
             className={`${splitGrid} mb-2 text-right text-[11px] text-[var(--color-muted)]`}
           >
             <h3 className="col-span-2 text-left text-xs font-medium text-[var(--color-text)]">
-              {zh ? '每公里配速' : 'Kilometre splits'}
+              {localize(
+                locale,
+                '每公里配速',
+                'Kilometre splits',
+                'Allure par kilomètre',
+                '1 kmごとのペース'
+              )}
             </h3>
             <span
-              title={
-                zh ? '按经过时间计算，含停留' : 'Elapsed time including stops'
-              }
+              title={localize(
+                locale,
+                '按经过时间计算，含停留',
+                'Elapsed time including stops',
+                'Temps écoulé, pauses comprises',
+                '停止時間を含む経過時間'
+              )}
             >
               min/km
             </span>

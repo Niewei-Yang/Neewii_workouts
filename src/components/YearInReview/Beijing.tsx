@@ -381,7 +381,7 @@ export function storyPins() {
 }
 
 export function Beijing({ r }: { r: Report }) {
-  const { t, fr, fmt } = useReviewText();
+  const { t, fr, fmt, ja } = useReviewText();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [view, setView] = useState<View>(reduced ? 'heat' : 'previous');
   const [auto, setAuto] = useState(!reduced);
@@ -568,7 +568,11 @@ export function Beijing({ r }: { r: Report }) {
         ) : view === 'heat' ? (
           <>
             <p>
-              {fr ? (
+              {ja ? (
+                <>
+                  今年は<b>{days}日</b>、沙河キャンパスのそばを通った。
+                </>
+              ) : fr ? (
                 <>
                   <b>{days} jours</b> de passage près du campus de Shahe.
                 </>
@@ -587,7 +591,11 @@ export function Beijing({ r }: { r: Report }) {
           </>
         ) : view === 'grid' && grid ? (
           <>
-            {fr ? (
+            {ja ? (
+              <>
+                <strong>新たに{fmt(count)}マスを探索</strong>
+              </>
+            ) : fr ? (
               <>
                 <strong>{fmt(count)} nouvelles cases</strong>
               </>
@@ -597,7 +605,12 @@ export function Beijing({ r }: { r: Report }) {
               </>
             )}
             <p>
-              {fr ? (
+              {ja ? (
+                <>
+                  {fmt(grid.old.size)}マスから{fmt(grid.old.size + count)}
+                  マスへ。
+                </>
+              ) : fr ? (
                 <>
                   De {fmt(grid.old.size)} à {fmt(grid.old.size + count)} cases.
                 </>
@@ -623,12 +636,28 @@ export function Beijing({ r }: { r: Report }) {
                   aria-pressed={i ? view === 'tracks' : view === 'previous'}
                   onClick={() => change(i ? 'tracks' : 'previous')}
                 >
-                  {fr ? <>Fin {year}</> : <> {year} 年底</>}
+                  {ja ? (
+                    year + '年末'
+                  ) : fr ? (
+                    <>Fin {year}</>
+                  ) : (
+                    <> {year} 年底</>
+                  )}
                 </button>
               ))}
             </div>
             <p>
-              {fr ? (
+              {ja ? (
+                <>
+                  合計
+                  <b>
+                    {fmt(
+                      layers.previous.count + (view === 'tracks' ? count : 0)
+                    )}
+                  </b>
+                  ルート。
+                </>
+              ) : fr ? (
                 <>
                   <b>
                     {fmt(
@@ -649,7 +678,11 @@ export function Beijing({ r }: { r: Report }) {
 
               {view === 'tracks' && (
                 <>
-                  {fr ? (
+                  {ja ? (
+                    <>
+                      今年は<b>{count}</b>ルート増えた。
+                    </>
+                  ) : fr ? (
                     <>
                       <b>{count}</b> de plus cette année.
                     </>

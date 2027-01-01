@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { useEffect, useMemo, useState } from 'react';
 import RunMap from '@/components/DeferredMap';
 import {
@@ -39,12 +40,24 @@ export function RouteMap({
   useEffect(() => setViewState(bounds), [bounds]);
   return (
     <section
-      aria-label={locale === 'zh' ? '路线地图' : 'Route map'}
+      aria-label={localize(
+        locale,
+        '路线地图',
+        'Route map',
+        'Carte des parcours',
+        'ルートマップ'
+      )}
       className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-card)]"
     >
       <div className="flex items-center justify-between p-5">
         <h2 className="text-lg font-bold">
-          {locale === 'zh' ? '路线地图' : 'Route map'}
+          {localize(
+            locale,
+            '路线地图',
+            'Route map',
+            'Carte des parcours',
+            'ルートマップ'
+          )}
         </h2>
         {selectedActivity ? (
           <button
@@ -52,11 +65,18 @@ export function RouteMap({
             className="text-xs text-[var(--color-muted)]"
             onClick={onClearSelection}
           >
-            {locale === 'zh' ? '清除选择 ×' : 'Clear ×'}
+            {localize(
+              locale,
+              '清除选择 ×',
+              'Clear ×',
+              'Effacer ×',
+              '選択解除 ×'
+            )}
           </button>
         ) : (
           <span className="text-xs text-[var(--color-muted)]">
-            {data.features.length} {locale === 'zh' ? '条轨迹' : 'routes'}
+            {data.features.length}{' '}
+            {localize(locale, '条轨迹', 'routes', 'parcours', 'ルート')}
           </span>
         )}
       </div>
@@ -77,10 +97,14 @@ export function RouteMap({
       />
       <div className="px-5 py-3 text-xs text-[var(--color-muted)]">
         {selectedActivity
-          ? `${selectedActivity.name} · ${selectedActivity.start_date_local.slice(0, 10)}${!data.features.length ? (locale === 'zh' ? ' · 暂无轨迹' : ' · No route') : ''}`
-          : locale === 'zh'
-            ? '点击活动记录查看路线'
-            : 'Select an activity to view its route'}
+          ? `${selectedActivity.name} · ${selectedActivity.start_date_local.slice(0, 10)}${!data.features.length ? localize(locale, ' · 暂无轨迹', ' · No route', ' · Aucun tracé', ' · 軌跡なし') : ''}`
+          : localize(
+              locale,
+              '点击活动记录查看路线',
+              'Select an activity to view its route',
+              'Choisissez une activité pour voir son parcours.',
+              '記録を選択してルートを表示'
+            )}
       </div>
     </section>
   );

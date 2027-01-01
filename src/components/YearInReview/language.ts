@@ -1,3 +1,4 @@
+import { japanese } from './ja';
 import { useLocation } from 'react-router-dom';
 import { fmt, date, monthDay } from './review';
 const translations: Record<string, string> = {
@@ -468,9 +469,21 @@ const french = {
     date(item).split('.').reverse().join('/'),
   monthDay: frenchDay,
 };
-export const reviewText = (fr: boolean) => (fr ? french : zh);
+
+export type ReviewLanguage = 'zh' | 'fr' | 'ja';
+const jaText = {
+  ...zh,
+  t: (s: string) => japanese[s] ?? s,
+  monthDay: (item: Parameters<typeof monthDay>[0]) =>
+    monthDay(item).replaceAll(' ', ''),
+};
+const languages = {
+  zh: { ...zh, lang: 'zh', ja: false },
+  fr: { ...french, lang: 'fr', ja: false },
+  ja: { ...jaText, lang: 'ja', ja: true },
+} as const;
+export const reviewText = (lang: ReviewLanguage) => languages[lang];
 export function useReviewText() {
-  return reviewText(
-    new URLSearchParams(useLocation().search).get('lang') === 'fr'
-  );
+  const lang = new URLSearchParams(useLocation().search).get('lang');
+  return reviewText(lang === 'ja' || lang === 'fr' ? lang : 'zh');
 }

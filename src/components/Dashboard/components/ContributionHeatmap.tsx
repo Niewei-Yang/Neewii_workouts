@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { memo, useMemo, useRef, useState } from 'react';
 import { exportCard } from '../utils/exportCard';
 import type { Activity, SportFilter } from '../types';
@@ -138,9 +139,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
   }, [activities, selectedYear, allYears, isGym, isAll]);
 
   const dayLabels =
-    locale === 'zh'
-      ? ['一', '', '三', '', '五', '', '']
-      : ['M', '', 'W', '', 'F', '', ''];
+    locale === 'ja'
+      ? ['月', '', '水', '', '金', '', '']
+      : locale === 'fr'
+        ? ['L', '', 'M', '', 'V', '', '']
+        : locale === 'zh'
+          ? ['一', '', '三', '', '五', '', '']
+          : ['M', '', 'W', '', 'F', '', ''];
 
   // Which display types are present this year
   const presentDisplayTypes = useMemo(() => {
@@ -182,9 +187,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
 
   const heatmapTitle =
     filter !== 'all'
-      ? locale === 'zh'
-        ? `${typeLabel(filter, locale)}热力图`
-        : `${typeLabel(filter, locale)} Heatmap`
+      ? locale === 'fr'
+        ? 'Calendrier · ' + typeLabel(filter, locale)
+        : locale === 'ja'
+          ? typeLabel(filter, locale) + 'ヒートマップ'
+          : locale === 'zh'
+            ? `${typeLabel(filter, locale)}热力图`
+            : `${typeLabel(filter, locale)} Heatmap`
       : t('heatmapTitle');
 
   const handleSelectYear = (yr: number | 'all') => {
@@ -214,11 +223,25 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       setExportUrl(
         await exportCard(captureRef.current, `heatmap-${selectedYear}.png`)
       );
-      setExportMessage(locale === 'zh' ? '图片已生成' : 'Image ready');
+      setExportMessage(
+        localize(
+          locale,
+          '图片已生成',
+          'Image ready',
+          'Image prête',
+          '画像を作成しました'
+        )
+      );
     } catch (err) {
       console.error('Export failed:', err);
       setExportMessage(
-        locale === 'zh' ? '导出失败，请重试' : 'Export failed. Please retry.'
+        localize(
+          locale,
+          '导出失败，请重试',
+          'Export failed. Please retry.',
+          'Échec de l’exportation. Réessayez.',
+          '書き出せませんでした。再試行してください。'
+        )
       );
     } finally {
       setExporting(false);
@@ -288,16 +311,20 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                 : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
             }`}
           >
-            {locale === 'zh' ? '全部' : 'ALL'}
+            {localize(locale, '全部', 'ALL', 'Tout', 'すべて')}
           </button>
 
           <span className="h-3 w-px bg-[var(--color-border)]" />
 
           {/* Left arrow */}
           <button
-            aria-label={
-              locale === 'zh' ? '较新的热力图年份' : 'Newer heatmap years'
-            }
+            aria-label={localize(
+              locale,
+              '较新的热力图年份',
+              'Newer heatmap years',
+              'Années suivantes',
+              '新しい年'
+            )}
             onClick={() => shiftWindow(-1)}
             disabled={!canScrollLeft}
             className="flex h-5 w-5 items-center justify-center rounded text-[var(--color-muted)] transition-all hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-20"
@@ -335,9 +362,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
 
           {/* Right arrow */}
           <button
-            aria-label={
-              locale === 'zh' ? '较早的热力图年份' : 'Older heatmap years'
-            }
+            aria-label={localize(
+              locale,
+              '较早的热力图年份',
+              'Older heatmap years',
+              'Années précédentes',
+              '以前の年'
+            )}
             onClick={() => shiftWindow(1)}
             disabled={!canScrollRight}
             className="flex h-5 w-5 items-center justify-center rounded text-[var(--color-muted)] transition-all hover:text-[var(--color-text)] disabled:cursor-not-allowed disabled:opacity-20"
@@ -365,7 +396,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
             disabled={exporting}
             data-export-hidden
             className="flex h-6 w-6 items-center justify-center rounded text-[var(--color-muted)] transition-all hover:text-[var(--color-text)] disabled:opacity-50"
-            title={locale === 'zh' ? '导出图片' : 'Export as image'}
+            title={localize(
+              locale,
+              '导出图片',
+              'Export as image',
+              'Exporter l’image',
+              '画像に書き出す'
+            )}
           >
             {exporting ? (
               <svg
@@ -404,7 +441,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         data-export-hidden
         className="heatmap-scroll-hint mb-2 text-xs text-[var(--color-muted)]"
       >
-        {locale === 'zh' ? '左右滑动查看全年' : 'Swipe to see the full year'}
+        {localize(
+          locale,
+          '左右滑动查看全年',
+          'Swipe to see the full year',
+          'Balayez pour voir toute l’année',
+          '左右にスワイプして一年を表示'
+        )}
       </p>
       {/* Year grid(s) */}
       <div
@@ -426,7 +469,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                   {yr}
                 </span>
                 <span className="text-xs text-[var(--color-muted)]">
-                  {stats.count} {locale === 'zh' ? '次' : 'sessions'}
+                  {stats.count}{' '}
+                  {localize(locale, '次', 'sessions', 'séances', '回')}
                   {!isGym && ` · ${formatDistance(stats.distance)} km`}
                 </span>
               </div>
@@ -445,22 +489,10 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                       minWidth: `${monthWidth}px`,
                     }}
                   >
-                    {locale === 'zh'
-                      ? `${m.label}月`
-                      : [
-                          'Jan',
-                          'Feb',
-                          'Mar',
-                          'Apr',
-                          'May',
-                          'Jun',
-                          'Jul',
-                          'Aug',
-                          'Sep',
-                          'Oct',
-                          'Nov',
-                          'Dec',
-                        ][Number(m.label) - 1]}
+                    {new Date(2026, Number(m.label) - 1, 1).toLocaleDateString(
+                      locale,
+                      { month: 'short' }
+                    )}
                   </div>
                 );
               })}
@@ -494,18 +526,18 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                       day.activities.length === 0
                         ? day.date
                         : isGym
-                          ? `${day.date}: ${day.distance} session(s)`
+                          ? `${day.date}: ${day.distance} ${t('calendarActivities')}`
                           : day.domType === 'Training' &&
                               !isActivityExcludedFromTotals(filter)
                             ? `${day.date}: ${Math.round(day.timeSecs / 60)}min`
-                            : `${day.date}: ${(day.activities.reduce((s, a) => s + a.distance, 0) / 1000).toFixed(1)} km`;
+                            : `${day.date}: ${decimal(locale, day.activities.reduce((s, a) => s + a.distance, 0) / 1000)} km`;
                     return (
                       <button
                         type="button"
                         disabled={!day.activities.length}
                         aria-label={
                           day.activities.length > 1
-                            ? `${titleText}, ${day.activities.length} ${locale === 'zh' ? '次活动' : 'sessions'}`
+                            ? `${titleText}, ${day.activities.length} ${localize(locale, '次活动', 'sessions', 'activités', '件')}`
                             : titleText
                         }
                         key={day.date}
@@ -551,7 +583,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
               download={`heatmap-${selectedYear}.png`}
               className="ml-3 underline"
             >
-              {locale === 'zh' ? '下载图片' : 'Download image'}
+              {localize(
+                locale,
+                '下载图片',
+                'Download image',
+                'Télécharger l’image',
+                '画像を保存'
+              )}
             </a>
           )}
         </p>
@@ -571,13 +609,17 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
               onClick={() => onSelectActivity?.(activity)}
             >
               {activity.start_date_local.slice(11, 16)} · {activity.name} ·{' '}
-              {(activity.distance / 1000).toFixed(1)} km
+              {decimal(locale, activity.distance / 1000)} km
             </button>
           ))}
           <button
-            aria-label={
-              locale === 'zh' ? '关闭当日活动' : 'Close daily activities'
-            }
+            aria-label={localize(
+              locale,
+              '关闭当日活动',
+              'Close daily activities',
+              'Fermer les activités du jour',
+              '当日の活動を閉じる'
+            )}
             className="px-2 text-sm"
             onClick={() => setDayActivities([])}
           >
@@ -637,9 +679,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
           target="_blank"
           rel="noreferrer"
           aria-label={
-            locale === 'zh'
-              ? `${HEATMAP_AUTHOR.name} 的主页`
-              : `${HEATMAP_AUTHOR.name}'s website`
+            locale === 'ja'
+              ? HEATMAP_AUTHOR.name + 'のホームページ'
+              : locale === 'fr'
+                ? 'Site de ' + HEATMAP_AUTHOR.name
+                : locale === 'zh'
+                  ? `${HEATMAP_AUTHOR.name} 的主页`
+                  : `${HEATMAP_AUTHOR.name}'s website`
           }
           className="flex min-w-0 items-center gap-2.5 text-[var(--color-muted)] hover:text-[var(--color-text)]"
         >
@@ -655,7 +701,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
         {footerStats && (
           <div className="ml-auto flex min-w-0 flex-col items-end gap-1 text-[11px] leading-tight text-[var(--color-muted)] opacity-80">
             <ul
-              aria-label={locale === 'zh' ? '分运动统计' : 'Stats by sport'}
+              aria-label={localize(
+                locale,
+                '分运动统计',
+                'Stats by sport',
+                'Statistiques par sport',
+                '種目別統計'
+              )}
               className="flex flex-wrap justify-end gap-x-2 gap-y-1"
             >
               {orderActivityTypes(Object.keys(footerStats.distanceByType)).map(
@@ -669,7 +721,7 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     <span aria-hidden="true">{TYPE_EMOJI[type] ?? '🏅'}</span>
                     <span className="tabular-nums">
                       {(footerStats.distanceByType[type] / 1000).toLocaleString(
-                        locale === 'zh' ? 'zh-CN' : 'en-US',
+                        locale === 'zh' ? 'zh-CN' : locale,
                         { maximumFractionDigits: 1 }
                       )}
                       <span className="ml-0.5">km</span>
@@ -679,21 +731,42 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
               )}
               {footerStats.trainingTime > 0 && (
                 <li
-                  title={locale === 'zh' ? '训练总时长' : 'Total training time'}
+                  title={localize(
+                    locale,
+                    '训练总时长',
+                    'Total training time',
+                    'Durée totale',
+                    '合計時間'
+                  )}
                   className="flex items-center gap-1 whitespace-nowrap tabular-nums"
                 >
                   <span aria-hidden="true">{TYPE_EMOJI.Workout}</span>
                   <span className="sr-only">
-                    {locale === 'zh' ? '训练总时长' : 'Total training time'}
+                    {localize(
+                      locale,
+                      '训练总时长',
+                      'Total training time',
+                      'Durée totale',
+                      '合計時間'
+                    )}
                   </span>
-                  {formatTrainingTime(footerStats.trainingTime)}
+                  {formatTrainingTime(footerStats.trainingTime).replace(
+                    '.',
+                    locale === 'fr' ? ',' : '.'
+                  )}
                 </li>
               )}
             </ul>
             <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
               {selectedYear === 'all' && (
                 <span>
-                  {locale === 'zh' ? '全部年份汇总' : 'All-time total'}
+                  {localize(
+                    locale,
+                    '全部年份汇总',
+                    'All-time total',
+                    'Toutes les années',
+                    '全期間の合計'
+                  )}
                 </span>
               )}
               <span className="flex items-center gap-1 font-mono">
@@ -711,7 +784,8 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     d="M13 10V3L4 14h7v7l9-11h-7z"
                   />
                 </svg>
-                {footerStats.count} {locale === 'zh' ? '次' : 'sessions'}
+                {footerStats.count}{' '}
+                {localize(locale, '次', 'sessions', 'séances', '回')}
               </span>
               <span className="flex items-center gap-1 font-mono">
                 <svg
@@ -765,7 +839,13 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
       {isGym && gymMonthlyData.length > 0 && (
         <div className="mt-4 border-t border-[var(--color-border)] pt-4">
           <p className="mb-3 text-xs text-[var(--color-muted)]">
-            {locale === 'zh' ? '月度频次' : 'Monthly Frequency'}
+            {localize(
+              locale,
+              '月度频次',
+              'Monthly Frequency',
+              'Fréquence mensuelle',
+              '月別回数'
+            )}
           </p>
           <div className="flex items-end gap-1.5" style={{ height: '64px' }}>
             {gymMonthlyData.map((m) => {
@@ -818,22 +898,22 @@ export const ContributionHeatmap = memo(function ContributionHeatmap({
                     )}
                   </div>
                   <span className="text-[9px] text-[var(--color-muted)]">
-                    {
-                      [
-                        'J',
-                        'F',
-                        'M',
-                        'A',
-                        'M',
-                        'J',
-                        'J',
-                        'A',
-                        'S',
-                        'O',
-                        'N',
-                        'D',
-                      ][m.month]
-                    }
+                    {locale === 'ja'
+                      ? m.month + 1
+                      : [
+                          'J',
+                          'F',
+                          'M',
+                          'A',
+                          'M',
+                          'J',
+                          'J',
+                          'A',
+                          'S',
+                          'O',
+                          'N',
+                          'D',
+                        ][m.month]}
                   </span>
                 </div>
               );

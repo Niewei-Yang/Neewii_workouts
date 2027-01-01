@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { TimelineHighlight, type TimeRange } from './TimelineHighlight';
 import { useId, useMemo } from 'react';
 import { useLocale } from '../hooks/useLocale';
@@ -70,7 +71,15 @@ export function ElevationTimeline({
   return (
     <div className="mt-3 min-w-0" data-elevation-activity={run.id}>
       <div className="mb-1.5 flex min-h-4 flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[var(--color-muted)]">
-        <span>{zh ? '海拔 · m' : 'Elevation · m'}</span>
+        <span>
+          {localize(
+            locale,
+            '海拔 · m',
+            'Elevation · m',
+            'Altitude · m',
+            '標高 · m'
+          )}
+        </span>
         {showReadout && (
           <span className="ml-auto" aria-live="polite">
             {text}
@@ -79,11 +88,13 @@ export function ElevationTimeline({
         {!!climbs.length && (
           <span
             className="inline-flex flex-wrap gap-2"
-            title={
-              zh
-                ? 'Strava 爬坡等级 · 重叠路段显示较难等级'
-                : 'Strava climb categories · hardest overlapping climb shown'
-            }
+            title={localize(
+              locale,
+              'Strava 爬坡等级 · 重叠路段显示较难等级',
+              'Strava climb categories · hardest overlapping climb shown',
+              'Catégories Strava · La plus difficile prévaut en cas de chevauchement',
+              'Stravaの登坂カテゴリー · 重複区間は難しい方を表示'
+            )}
           >
             {CLIMB_GRADES.map((grade) => (
               <span
@@ -108,7 +119,13 @@ export function ElevationTimeline({
         style={{ touchAction: 'pan-y' }}
         role="slider"
         tabIndex={0}
-        aria-label={zh ? '随时间变化的海拔' : 'Elevation over elapsed time'}
+        aria-label={localize(
+          locale,
+          '随时间变化的海拔',
+          'Elevation over elapsed time',
+          'Altitude au fil du temps',
+          '標高の推移'
+        )}
         aria-valuemin={0}
         aria-valuemax={run.elapsed_time}
         aria-valuenow={Math.round(cursor ?? 0)}

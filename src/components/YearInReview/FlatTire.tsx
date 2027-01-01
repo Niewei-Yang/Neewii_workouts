@@ -107,7 +107,7 @@ function ReplayMap({
   ride: Activity;
   back: Activity;
 }) {
-  const { fixed, t, fr, fmt } = useReviewText();
+  const { fixed, t, fr, fmt, ja } = useReviewText();
   const { line, home, frames, profile } = route;
   const frame = frames[stage === 0 ? Math.round(300 * fraction) : 300];
   const last =
@@ -167,13 +167,15 @@ function ReplayMap({
           {t('骑行')} {fixed(ride.distance / 1000, 2) + ' km'}
         </span>
         <span>
-          {fr ? 'Lalamove' : '货拉拉'} {fixed(back.distance / 1000, 2) + ' km'}
+          {fr ? 'Lalamove' : ja ? 'ララムーブ' : '货拉拉'}{' '}
+          {fixed(back.distance / 1000, 2) + ' km'}
         </span>
       </div>
       {profile && (
         <div className="yr-trip-height">
           <div>
-            {fr ? 'Altitude' : '骑行海拔'} <b>{fmt(frame.height ?? 0)} m</b>{' '}
+            {fr ? 'Altitude' : ja ? '標高' : '骑行海拔'}{' '}
+            <b>{fmt(frame.height ?? 0)} m</b>{' '}
             <span>
               {fr ? 'D+' : t('累计爬升')} {fmt(ride.elevation_gain || 0)} m
             </span>
@@ -227,7 +229,7 @@ export function FlatTire({
   back: Activity;
   r: Report;
 }) {
-  const { fixed, t, fr } = useReviewText();
+  const { fixed, t, fr, ja } = useReviewText();
   const { data, error } = useActivityTimeline(ride.run_id);
   const route = useMemo(
     () => buildReplay(ride, back, data),
@@ -340,7 +342,13 @@ export function FlatTire({
               <h3>{t('下坡，坐车了。')}</h3>
               <p>
                 {t('我和自行车一起，坐货拉拉回了比赛终点。')}
-                {fr ? (
+                {ja ? (
+                  <>
+                    <br />
+                    この{fixed(back.distance / 1000, 2)}{' '}
+                    kmは、一度もペダルを踏まなかった。
+                  </>
+                ) : fr ? (
                   <>
                     <br />
                     {fixed(back.distance / 1000, 2) + ' km'} sans un coup de
@@ -359,7 +367,11 @@ export function FlatTire({
             <>
               <p>{t('回到终点，在旁边的车店买了条 TPU 内胎换上。')}</p>
               <div className="yr-trip-bill">
-                {fr ? (
+                {ja ? (
+                  <>
+                    <strong>04.18&emsp;パンクの出費</strong>
+                  </>
+                ) : fr ? (
                   <>
                     <strong>18/04 · La facture</strong>
                   </>
@@ -381,13 +393,20 @@ export function FlatTire({
                 </div>
               </div>
               <p>
-                {fr ? (
+                {ja ? (
+                  <>肉夾饃に払ったのは年間{food}元。</>
+                ) : fr ? (
                   <>Mes roujiamos de l’année, {food} ¥.</>
                 ) : (
                   <> 全年肉夹馍实付 {food} 元。</>
                 )}
                 <br />
-                {fr ? (
+                {ja ? (
+                  <>
+                    今回のパンクはそれより<b>{fixed(cost - food, 2)}元</b>
+                    高かった。
+                  </>
+                ) : fr ? (
                   <>
                     La crevaison coûte <b>{fixed(cost - food, 2)} ¥</b> de plus.
                   </>

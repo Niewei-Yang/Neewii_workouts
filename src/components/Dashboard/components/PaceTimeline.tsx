@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { TimelineHighlight, type TimeRange } from './TimelineHighlight';
 import { useId, useMemo } from 'react';
 import {
@@ -178,24 +179,44 @@ export function PaceTimeline({
         ? value.toFixed(1)
         : String(Math.round(value));
   const metricLabel = heartRate
-    ? zh
-      ? '心率 · bpm'
-      : 'Heart rate · bpm'
+    ? localize(
+        locale,
+        '心率 · bpm',
+        'Heart rate · bpm',
+        'Fréquence cardiaque · bpm',
+        '心拍数 · bpm'
+      )
     : power
       ? run.device_watts === false
-        ? zh
-          ? '30s 平均估算功率 · W'
-          : '30s average estimated power · W'
-        : zh
-          ? '30s 平均功率 · W'
-          : '30s average power · W'
+        ? localize(
+            locale,
+            '30s 平均估算功率 · W',
+            '30s average estimated power · W',
+            'Puissance estimée sur 30 s · W',
+            '30秒平均推定パワー · W'
+          )
+        : localize(
+            locale,
+            '30s 平均功率 · W',
+            '30s average power · W',
+            'Puissance moyenne sur 30 s · W',
+            '30秒平均パワー · W'
+          )
       : speed
-        ? zh
-          ? '速度 · km/h'
-          : 'Speed · km/h'
-        : zh
-          ? '配速 · min/km'
-          : 'Pace · min/km';
+        ? localize(
+            locale,
+            '速度 · km/h',
+            'Speed · km/h',
+            'Vitesse · km/h',
+            '速度 · km/h'
+          )
+        : localize(
+            locale,
+            '配速 · min/km',
+            'Pace · min/km',
+            'Allure · min/km',
+            'ペース · 分/km'
+          );
   const value =
     selected &&
     (power
@@ -229,9 +250,13 @@ export function PaceTimeline({
   if (!run.bins.length || run.elapsed_time <= 0)
     return (
       <p className="py-3 text-sm text-[var(--color-muted)]">
-        {zh
-          ? '这次活动没有可用的时间序列。'
-          : 'No stream is available for this activity.'}
+        {localize(
+          locale,
+          '这次活动没有可用的时间序列。',
+          'No stream is available for this activity.',
+          'Pas de données temporelles pour cette activité.',
+          '時系列データがありません。'
+        )}
       </p>
     );
 
@@ -262,9 +287,13 @@ export function PaceTimeline({
         style={{ touchAction: 'pan-y' }}
         role="slider"
         aria-label={
-          zh
-            ? `${metricLabel}随时间变化的折线图`
-            : `${metricLabel} over elapsed time`
+          locale === 'fr'
+            ? metricLabel + ' au fil du temps'
+            : locale === 'ja'
+              ? metricLabel + 'の推移'
+              : zh
+                ? `${metricLabel}随时间变化的折线图`
+                : `${metricLabel} over elapsed time`
         }
         aria-valuemin={0}
         aria-valuemax={run.elapsed_time}
@@ -321,12 +350,20 @@ export function PaceTimeline({
           >
             <title>
               {missing
-                ? zh
-                  ? '数据缺失'
-                  : 'Missing data'
-                : zh
-                  ? '暂停／静止'
-                  : 'Paused / stationary'}
+                ? localize(
+                    locale,
+                    '数据缺失',
+                    'Missing data',
+                    'Données manquantes',
+                    '欠損値'
+                  )
+                : localize(
+                    locale,
+                    '暂停／静止',
+                    'Paused / stationary',
+                    'Pause / arrêt',
+                    '停止中'
+                  )}
             </title>
           </rect>
         ))}

@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { useLocale } from '@/components/Dashboard/hooks/useLocale';
 import MapboxLanguage from '@mapbox/mapbox-gl-language';
 import React, {
@@ -346,7 +347,7 @@ const RunMap = ({
   }, [countries]);
 
   useEffect(() => {
-    mapRef.current?.getMap().setLanguage(locale === 'zh' ? 'zh-Hans' : 'en');
+    mapRef.current?.getMap().setLanguage(locale === 'zh' ? 'zh-Hans' : locale);
   }, [locale]);
 
   // Each complete style load replaces the base layers and terrain sources.
@@ -415,7 +416,7 @@ const RunMap = ({
     // Translate only the basemap labels, without replacing the style again.
     const translated: typeof style = new MapboxLanguage({}).setLanguage(
       style,
-      locale === 'zh' ? 'zh-Hans' : 'en'
+      locale === 'zh' ? 'zh-Hans' : locale
     );
     for (const layer of translated.layers) {
       if (
@@ -710,7 +711,7 @@ const RunMap = ({
       onMoveEnd={onMoveEnd}
       onClick={handleMapClick}
       style={style}
-      language={locale === 'zh' ? 'zh-Hans' : 'en'}
+      language={locale === 'zh' ? 'zh-Hans' : locale}
       mapStyle={mapStyle}
       ref={mapRefCallback}
       cooperativeGestures={isTouchDevice()}
@@ -737,9 +738,13 @@ const RunMap = ({
               setLights(true);
             }}
           >
-            {locale === 'zh'
-              ? '仅显示轨迹 · 重试底图'
-              : 'Routes only · Retry basemap'}
+            {localize(
+              locale,
+              '仅显示轨迹 · 重试底图',
+              'Routes only · Retry basemap',
+              'Tracés seuls · Réessayer la carte',
+              '軌跡のみ表示 · 地図を再読み込み'
+            )}
           </button>
         </div>
       )}
@@ -747,7 +752,7 @@ const RunMap = ({
         <div className={styles.mapErrorNotification}>
           <span>{mapError}</span>
           <button type="button" onClick={() => window.location.reload()}>
-            {locale === 'zh' ? '重新加载' : 'Reload'}
+            {localize(locale, '重新加载', 'Reload', 'Recharger', '再読み込み')}
           </button>
         </div>
       )}
@@ -939,7 +944,13 @@ const RunMap = ({
         >
           <div
             role="img"
-            aria-label="当前光标对应的轨迹位置"
+            aria-label={localize(
+              locale,
+              '当前光标对应的轨迹位置',
+              'Position on route',
+              'Position sur le parcours',
+              '軌跡上の位置'
+            )}
             data-timeline-route-marker="true"
             data-longitude={timelinePosition.coordinate[0]}
             data-latitude={timelinePosition.coordinate[1]}
@@ -966,7 +977,13 @@ const RunMap = ({
         {!PRIVACY_MODE && lights && (
           <ControlPanel
             kind="basemap"
-            label={locale === 'zh' ? '底图' : 'Basemap'}
+            label={localize(
+              locale,
+              '底图',
+              'Basemap',
+              'Fond de carte',
+              '背景地図'
+            )}
           >
             <div className={styles.styleChoices}>
               {MAP_STYLE_ORDER.map((variant) => (
@@ -982,35 +999,74 @@ const RunMap = ({
               ))}
             </div>
             <MapSwitch
-              label={locale === 'zh' ? '底图文字' : 'Map labels'}
+              label={localize(
+                locale,
+                '底图文字',
+                'Map labels',
+                'Libellés',
+                '地名'
+              )}
               checked={showLabels}
               onToggle={toggleLabels}
             />
             <MapSwitch
-              label={locale === 'zh' ? '路网' : 'Road network'}
+              label={localize(
+                locale,
+                '路网',
+                'Road network',
+                'Réseau routier',
+                '道路網'
+              )}
               checked={showRoads}
               onToggle={toggleRoads}
             />
             <MapSwitch
-              label={locale === 'zh' ? '3D 地图' : '3D map'}
+              label={localize(
+                locale,
+                '3D 地图',
+                '3D map',
+                'Carte 3D',
+                '3D地図'
+              )}
               checked={is3dMapEnabled}
               onToggle={() => setIs3dMapEnabled((v) => !v)}
             />
           </ControlPanel>
         )}
-        <ControlPanel kind="layers" label={locale === 'zh' ? '图层' : 'Layers'}>
+        <ControlPanel
+          kind="layers"
+          label={localize(locale, '图层', 'Layers', 'Calques', 'レイヤー')}
+        >
           <MapSwitch
-            label={locale === 'zh' ? '运动轨迹' : 'Workout routes'}
+            label={localize(
+              locale,
+              '运动轨迹',
+              'Workout routes',
+              'Parcours sportifs',
+              '運動の軌跡'
+            )}
             checked={showWorkouts}
             onToggle={() => setShowWorkouts((v) => !v)}
           />
           <MapSwitch
-            label={locale === 'zh' ? '飞行轨迹' : 'Flight routes'}
+            label={localize(
+              locale,
+              '飞行轨迹',
+              'Flight routes',
+              'Vols',
+              '飛行ルート'
+            )}
             checked={showFlights}
             onToggle={() => setShowFlights((v) => !v)}
           />
           <MapSwitch
-            label={locale === 'zh' ? '地铁线路图' : 'Subway maps'}
+            label={localize(
+              locale,
+              '地铁线路图',
+              'Subway maps',
+              'Métro',
+              '地下鉄路線図'
+            )}
             checked={showSubway}
             onToggle={() => setShowSubway((v) => !v)}
           />

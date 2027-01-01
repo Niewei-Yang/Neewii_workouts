@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { memo, useState } from 'react';
 import type { Activity, SportFilter } from '../types';
 import { formatDistance, parseMovingTime } from '../hooks/useActivities';
@@ -291,7 +292,7 @@ export const StatsCards = memo(function StatsCards({
   }
 
   const formatHours = (secs: number) => {
-    const h = (secs / 3600).toFixed(1);
+    const h = decimal(locale, secs / 3600);
     return `${h}h`;
   };
 
@@ -300,9 +301,13 @@ export const StatsCards = memo(function StatsCards({
   const todayIdx = (now.getDay() + 6) % 7; // Mon=0 … Sun=6
   const visualWeekStart = new Date(now.getTime() - todayIdx * 86400000);
   const weekLabels =
-    locale === 'zh'
-      ? ['一', '二', '三', '四', '五', '六', '日']
-      : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    locale === 'ja'
+      ? [...'月火水木金土日']
+      : locale === 'fr'
+        ? [...'LMMJVSD']
+        : locale === 'zh'
+          ? ['一', '二', '三', '四', '五', '六', '日']
+          : ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   function dayColor(acts: Activity[]): string {
     if (acts.length === 0) return '';
@@ -483,7 +488,13 @@ export const StatsCards = memo(function StatsCards({
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-          {locale === 'zh' ? '周目标' : 'WEEKLY GOAL'}
+          {localize(
+            locale,
+            '周目标',
+            'WEEKLY GOAL',
+            'Objectif hebdo',
+            '週間目標'
+          )}
         </p>
         <p className="whitespace-nowrap font-mono text-3xl font-bold">
           {goal.unit === 'time'
@@ -527,7 +538,13 @@ export const StatsCards = memo(function StatsCards({
           {goal.unit === 'time'
             ? formatHours(Math.abs(weekDiff))
             : `${formatDistance(Math.abs(weekDiff))} km`}{' '}
-          {locale === 'zh' ? 'vs 上周同期' : 'vs last week'}
+          {localize(
+            locale,
+            'vs 上周同期',
+            'vs last week',
+            'vs semaine passée',
+            '先週比'
+          )}
         </p>
       </div>
 

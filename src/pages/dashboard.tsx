@@ -1,3 +1,4 @@
+import { localize } from '@/components/Dashboard/i18n';
 import { lazy, Suspense, useMemo, useRef } from 'react';
 import {
   Link,
@@ -14,7 +15,11 @@ import { useTheme } from '@/hooks/useTheme';
 import { isActivityExcludedFromTotals, type Activity } from '@/utils/utils';
 import HomeViewSwitch from '@/components/HomeViewSwitch';
 import { REPORT_PATH, REPORT_YEAR } from '@/components/YearInReview/edition';
-import { useLocale } from '@/components/Dashboard/hooks/useLocale';
+import LanguageSelect from '@/components/LanguageSelect';
+import {
+  LocaleProvider,
+  useLocale,
+} from '@/components/Dashboard/hooks/useLocale';
 import { extractProvince } from '@/components/Dashboard/hooks/useActivities';
 import { StatsCards } from '@/components/Dashboard/components/StatsCards';
 import { ContributionHeatmap } from '@/components/Dashboard/components/ContributionHeatmap';
@@ -51,7 +56,10 @@ function YearInReviewLink() {
   return (
     <Link
       className="review-link"
-      to={REPORT_PATH}
+      to={
+        REPORT_PATH +
+        (locale === 'ja' || locale === 'fr' ? '?lang=' + locale : '')
+      }
       state={{
         returnTo: location.pathname + location.search + location.hash,
       }}
@@ -79,7 +87,13 @@ function YearInReviewLink() {
         />
       </svg>
       <strong>{REPORT_YEAR}</strong>
-      {locale === 'zh' ? '年度回顾' : 'Year in review'}
+      {localize(
+        locale,
+        '年度回顾',
+        'Year in review',
+        'Bilan annuel',
+        '年間レポート'
+      )}
       <svg
         className="review-arrow"
         width="14"
@@ -205,8 +219,16 @@ const DashboardContent = () => {
   return (
     <div className={`running-dashboard ${theme === 'dark' ? 'dark' : ''}`}>
       <Helmet>
-        <html lang={locale === 'zh' ? 'zh-CN' : 'en'} data-theme={theme} />
-        <title>{siteTitle} · 新版</title>
+        <html lang={locale === 'zh' ? 'zh-CN' : locale} data-theme={theme} />
+        <title>
+          {localize(
+            locale,
+            siteTitle + ' · 新版',
+            'Neewii · Workouts',
+            'Neewii · Activités',
+            'Neewii · 運動記録'
+          )}
+        </title>
         <meta name="description" content={description} />
         <meta name="keywords" content={keywords} />
       </Helmet>
@@ -214,7 +236,9 @@ const DashboardContent = () => {
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2 sm:gap-4">
             <Link
-              to="/dashboard"
+              to={
+                params.has('lang') ? '/dashboard?lang=' + locale : '/dashboard'
+              }
               className="text-xl font-bold max-[375px]:text-lg"
             >
               NEEWII<span className="text-[var(--color-run)]">.</span>PAGE
@@ -223,7 +247,13 @@ const DashboardContent = () => {
           </div>
           <nav
             className="flex flex-wrap items-center gap-3 sm:gap-6"
-            aria-label="主导航"
+            aria-label={localize(
+              locale,
+              '主导航',
+              'Navigation',
+              'Navigation',
+              'メインナビ'
+            )}
           >
             <button
               type="button"
@@ -248,7 +278,11 @@ const DashboardContent = () => {
               {t('tracks')}
             </button>
             <Link
-              to="/dashboard/summary"
+              to={
+                params.has('lang')
+                  ? '/dashboard/summary?lang=' + locale
+                  : '/dashboard/summary'
+              }
               aria-current={page === 'summary' ? 'page' : undefined}
               className={
                 page === 'summary'
@@ -256,24 +290,45 @@ const DashboardContent = () => {
                   : 'text-sm text-[var(--color-muted)]'
               }
             >
-              Summary
+              {t('summary')}
             </Link>
             <HomeViewSwitch />
             <button
               type="button"
-              aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
+              aria-label={
+                theme === 'dark'
+                  ? localize(
+                      locale,
+                      '切换浅色模式',
+                      'Light mode',
+                      'Mode clair',
+                      'ライトモード'
+                    )
+                  : localize(
+                      locale,
+                      '切换深色模式',
+                      'Dark mode',
+                      'Mode sombre',
+                      'ダークモード'
+                    )
+              }
               className="text-[var(--color-muted)]"
               onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             >
               {theme === 'dark' ? '☼' : '☾'}
             </button>
-            <button
-              type="button"
-              className="text-xs text-[var(--color-muted)]"
-              onClick={() => setLocale(locale === 'zh' ? 'en' : 'zh')}
-            >
-              {locale === 'zh' ? 'EN' : '中'}
-            </button>
+            <LanguageSelect
+              value={locale}
+              onChange={(value) => {
+                setLocale(value);
+                const next = new URLSearchParams(params);
+                next.set('lang', value);
+                navigate(
+                  { search: next.toString(), hash: location.hash },
+                  { replace: true, state: location.state }
+                );
+              }}
+            />
             <a
               href="https://github.com/Niewei-Yang/Neewii_workouts"
               aria-label="GitHub"
@@ -330,7 +385,13 @@ const DashboardContent = () => {
                     <div
                       className="flex flex-wrap gap-2"
                       role="group"
-                      aria-label="活动类型"
+                      aria-label={localize(
+                        locale,
+                        '活动类型',
+                        'Sport',
+                        'Sport',
+                        '種目'
+                      )}
                     >
                       {['all', ...types].map((type) => (
                         <button
@@ -419,9 +480,12 @@ const DashboardContent = () => {
   );
 };
 export default function Dashboard() {
+  const [params] = useSearchParams();
   return (
-    <TimelineRouteProvider>
-      <DashboardContent />
-    </TimelineRouteProvider>
+    <LocaleProvider dashboard requested={params.get('lang')}>
+      <TimelineRouteProvider>
+        <DashboardContent />
+      </TimelineRouteProvider>
+    </LocaleProvider>
   );
 }

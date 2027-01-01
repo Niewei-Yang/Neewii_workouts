@@ -1,3 +1,4 @@
+import { localize, decimal } from '@/components/Dashboard/i18n';
 import { Fragment, useState, useMemo } from 'react';
 import type { Activity, SportFilter } from '../types';
 import { formatDuration } from '../hooks/useActivities';
@@ -167,7 +168,13 @@ export function ActivityLog({
       {/* Year tabs */}
       <div
         role="group"
-        aria-label={locale === 'zh' ? '活动年份' : 'Activity year'}
+        aria-label={localize(
+          locale,
+          '活动年份',
+          'Activity year',
+          'Année',
+          '活動年'
+        )}
         className="mb-3 flex flex-wrap items-center gap-2"
       >
         <button
@@ -200,7 +207,13 @@ export function ActivityLog({
       {/* Distance filter */}
       <div
         role="group"
-        aria-label={locale === 'zh' ? '距离筛选' : 'Distance filter'}
+        aria-label={localize(
+          locale,
+          '距离筛选',
+          'Distance filter',
+          'Distance',
+          '距離で絞り込む'
+        )}
         className="mb-5 flex items-center gap-2"
       >
         {(
@@ -227,9 +240,13 @@ export function ActivityLog({
       </div>
 
       <p className="table-scroll-hint mb-2 text-xs text-[var(--color-muted)]">
-        {locale === 'zh'
-          ? '点击表头排序，左右滑动查看更多数据，点击记录查看路线'
-          : 'Click a header to sort; swipe for details; select a run to view its route'}
+        {localize(
+          locale,
+          '点击表头排序，左右滑动查看更多数据，点击记录查看路线',
+          'Click a header to sort; swipe for details; select a run to view its route',
+          'Touchez un en-tête pour trier, balayez pour voir la suite et choisissez une activité pour afficher son parcours.',
+          '見出しで並べ替え、横にスワイプで詳細、記録をタップでルートを表示。'
+        )}
       </p>
       {/* Table */}
       <div className="overflow-x-auto">
@@ -248,13 +265,21 @@ export function ActivityLog({
                     onClick={() => handleSort(key)}
                     title={
                       key === 'weather'
-                        ? locale === 'zh'
-                          ? '按平均气温排序'
-                          : 'Sort by average temperature'
+                        ? localize(
+                            locale,
+                            '按平均气温排序',
+                            'Sort by average temperature',
+                            'Trier par température moyenne',
+                            '平均気温順'
+                          )
                         : key === 'pace'
-                          ? locale === 'zh'
-                            ? '按平均速度排序'
-                            : 'Sort by average speed'
+                          ? localize(
+                              locale,
+                              '按平均速度排序',
+                              'Sort by average speed',
+                              'Trier par vitesse moyenne',
+                              '平均速度順'
+                            )
                           : undefined
                     }
                     className={`inline-flex items-center gap-1 rounded transition-colors hover:text-[var(--color-text)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--color-accent)] ${key === sortKey ? 'text-[var(--color-accent)]' : ''}`}
@@ -277,9 +302,13 @@ export function ActivityLog({
                   colSpan={columns.length}
                   className="py-10 text-center text-[var(--color-muted)]"
                 >
-                  {locale === 'zh'
-                    ? '没有符合筛选条件的活动'
-                    : 'No activities match these filters'}
+                  {localize(
+                    locale,
+                    '没有符合筛选条件的活动',
+                    'No activities match these filters',
+                    'Aucune activité ne correspond à ces critères.',
+                    '条件に一致する活動はありません。'
+                  )}
                 </td>
               </tr>
             )}
@@ -324,7 +353,7 @@ export function ActivityLog({
                     {a.name || t('run')}
                   </td>
                   <td className="py-3 font-mono font-medium">
-                    {(a.distance / 1000).toFixed(1)}
+                    {decimal(locale, a.distance / 1000)}
                     <span className="ml-1 text-xs font-normal text-[var(--color-muted)]">
                       km
                     </span>
@@ -380,9 +409,13 @@ export function ActivityLog({
       {/* Pagination */}
       <div className="mt-4 flex items-center justify-between border-t border-[var(--color-border)] pt-4">
         <button
-          aria-label={
-            locale === 'zh' ? '上一页活动' : 'Previous activities page'
-          }
+          aria-label={localize(
+            locale,
+            '上一页活动',
+            'Previous activities page',
+            'Activités précédentes',
+            '前のページ'
+          )}
           onClick={() => setPage((p) => Math.max(0, p - 1))}
           disabled={page === 0}
           className="text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)] disabled:opacity-30"
@@ -394,7 +427,13 @@ export function ActivityLog({
           {t('pages')}
         </span>
         <button
-          aria-label={locale === 'zh' ? '下一页活动' : 'Next activities page'}
+          aria-label={localize(
+            locale,
+            '下一页活动',
+            'Next activities page',
+            'Activités suivantes',
+            '次のページ'
+          )}
           onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           disabled={page >= totalPages - 1}
           className="text-[var(--color-muted)] transition-colors hover:text-[var(--color-text)] disabled:opacity-30"
