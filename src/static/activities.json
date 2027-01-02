@@ -29883,21 +29883,63 @@
 "run_id": 21541864602,
 "name": "\u5c45\u5eb8\u5173\u957f\u57ce\u5782\u76f4\u6311\u6218\u8d5b",
 "distance": 4053.8,
-"moving_time": "1:29:35",
-"type": "Hike",
+"moving_time": "0:57:18",
+"type": "Trail Run",
 "start_date": "2027-01-01 01:40:05+00:00",
 "start_date_local": "2027-01-01 09:40:05",
 "location_country": "\u5c45\u5eb8\u51733\u53f7\u505c\u8f66\u573a, \u5c45\u5eb8\u5173\u957f\u57ce, \u5357\u53e3\u9547, \u660c\u5e73\u533a, \u5317\u4eac\u5e02, \u4e2d\u56fd",
 "summary_polyline": "_m|tFqelcUiAjA_At@QXIVUPE@MGXi@EA_@b@MPm@l@AD@HR`@t@fAPHDC^X@AHDFCF@?AB@@EBBL?PGD@Rp@DXB`@F?f@d@LZJJv@fADBFNHDPZJJTr@XXDJV^HXHH@NDFBJBBBH?R@HGJ@L@E?@AAA?@?AB?APd@`@j@D\\BA?BAVINAZHPVT?CFDN^?ALBPNVXPd@N?j@NRN\\`@F@HHDJF`@JVDADL@AD@A_@R_@Z]FAXONSRo@DEPEb@]@EEC?EHWGM?Gf@wADGLGl@I?CDEAC@IFE?SJ_@Te@f@c@IYYQMg@Z{AL}AJw@JYQ_@C_@Mi@@g@G_@GSWc@EqAA@Oa@KGIKGSM_AOYDICC?QIYM}@Su@@MQs@CU@MKc@Iy@QWa@mB@EZIP?NMH]A]GOOOYFQFIHUFB@BQGMDG?W[e@^q@JNQ[MqA?QA@Aq@BK?UAq@FUZa@BIFCT_@AMA@DCFMNOMGE]_@IIKi@]gAFECAFQ@a@JK?CDEE[NM@IKK]E@WT]FMCKQC?WVyAt@_@Xg@J_@^G?GIE?YTc@Ja@^_@Fw@jA[r@gAbA_@FGDCAMDk@G][?OCCKBCFGF[HU@c@CU@DZHLHf@Zt@BNFF@FCLWr@@|AIdAXFTr@?FDHXlAP^H^Tf@@XJPJ`@T`@h@r@PZ[`@LIHIDB?BOTCLH?HGnA{A`@]n@u@JE",
-"average_heartrate": 106.9,
-"average_speed": 0.754,
-"elevation_gain": 528.1,
+"average_heartrate": 110.6,
+"average_speed": 0.583,
+"elevation_gain": 526.4,
 "source": "strava",
+"is_race": true,
+"race_splits": [
+{
+"distance": 1000.4,
+"elapsed_time": 2312.0,
+"average_heartrate": 111.9821283509342
+},
+{
+"distance": 999.6,
+"elapsed_time": 2215.0,
+"average_heartrate": 102.53057199211045
+},
+{
+"distance": 1001.5,
+"elapsed_time": 1131.0,
+"average_heartrate": 109.2866847826087
+},
+{
+"distance": 999.6,
+"elapsed_time": 1268.0,
+"average_heartrate": 116.09880749574106
+},
+{
+"distance": 52.7,
+"elapsed_time": 28.0,
+"average_heartrate": 120.88888888888889
+}
+],
 "temperature_min": -10.2,
 "temperature_max": -7.2,
 "temperature_source": "open-meteo",
 "weather_code": 0,
 "weather_source": "open-meteo",
+"best_efforts": [
+{
+"name": "400m",
+"distance": 400.0,
+"elapsed_time": 254
+},
+{
+"name": "1K",
+"distance": 1000.0,
+"elapsed_time": 1127
+}
+],
+"best_efforts_synced_at": "2027-01-02T06:11:07.193913+00:00",
+"best_efforts_version": 2,
 "streak": 25
 },
 {
