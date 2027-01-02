@@ -29962,5 +29962,21 @@
 "weather_code": 0,
 "weather_source": "open-meteo",
 "streak": 25
+},
+{
+"run_id": 21556966134,
+"name": "\u897f\u533a\u5065\u8eab\u623f with \u4f1a\u957f\uff0c\u7ec3\u80f8+\u4e09\u5934",
+"distance": 0.0,
+"moving_time": "1:00:00",
+"type": "Workout",
+"start_date": "2027-01-02 10:51:35+00:00",
+"start_date_local": "2027-01-02 18:51:35",
+"location_country": null,
+"summary_polyline": "",
+"average_heartrate": 93.3,
+"average_speed": 0.0,
+"elevation_gain": 0.0,
+"source": "strava",
+"streak": 26
 }
 ]
